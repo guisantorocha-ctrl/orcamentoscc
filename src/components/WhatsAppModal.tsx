@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag } from 'lucide-react';
+import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag, ImageDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface WhatsAppModalProps {
