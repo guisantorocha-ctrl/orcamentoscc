@@ -56,9 +56,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const [newPhone, setNewPhone] = useState('');
   const [newCompany, setNewCompany] = useState('');
 
-  if (!equipment) return null;
-
-  const message = buildMessage(equipment, settings);
+  const message = equipment ? buildMessage(equipment, settings) : '';
   const encodedMsg = encodeURIComponent(message);
 
   const filteredClients = useMemo(() =>
@@ -68,6 +66,8 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       c.phone.includes(search) ||
       (c.company ?? '').toLowerCase().includes(search.toLowerCase())
     ), [clients, search]);
+
+  if (!equipment) return null;
 
   const activePhone = useManual
     ? manualPhone.replace(/\D/g, '')
