@@ -48,7 +48,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber);
+  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || '5541');
   const [useManual, setUseManual] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showAddClient, setShowAddClient] = useState(false);
