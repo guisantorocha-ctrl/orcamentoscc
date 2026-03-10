@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE } from '@/types/equipment';
 import { StoreSettings } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
