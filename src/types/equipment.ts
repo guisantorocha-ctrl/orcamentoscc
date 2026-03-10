@@ -35,6 +35,15 @@ export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
 📞 Entre em contato para reservar!
 🏪 {loja}`;
 
+export type PricePeriodKey = 'daily' | 'weekly' | 'biweekly' | 'monthly';
+
+export interface QuoteItem {
+  id: string; // unique per cart entry
+  equipment: Equipment;
+  period: PricePeriodKey;
+  qty: number;
+}
+
 export interface Client {
   id: string;
   name: string;
