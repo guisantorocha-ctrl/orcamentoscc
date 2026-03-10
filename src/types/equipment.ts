@@ -1,0 +1,33 @@
+export interface EquipmentPrices {
+  daily: number;
+  weekly: number;
+  biweekly: number;
+  monthly: number;
+}
+
+export interface Equipment {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  image: string | null; // base64 or URL
+  prices: EquipmentPrices;
+  unit: string; // "un", "dia", etc.
+  available: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StoreSettings {
+  storeName: string;
+  whatsappNumber: string;
+  logoUrl?: string;
+  currency: string;
+}
+
+export const PRICE_PERIODS = [
+  { key: 'daily' as const, label: 'Diária', short: 'Diária', colorClass: 'price-tag-daily' },
+  { key: 'weekly' as const, label: 'Semana', short: 'Semana', colorClass: 'price-tag-weekly' },
+  { key: 'biweekly' as const, label: 'Quinzena', short: 'Quinzena', colorClass: 'price-tag-biweekly' },
+  { key: 'monthly' as const, label: 'Mensal', short: 'Mensal', colorClass: 'price-tag-monthly' },
+];
