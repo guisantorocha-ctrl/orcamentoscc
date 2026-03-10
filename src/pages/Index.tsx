@@ -1,14 +1,275 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useMemo } from 'react';
+import { useEquipment } from '@/hooks/useEquipment';
+import { Equipment } from '@/types/equipment';
+import { EquipmentCard } from '@/components/EquipmentCard';
+import { EquipmentForm } from '@/components/EquipmentForm';
+import { WhatsAppModal } from '@/components/WhatsAppModal';
+import { ImportPricesModal } from '@/components/ImportPricesModal';
+import { SettingsModal } from '@/components/SettingsModal';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import {
+  Plus, Search, FileSpreadsheet, Settings, Package,
+  ChevronDown, LayoutGrid, List
+} from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Toaster } from '@/components/ui/toaster';
 
-const Index = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+export default function Index() {
+  const {
+    equipments, settings, isLoaded,
+    addEquipment, updateEquipment, deleteEquipment,
+    updateSettings, bulkUpdatePrices,
+  } = useEquipment();
+
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editEquipment, setEditEquipment] = useState<Equipment | null>(null);
+  const [whatsAppEq, setWhatsAppEq] = useState<Equipment | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showImport, setShowImport] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  const categories = useMemo(() => {
+    const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
+    return cats.sort();
+  }, [equipments]);
+
+  const filtered = useMemo(() => {
+    return equipments.filter(eq => {
+      const matchSearch = !search ||
+        eq.name.toLowerCase().includes(search.toLowerCase()) ||
+        eq.description.toLowerCase().includes(search.toLowerCase()) ||
+        eq.category.toLowerCase().includes(search.toLowerCase());
+      const matchCat = !categoryFilter || eq.category === categoryFilter;
+      return matchSearch && matchCat;
+    });
+  }, [equipments, search, categoryFilter]);
+
+  const handleEdit = (eq: Equipment) => {
+    setEditEquipment(eq);
+    setShowForm(true);
+  };
+
+  const handleSave = (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    if (editEquipment) {
+      updateEquipment(editEquipment.id, data);
+    } else {
+      addEquipment(data);
+    }
+    setEditEquipment(null);
+  };
+
+  const handleCloseForm = () => {
+    setShowForm(false);
+    setEditEquipment(null);
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-muted-foreground animate-pulse">Carregando...</div>
       </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+              style={{ background: 'var(--gradient-brand)' }}>
+              <Package className="w-5 h-5 text-[hsl(var(--primary-foreground))]" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl font-extrabold leading-none truncate">
+                {settings.storeName}
+              </h1>
+              <p className="text-[11px] text-muted-foreground leading-none mt-0.5 hidden sm:block">
+                Sistema de Preços
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="gap-2 hidden sm:flex"
+              onClick={() => setShowImport(true)}
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span className="hidden md:inline">Importar Planilha</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowSettings(true)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Settings className="w-4 h-4" />
+            </Button>
+            <Button
+              size="sm"
+              className="gap-2 font-semibold bg-primary text-primary-foreground"
+              onClick={() => { setEditEquipment(null); setShowForm(true); }}
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Novo Equipamento</span>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Toolbar */}
+      <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
+        <div className="flex gap-2 items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Buscar equipamentos..."
+              className="pl-9 bg-secondary border-border"
+            />
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="gap-1 sm:hidden"
+            onClick={() => setShowImport(true)}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Category filters */}
+        {categories.length > 0 && (
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={() => setCategoryFilter('')}
+              className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
+                !categoryFilter
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Todos ({equipments.length})
+            </button>
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
+                className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
+                  categoryFilter === cat
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {cat} ({equipments.filter(e => e.category === cat).length})
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Grid */}
+      <main className="max-w-7xl mx-auto px-4 pb-12">
+        {filtered.length === 0 ? (
+          <div className="text-center py-20">
+            <Package className="w-16 h-16 mx-auto text-muted-foreground opacity-20 mb-4" />
+            <p className="text-muted-foreground text-lg font-semibold">
+              {search || categoryFilter ? 'Nenhum equipamento encontrado' : 'Nenhum equipamento cadastrado'}
+            </p>
+            {!search && !categoryFilter && (
+              <Button
+                className="mt-4 bg-primary text-primary-foreground gap-2 font-semibold"
+                onClick={() => setShowForm(true)}
+              >
+                <Plus className="w-4 h-4" />
+                Cadastrar primeiro equipamento
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {filtered.map(eq => (
+              <EquipmentCard
+                key={eq.id}
+                equipment={eq}
+                currency={settings.currency}
+                onEdit={handleEdit}
+                onDelete={id => setDeleteId(id)}
+                onWhatsApp={setWhatsAppEq}
+              />
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Modals */}
+      <EquipmentForm
+        open={showForm}
+        equipment={editEquipment}
+        onClose={handleCloseForm}
+        onSave={handleSave}
+      />
+
+      <WhatsAppModal
+        open={!!whatsAppEq}
+        equipment={whatsAppEq}
+        settings={settings}
+        onClose={() => setWhatsAppEq(null)}
+      />
+
+      <ImportPricesModal
+        open={showImport}
+        equipments={equipments}
+        onClose={() => setShowImport(false)}
+        onImport={bulkUpdatePrices}
+      />
+
+      <SettingsModal
+        open={showSettings}
+        settings={settings}
+        onClose={() => setShowSettings(false)}
+        onSave={updateSettings}
+      />
+
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir equipamento?</AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-secondary border-border">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground"
+              onClick={() => { if (deleteId) deleteEquipment(deleteId); setDeleteId(null); }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Toaster />
     </div>
   );
-};
-
-export default Index;
+}
