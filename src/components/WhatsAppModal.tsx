@@ -358,6 +358,44 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
             </div>
           </div>
 
+          {/* Image sharing hint */}
+          {equipment.image && (
+            <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                <ImageDown className="w-3.5 h-3.5 text-primary" />
+                Imagem do equipamento
+              </p>
+              {canShareWithFile ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full gap-2 text-xs"
+                  onClick={handleShareWithImage}
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                  Compartilhar imagem + texto juntos
+                </Button>
+              ) : (
+                <div className="space-y-1.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full gap-2 text-xs"
+                    onClick={handleDownloadImage}
+                  >
+                    <ImageDown className="w-3.5 h-3.5" />
+                    Baixar imagem para anexar no WhatsApp
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Abra o WhatsApp → selecione o contato → envie a imagem + cole o texto
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Actions */}
           <div className="flex gap-2">
             <Button variant="secondary" className="flex-1 gap-2" onClick={handleCopy}>
