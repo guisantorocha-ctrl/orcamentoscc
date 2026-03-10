@@ -1,0 +1,180 @@
+import { useState, useRef } from 'react';
+import { Equipment } from '@/types/equipment';
+import { PRICE_PERIODS } from '@/types/equipment';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { ImagePlus, X } from 'lucide-react';
+
+interface EquipmentFormProps {
+  open: boolean;
+  equipment?: Equipment | null;
+  onClose: () => void;
+  onSave: (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => void;
+}
+
+const EMPTY_FORM = {
+  name: '',
+  description: '',
+  category: '',
+  unit: 'un',
+  image: null as string | null,
+  available: true,
+  prices: { daily: 0, weekly: 0, biweekly: 0, monthly: 0 },
+};
+
+export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFormProps) {
+  const isEdit = !!equipment;
+  const [form, setForm] = useState<typeof EMPTY_FORM>(() => equipment
+    ? { ...EMPTY_FORM, ...equipment }
+    : EMPTY_FORM
+  );
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setForm(f => ({ ...f, image: ev.target?.result as string }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePrice = (key: keyof typeof form.prices, value: string) => {
+    const num = parseFloat(value.replace(',', '.')) || 0;
+    setForm(f => ({ ...f, prices: { ...f.prices, [key]: num } }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    onSave({ ...form, image: form.image ?? null });
+    onClose();
+    setForm(EMPTY_FORM);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold">
+            {isEdit ? 'Editar Equipamento' : 'Novo Equipamento'}
+          </DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Image upload */}
+          <div>
+            <Label className="text-muted-foreground mb-2 block">Foto do Equipamento</Label>
+            <div
+              className="relative h-36 rounded-lg border-2 border-dashed border-border bg-secondary flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden"
+              onClick={() => fileRef.current?.click()}
+            >
+              {form.image ? (
+                <>
+                  <img src={form.image} alt="" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    className="absolute top-2 right-2 bg-destructive rounded-full p-1 text-destructive-foreground"
+                    onClick={e => { e.stopPropagation(); setForm(f => ({ ...f, image: null })); }}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </>
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                  <ImagePlus className="w-8 h-8" />
+                  <span className="text-sm">Clique para adicionar foto</span>
+                </div>
+              )}
+            </div>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <Label className="text-muted-foreground">Nome do Equipamento *</Label>
+              <Input
+                value={form.name}
+                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                placeholder="Ex: Andaime Tubular"
+                className="mt-1 bg-secondary border-border"
+                required
+              />
+            </div>
+            <div>
+              <Label className="text-muted-foreground">Categoria</Label>
+              <Input
+                value={form.category}
+                onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
+                placeholder="Ex: Andaimes"
+                className="mt-1 bg-secondary border-border"
+              />
+            </div>
+            <div>
+              <Label className="text-muted-foreground">Unidade</Label>
+              <Input
+                value={form.unit}
+                onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                placeholder="un, módulo, m²..."
+                className="mt-1 bg-secondary border-border"
+              />
+            </div>
+            <div className="col-span-2">
+              <Label className="text-muted-foreground">Descrição</Label>
+              <Textarea
+                value={form.description}
+                onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                placeholder="Descreva o equipamento, capacidade, características..."
+                className="mt-1 bg-secondary border-border resize-none"
+                rows={3}
+              />
+            </div>
+          </div>
+
+          {/* Prices */}
+          <div>
+            <Label className="text-muted-foreground block mb-2">Valores de Locação (R$)</Label>
+            <div className="grid grid-cols-2 gap-3">
+              {PRICE_PERIODS.map(period => (
+                <div key={period.key}>
+                  <Label className={`text-xs font-semibold price-tag ${period.colorClass} px-2 py-0.5 rounded mb-1 inline-block`}>
+                    {period.label}
+                  </Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.prices[period.key] || ''}
+                    onChange={e => handlePrice(period.key, e.target.value)}
+                    placeholder="0,00"
+                    className="bg-secondary border-border"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Switch
+              checked={form.available}
+              onCheckedChange={v => setForm(f => ({ ...f, available: v }))}
+            />
+            <Label className="text-muted-foreground">Disponível para locação</Label>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancelar</Button>
+            <Button type="submit" className="bg-primary text-primary-foreground font-semibold">
+              {isEdit ? 'Salvar Alterações' : 'Cadastrar Equipamento'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
