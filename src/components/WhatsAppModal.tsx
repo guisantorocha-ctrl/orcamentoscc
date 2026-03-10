@@ -257,12 +257,13 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copiado!' : 'Copiar'}
             </Button>
-            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-              <Button className="w-full btn-whatsapp gap-2 font-semibold">
-                <MessageCircle className="w-4 h-4" />
-                {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(' ')[0]}` : 'Abrir WhatsApp'}
-              </Button>
-            </a>
+            <Button
+              className="flex-1 btn-whatsapp gap-2 font-semibold"
+              onClick={() => window.open(waUrl, '_blank', 'noopener,noreferrer')}
+            >
+              <MessageCircle className="w-4 h-4" />
+              {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(' ')[0]}` : 'Abrir WhatsApp'}
+            </Button>
           </div>
         </div>
       </DialogContent>
