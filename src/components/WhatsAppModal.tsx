@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE } from '@/types/equipment';
 import { StoreSettings } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
@@ -65,8 +65,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newCompany, setNewCompany] = useState('');
-  // Initialize discount from global settings
   const [discount, setDiscount] = useState(settings.globalDiscount ?? 0);
+
+  // Reset discount to global setting every time the modal opens
+  useEffect(() => {
+    if (open) setDiscount(settings.globalDiscount ?? 0);
+  }, [open, settings.globalDiscount]);
 
   const message = useMemo(
     () => equipment ? buildMessage(equipment, settings, discount) : '',
