@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag, ImageDown } from 'lucide-react';
+import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag, ImageDown, ClipboardCopy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface WhatsAppModalProps {
@@ -60,11 +60,13 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || '5541');
   const [useManual, setUseManual] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
   const [showAddClient, setShowAddClient] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newCompany, setNewCompany] = useState('');
-  const [discount, setDiscount] = useState(0);
+  // Initialize discount from global settings
+  const [discount, setDiscount] = useState(settings.globalDiscount ?? 0);
 
   const message = useMemo(
     () => equipment ? buildMessage(equipment, settings, discount) : '',
@@ -96,6 +98,38 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       toast({ title: 'Mensagem copiada!', description: 'Cole no WhatsApp ou onde precisar.' });
+    } catch {
+      toast({ title: 'Erro ao copiar', variant: 'destructive' });
+    }
+  };
+
+  // Copy all info: prices for all periods + description + image URL
+  const handleCopyAll = async () => {
+    if (!equipment) return;
+    const d = (p: number) => p * (1 - discount / 100);
+    const lines: string[] = [];
+    lines.push(`📦 *${equipment.name}*`);
+    lines.push(`📝 ${equipment.description}`);
+    lines.push('');
+    lines.push('💰 *Valores de Locação:*');
+    PRICE_PERIODS.forEach(p => {
+      const original = equipment.prices[p.key];
+      const final = d(original);
+      if (discount > 0) {
+        lines.push(`  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(final, settings.currency)}/${equipment.unit}*`);
+      } else {
+        lines.push(`  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+      }
+    });
+    if (equipment.image && !equipment.image.startsWith('data:')) {
+      lines.push('');
+      lines.push(`🖼️ ${equipment.image}`);
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedAll(true);
+      setTimeout(() => setCopiedAll(false), 2000);
+      toast({ title: 'Informações copiadas!', description: 'Nome, descrição, preços e imagem (se URL) copiados.' });
     } catch {
       toast({ title: 'Erro ao copiar', variant: 'destructive' });
     }
@@ -204,11 +238,30 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
             </div>
           </div>
 
+          {/* Copy all button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full gap-2 text-xs border-border"
+            onClick={handleCopyAll}
+          >
+            {copiedAll ? <Check className="w-3.5 h-3.5 text-primary" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
+            {copiedAll ? 'Copiado!' : 'Copiar nome, descrição e todos os preços'}
+          </Button>
+
           {/* Discount field */}
           <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
-            <div className="flex items-center gap-2">
-              <Tag className="w-3.5 h-3.5 text-primary" />
-              <Label className="text-xs font-semibold text-foreground">Desconto (opcional)</Label>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Tag className="w-3.5 h-3.5 text-primary" />
+                <Label className="text-xs font-semibold text-foreground">Desconto</Label>
+              </div>
+              {(settings.globalDiscount ?? 0) > 0 && (
+                <span className="text-[10px] text-muted-foreground">
+                  Padrão global: {settings.globalDiscount}%
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <Input
