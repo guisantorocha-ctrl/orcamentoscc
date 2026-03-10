@@ -1,17 +1,17 @@
 import { useState, useMemo } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
+import { useClients } from '@/hooks/useClients';
 import { Equipment } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
 import { WhatsAppModal } from '@/components/WhatsAppModal';
 import { ImportPricesModal } from '@/components/ImportPricesModal';
 import { SettingsModal } from '@/components/SettingsModal';
+import { ClientsModal } from '@/components/ClientsModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package,
-  ChevronDown, LayoutGrid, List
+  Plus, Search, FileSpreadsheet, Settings, Package, Users,
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -32,6 +32,8 @@ export default function Index() {
     updateSettings, bulkUpdatePrices,
   } = useEquipment();
 
+  const { clients, addClient, updateClient, deleteClient } = useClients();
+
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -40,6 +42,7 @@ export default function Index() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showClients, setShowClients] = useState(false);
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
@@ -113,6 +116,20 @@ export default function Index() {
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span className="hidden md:inline">Importar Planilha</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-muted-foreground hover:text-foreground"
+              onClick={() => setShowClients(true)}
+            >
+              <Users className="w-4 h-4" />
+              <span className="hidden sm:inline">Clientes</span>
+              {clients.length > 0 && (
+                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                  {clients.length}
+                </span>
+              )}
             </Button>
             <Button
               variant="ghost"
@@ -232,6 +249,8 @@ export default function Index() {
         open={!!whatsAppEq}
         equipment={whatsAppEq}
         settings={settings}
+        clients={clients}
+        onAddClient={addClient}
         onClose={() => setWhatsAppEq(null)}
       />
 
@@ -247,6 +266,15 @@ export default function Index() {
         settings={settings}
         onClose={() => setShowSettings(false)}
         onSave={updateSettings}
+      />
+
+      <ClientsModal
+        open={showClients}
+        clients={clients}
+        onClose={() => setShowClients(false)}
+        onAdd={addClient}
+        onUpdate={updateClient}
+        onDelete={deleteClient}
       />
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>

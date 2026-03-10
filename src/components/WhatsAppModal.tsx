@@ -1,19 +1,21 @@
-import { useState } from 'react';
-import { Equipment, PRICE_PERIODS } from '@/types/equipment';
+import { useState, useMemo } from 'react';
+import { Equipment, PRICE_PERIODS, Client } from '@/types/equipment';
 import { StoreSettings } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MessageCircle, Copy, Check, Package } from 'lucide-react';
+import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface WhatsAppModalProps {
   open: boolean;
   equipment: Equipment | null;
   settings: StoreSettings;
+  clients: Client[];
   onClose: () => void;
+  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Client;
 }
 
 function buildMessage(equipment: Equipment, settings: StoreSettings): string {
@@ -35,18 +37,44 @@ function buildMessage(equipment: Equipment, settings: StoreSettings): string {
   return lines.join('\n');
 }
 
-export function WhatsAppModal({ open, equipment, settings, onClose }: WhatsAppModalProps) {
+function formatPhone(phone: string) {
+  const d = phone.replace(/\D/g, '');
+  if (d.length === 13) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  return phone;
+}
+
+export function WhatsAppModal({ open, equipment, settings, clients, onClose, onAddClient }: WhatsAppModalProps) {
   const { toast } = useToast();
-  const [phone, setPhone] = useState(settings.whatsappNumber);
+  const [search, setSearch] = useState('');
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber);
+  const [useManual, setUseManual] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showAddClient, setShowAddClient] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newCompany, setNewCompany] = useState('');
+
+  const message = equipment ? buildMessage(equipment, settings) : '';
+  const encodedMsg = encodeURIComponent(message);
+
+  const filteredClients = useMemo(() =>
+    clients.filter(c =>
+      !search ||
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.phone.includes(search) ||
+      (c.company ?? '').toLowerCase().includes(search.toLowerCase())
+    ), [clients, search]);
 
   if (!equipment) return null;
 
-  const message = buildMessage(equipment, settings);
-  const encodedMsg = encodeURIComponent(message);
-  const cleanPhone = phone.replace(/\D/g, '');
-  const waUrl = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodedMsg}`
+  const activePhone = useManual
+    ? manualPhone.replace(/\D/g, '')
+    : (selectedClient?.phone ?? '');
+
+  const waUrl = activePhone
+    ? `https://wa.me/${activePhone}?text=${encodedMsg}`
     : `https://wa.me/?text=${encodedMsg}`;
 
   const handleCopy = async () => {
@@ -60,9 +88,22 @@ export function WhatsAppModal({ open, equipment, settings, onClose }: WhatsAppMo
     }
   };
 
+  const handleQuickAdd = () => {
+    if (!newName.trim() || !newPhone.trim()) {
+      toast({ title: 'Preencha nome e telefone', variant: 'destructive' });
+      return;
+    }
+    const c = onAddClient({ name: newName.trim(), phone: newPhone.replace(/\D/g, ''), company: newCompany.trim() || undefined });
+    setSelectedClient(c);
+    setUseManual(false);
+    setShowAddClient(false);
+    setNewName(''); setNewPhone(''); setNewCompany('');
+    toast({ title: 'Cliente adicionado e selecionado!' });
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md bg-card border-border">
+      <DialogContent className="max-w-md bg-card border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
             <MessageCircle className="w-5 h-5 text-[#25D366]" />
@@ -93,42 +134,133 @@ export function WhatsAppModal({ open, equipment, settings, onClose }: WhatsAppMo
             </div>
           </div>
 
+          {/* Client selector */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <Label className="text-muted-foreground text-xs">Selecionar cliente da agenda</Label>
+              <button
+                className="text-xs text-primary flex items-center gap-1 hover:underline"
+                onClick={() => { setShowAddClient(v => !v); setUseManual(false); }}
+              >
+                <UserPlus className="w-3 h-3" />
+                Novo cliente
+              </button>
+            </div>
+
+            {showAddClient && (
+              <div className="bg-secondary border border-border rounded-lg p-3 space-y-2 mb-2">
+                <p className="text-xs font-semibold text-muted-foreground">Adicionar rápido</p>
+                <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Nome *" className="bg-background border-border h-8 text-sm" />
+                <Input value={newPhone} onChange={e => setNewPhone(e.target.value)} placeholder="Telefone * (5511999999999)" className="bg-background border-border h-8 text-sm font-mono" />
+                <Input value={newCompany} onChange={e => setNewCompany(e.target.value)} placeholder="Empresa / obra (opcional)" className="bg-background border-border h-8 text-sm" />
+                <div className="flex gap-2">
+                  <Button variant="secondary" size="sm" className="flex-1" onClick={() => setShowAddClient(false)}>Cancelar</Button>
+                  <Button size="sm" className="flex-1 bg-primary text-primary-foreground" onClick={handleQuickAdd}>Salvar e selecionar</Button>
+                </div>
+              </div>
+            )}
+
+            {/* Selected client display */}
+            {selectedClient && !useManual && (
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-primary/10 border border-primary/30 mb-2">
+                <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                  <span className="text-xs font-bold text-primary">{selectedClient.name[0].toUpperCase()}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm leading-none">{selectedClient.name}</p>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">{formatPhone(selectedClient.phone)}</p>
+                </div>
+                <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setSelectedClient(null)}>Trocar</button>
+              </div>
+            )}
+
+            {/* Client search list */}
+            {(!selectedClient || useManual) && !showAddClient && clients.length > 0 && (
+              <div className="border border-border rounded-lg overflow-hidden">
+                <div className="relative border-b border-border">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                  <input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Buscar cliente..."
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-secondary outline-none placeholder:text-muted-foreground"
+                  />
+                </div>
+                <div className="max-h-40 overflow-y-auto">
+                  {filteredClients.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-4">Nenhum resultado</p>
+                  ) : (
+                    filteredClients.map(c => (
+                      <button
+                        key={c.id}
+                        onClick={() => { setSelectedClient(c); setUseManual(false); setSearch(''); }}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-secondary/80 transition-colors text-left border-b border-border/40 last:border-0"
+                      >
+                        <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <span className="text-xs font-bold text-primary">{c.name[0].toUpperCase()}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm leading-tight truncate">{c.name}</p>
+                          <div className="flex items-center gap-1">
+                            <Phone className="w-3 h-3 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground font-mono">{formatPhone(c.phone)}</span>
+                            {c.company && <><Building2 className="w-3 h-3 text-muted-foreground ml-1" /><span className="text-xs text-muted-foreground truncate">{c.company}</span></>}
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {clients.length === 0 && !showAddClient && (
+              <p className="text-xs text-muted-foreground text-center py-2">
+                Nenhum cliente na agenda. Adicione acima ou use número manual.
+              </p>
+            )}
+          </div>
+
+          {/* Manual fallback */}
+          <div>
+            <button
+              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-2"
+              onClick={() => { setUseManual(v => !v); setSelectedClient(null); }}
+            >
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${useManual ? 'rotate-180' : ''}`} />
+              {useManual ? 'Ocultar' : 'Ou digitar número manualmente'}
+            </button>
+            {useManual && (
+              <div>
+                <Input
+                  value={manualPhone}
+                  onChange={e => setManualPhone(e.target.value)}
+                  placeholder="Ex: 5511999999999"
+                  className="bg-secondary border-border font-mono"
+                />
+                <p className="text-xs text-muted-foreground mt-1">Com código do país. Ex: 55 + DDD + número</p>
+              </div>
+            )}
+          </div>
+
           {/* Message preview */}
           <div>
             <Label className="text-muted-foreground text-xs mb-1.5 block">Prévia da mensagem</Label>
-            <div className="bg-[#0b1014] rounded-lg p-3 text-sm font-mono text-[#e9e9e9] whitespace-pre-wrap leading-relaxed border border-[#25D366]/20 max-h-48 overflow-y-auto text-xs">
+            <div className="bg-[#0b1014] rounded-lg p-3 text-sm font-mono text-[#e9e9e9] whitespace-pre-wrap leading-relaxed border border-[#25D366]/20 max-h-36 overflow-y-auto text-xs">
               {message}
             </div>
           </div>
 
-          {/* Phone number */}
-          <div>
-            <Label className="text-muted-foreground text-xs mb-1.5 block">
-              Número do WhatsApp da loja (com DDD)
-            </Label>
-            <Input
-              value={phone}
-              onChange={e => setPhone(e.target.value)}
-              placeholder="Ex: 5511999999999"
-              className="bg-secondary border-border font-mono"
-            />
-            <p className="text-xs text-muted-foreground mt-1">Com código do país. Ex: 55 + DDD + número</p>
-          </div>
-
           {/* Actions */}
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              className="flex-1 gap-2"
-              onClick={handleCopy}
-            >
+            <Button variant="secondary" className="flex-1 gap-2" onClick={handleCopy}>
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copied ? 'Copiado!' : 'Copiar mensagem'}
+              {copied ? 'Copiado!' : 'Copiar'}
             </Button>
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
               <Button className="w-full btn-whatsapp gap-2 font-semibold">
                 <MessageCircle className="w-4 h-4" />
-                Abrir WhatsApp
+                {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(' ')[0]}` : 'Abrir WhatsApp'}
               </Button>
             </a>
           </div>
