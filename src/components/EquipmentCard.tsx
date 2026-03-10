@@ -7,6 +7,7 @@ import { Pencil, Trash2, MessageCircle, Package, ClipboardList } from 'lucide-re
 interface EquipmentCardProps {
   equipment: Equipment;
   currency: string;
+  globalDiscount?: number; // 0-100
   onEdit: (eq: Equipment) => void;
   onDelete: (id: string) => void;
   onWhatsApp: (eq: Equipment) => void;
@@ -14,7 +15,13 @@ interface EquipmentCardProps {
   inQuote?: boolean;
 }
 
-export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote }: EquipmentCardProps) {
+export function EquipmentCard({
+  equipment, currency, globalDiscount = 0,
+  onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote,
+}: EquipmentCardProps) {
+  const discounted = (price: number) => price * (1 - globalDiscount / 100);
+  const hasDiscount = globalDiscount > 0;
+
   return (
     <div className="card-equipment rounded-xl overflow-hidden flex flex-col">
       {/* Image area */}
@@ -36,10 +43,15 @@ export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsAp
             <span className="text-destructive font-bold text-sm uppercase tracking-widest">Indisponível</span>
           </div>
         )}
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 left-2 flex items-center gap-1">
           <Badge variant="secondary" className="text-xs bg-background/80 border border-border/50 text-muted-foreground">
             {equipment.category}
           </Badge>
+          {hasDiscount && (
+            <Badge className="text-[10px] bg-primary text-primary-foreground border-0 px-1.5 py-0.5">
+              −{globalDiscount}%
+            </Badge>
+          )}
         </div>
         {inQuote && (
           <div className="absolute top-2 right-2">
@@ -59,15 +71,30 @@ export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsAp
 
         {/* Price grid */}
         <div className="grid grid-cols-2 gap-2 mt-auto">
-          {PRICE_PERIODS.map(period => (
-            <div key={period.key} className={`price-tag ${period.colorClass}`}>
-              <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{period.label}</div>
-              <div className="text-sm font-bold mt-0.5">
-                {formatCurrency(equipment.prices[period.key], currency)}
+          {PRICE_PERIODS.map(period => {
+            const original = equipment.prices[period.key];
+            const final = discounted(original);
+            return (
+              <div key={period.key} className={`price-tag ${period.colorClass}`}>
+                <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{period.label}</div>
+                {hasDiscount ? (
+                  <>
+                    <div className="text-[10px] line-through opacity-50 leading-none mt-0.5">
+                      {formatCurrency(original, currency)}
+                    </div>
+                    <div className="text-sm font-bold">
+                      {formatCurrency(final, currency)}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-sm font-bold mt-0.5">
+                    {formatCurrency(original, currency)}
+                  </div>
+                )}
+                <div className="text-[10px] opacity-60">/{equipment.unit}</div>
               </div>
-              <div className="text-[10px] opacity-60">/{equipment.unit}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Actions */}

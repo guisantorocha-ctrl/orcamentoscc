@@ -6,7 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag } from 'lucide-react';
+import { formatCurrency } from '@/lib/utils';
+import { PRICE_PERIODS } from '@/types/equipment';
 
 interface SettingsModalProps {
   open: boolean;
@@ -25,8 +27,16 @@ const TEMPLATE_VARS = [
   { key: '{unidade}', desc: 'Unidade (un, módulo...)' },
 ];
 
+const SAMPLE_PRICES = { daily: 120, weekly: 650, biweekly: 1100, monthly: 1800 };
+
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
+
+  // sync when settings change externally (e.g. modal reopens)
+  const handleOpen = (isOpen: boolean) => {
+    if (isOpen) setForm(settings);
+    else onClose();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,8 +48,11 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
     setForm(f => ({ ...f, messageTemplate: DEFAULT_MESSAGE_TEMPLATE }));
   };
 
+  const globalDiscount = form.globalDiscount ?? 0;
+  const discounted = (p: number) => p * (1 - globalDiscount / 100);
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleOpen}>
       <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2">
@@ -54,9 +67,13 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <Settings className="w-3.5 h-3.5" />
                 Geral
               </TabsTrigger>
+              <TabsTrigger value="desconto" className="flex-1 gap-1.5">
+                <Tag className="w-3.5 h-3.5" />
+                Desconto Global
+              </TabsTrigger>
               <TabsTrigger value="mensagem" className="flex-1 gap-1.5">
                 <MessageCircle className="w-3.5 h-3.5" />
-                Mensagem WhatsApp
+                Mensagem
               </TabsTrigger>
             </TabsList>
 
@@ -90,6 +107,76 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   className="mt-1 bg-secondary border-border w-24"
                   maxLength={4}
                 />
+              </div>
+            </TabsContent>
+
+            {/* Aba Desconto Global */}
+            <TabsContent value="desconto" className="space-y-4 mt-4">
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
+                <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  Desconto fixo para todos os equipamentos
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Quando ativo, os preços exibidos nos cards e nos modais de envio já refletem o desconto — sem precisar configurar por equipamento.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">Percentual de desconto global</Label>
+                <div className="flex items-center gap-3">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={globalDiscount === 0 ? '' : globalDiscount}
+                    onChange={e => {
+                      const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+                      setForm(f => ({ ...f, globalDiscount: v }));
+                    }}
+                    placeholder="0"
+                    className="bg-secondary border-border w-24 text-center font-mono text-lg font-bold"
+                  />
+                  <span className="text-xl font-bold text-muted-foreground">%</span>
+                  {globalDiscount > 0 && (
+                    <span className="text-sm text-primary font-semibold">🏷️ Desconto ativo</span>
+                  )}
+                </div>
+                {globalDiscount > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
+                    onClick={() => setForm(f => ({ ...f, globalDiscount: 0 }))}
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Remover desconto
+                  </Button>
+                )}
+              </div>
+
+              {/* Preview */}
+              <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground mb-1">Prévia dos preços (exemplo)</p>
+                {PRICE_PERIODS.map(p => (
+                  <div key={p.key} className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{p.label}:</span>
+                    <span className="flex items-center gap-2">
+                      {globalDiscount > 0 && (
+                        <span className="line-through text-muted-foreground">
+                          {formatCurrency(SAMPLE_PRICES[p.key], form.currency)}
+                        </span>
+                      )}
+                      <span className="font-bold text-foreground">
+                        {formatCurrency(discounted(SAMPLE_PRICES[p.key]), form.currency)}
+                      </span>
+                      {globalDiscount > 0 && (
+                        <span className="text-primary text-[10px] font-semibold">−{globalDiscount}%</span>
+                      )}
+                    </span>
+                  </div>
+                ))}
               </div>
             </TabsContent>
 
