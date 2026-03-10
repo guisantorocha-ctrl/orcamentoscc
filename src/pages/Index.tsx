@@ -264,6 +264,7 @@ export default function Index() {
                 key={eq.id}
                 equipment={eq}
                 currency={settings.currency}
+                globalDiscount={settings.globalDiscount ?? 0}
                 onEdit={handleEdit}
                 onDelete={id => setDeleteId(id)}
                 onWhatsApp={setWhatsAppEq}
