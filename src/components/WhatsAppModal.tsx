@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag } from 'lucide-react';
+import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag, ImageDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface WhatsAppModalProps {
@@ -99,6 +99,54 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     } catch {
       toast({ title: 'Erro ao copiar', variant: 'destructive' });
     }
+  };
+
+  // Convert base64 image to File for Web Share API
+  const base64ToFile = (base64: string, filename: string): File | null => {
+    try {
+      const [header, data] = base64.split(',');
+      const mimeMatch = header.match(/:(.*?);/);
+      if (!mimeMatch || !data) return null;
+      const mime = mimeMatch[1];
+      const byteStr = atob(data);
+      const arr = new Uint8Array(byteStr.length);
+      for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+      return new File([arr], filename, { type: mime });
+    } catch {
+      return null;
+    }
+  };
+
+  const canShareWithFile = !!navigator.canShare && equipment?.image?.startsWith('data:');
+
+  const handleShareWithImage = async () => {
+    if (!equipment?.image) return;
+    const file = base64ToFile(equipment.image, `${equipment.name.replace(/\s+/g, '_')}.jpg`);
+    if (!file) {
+      toast({ title: 'Erro ao processar imagem', variant: 'destructive' });
+      return;
+    }
+    const shareData = { files: [file], text: message };
+    if (!navigator.canShare(shareData)) {
+      toast({ title: 'Compartilhamento não suportado', description: 'Use o botão de copiar ou abrir WhatsApp.', variant: 'destructive' });
+      return;
+    }
+    try {
+      await navigator.share(shareData);
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name !== 'AbortError') {
+        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      }
+    }
+  };
+
+  const handleDownloadImage = () => {
+    if (!equipment?.image) return;
+    const a = document.createElement('a');
+    a.href = equipment.image;
+    a.download = `${equipment.name.replace(/\s+/g, '_')}.jpg`;
+    a.click();
+    toast({ title: 'Imagem salva!', description: 'Anexe manualmente no WhatsApp.' });
   };
 
   const handleQuickAdd = () => {
@@ -309,6 +357,44 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               {message}
             </div>
           </div>
+
+          {/* Image sharing hint */}
+          {equipment.image && (
+            <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                <ImageDown className="w-3.5 h-3.5 text-primary" />
+                Imagem do equipamento
+              </p>
+              {canShareWithFile ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full gap-2 text-xs"
+                  onClick={handleShareWithImage}
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                  Compartilhar imagem + texto juntos
+                </Button>
+              ) : (
+                <div className="space-y-1.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full gap-2 text-xs"
+                    onClick={handleDownloadImage}
+                  >
+                    <ImageDown className="w-3.5 h-3.5" />
+                    Baixar imagem para anexar no WhatsApp
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Abra o WhatsApp → selecione o contato → envie a imagem + cole o texto
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex gap-2">
