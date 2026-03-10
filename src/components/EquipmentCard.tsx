@@ -2,7 +2,7 @@ import { Equipment, PRICE_PERIODS } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Pencil, Trash2, MessageCircle, Package } from 'lucide-react';
+import { Pencil, Trash2, MessageCircle, Package, ClipboardList } from 'lucide-react';
 
 interface EquipmentCardProps {
   equipment: Equipment;
@@ -10,9 +10,11 @@ interface EquipmentCardProps {
   onEdit: (eq: Equipment) => void;
   onDelete: (id: string) => void;
   onWhatsApp: (eq: Equipment) => void;
+  onAddToQuote: (eq: Equipment) => void;
+  inQuote?: boolean;
 }
 
-export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsApp }: EquipmentCardProps) {
+export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote }: EquipmentCardProps) {
   return (
     <div className="card-equipment rounded-xl overflow-hidden flex flex-col">
       {/* Image area */}
@@ -39,6 +41,13 @@ export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsAp
             {equipment.category}
           </Badge>
         </div>
+        {inQuote && (
+          <div className="absolute top-2 right-2">
+            <Badge className="text-[10px] bg-primary text-primary-foreground border-0 px-1.5 py-0.5">
+              No orçamento
+            </Badge>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -70,6 +79,15 @@ export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsAp
           >
             <MessageCircle className="w-4 h-4 mr-1.5" />
             WhatsApp
+          </Button>
+          <Button
+            size="sm"
+            variant={inQuote ? 'default' : 'secondary'}
+            onClick={() => onAddToQuote(equipment)}
+            className={`px-3 ${inQuote ? 'bg-primary/20 text-primary border border-primary/40 hover:bg-primary/30' : ''}`}
+            title="Adicionar ao orçamento"
+          >
+            <ClipboardList className="w-4 h-4" />
           </Button>
           <Button
             size="sm"

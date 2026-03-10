@@ -1,0 +1,407 @@
+import { useState, useMemo } from 'react';
+import { QuoteItem, PRICE_PERIODS, Client, StoreSettings } from '@/types/equipment';
+import { formatCurrency } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  ClipboardList, MessageCircle, Copy, Check, Trash2, Tag,
+  Search, Phone, Building2, ChevronDown, UserPlus, Package,
+} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+interface QuoteModalProps {
+  open: boolean;
+  items: QuoteItem[];
+  settings: StoreSettings;
+  clients: Client[];
+  onClose: () => void;
+  onRemoveItem: (id: string) => void;
+  onUpdateItem: (id: string, patch: Partial<Pick<QuoteItem, 'period' | 'qty'>>) => void;
+  onClear: () => void;
+  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Client;
+}
+
+function formatPhone(phone: string) {
+  const d = phone.replace(/\D/g, '');
+  if (d.length === 13) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  return phone;
+}
+
+function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount: number): string {
+  const d = (price: number) => price * (1 - discount / 100);
+  const lines: string[] = [];
+
+  lines.push(`📋 *ORÇAMENTO — ${settings.storeName}*`);
+  lines.push('');
+
+  for (const item of items) {
+    const period = PRICE_PERIODS.find(p => p.key === item.period)!;
+    const unitPrice = item.equipment.prices[item.period];
+    const subtotal = d(unitPrice) * item.qty;
+
+    lines.push(`🏗️ *${item.equipment.name}* (${period.label} × ${item.qty})`);
+    if (discount > 0) {
+      const originalSub = unitPrice * item.qty;
+      lines.push(`  💰 ~${formatCurrency(originalSub, settings.currency)}~ → *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`);
+    } else {
+      lines.push(`  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
+    }
+    lines.push('');
+  }
+
+  const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
+
+  if (discount > 0) {
+    const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
+    lines.push(`🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)`);
+    lines.push('');
+  }
+
+  lines.push(`💵 *TOTAL: ${formatCurrency(total, settings.currency)}*`);
+  lines.push('');
+  lines.push('📞 Entre em contato para reservar!');
+  lines.push(`🏪 ${settings.storeName}`);
+
+  return lines.join('\n');
+}
+
+export function QuoteModal({
+  open, items, settings, clients, onClose, onRemoveItem, onUpdateItem, onClear, onAddClient,
+}: QuoteModalProps) {
+  const { toast } = useToast();
+  const [discount, setDiscount] = useState(0);
+  const [search, setSearch] = useState('');
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || '');
+  const [useManual, setUseManual] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showAddClient, setShowAddClient] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newCompany, setNewCompany] = useState('');
+
+  const d = (price: number) => price * (1 - discount / 100);
+
+  const total = useMemo(
+    () => items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0),
+    [items, discount],
+  );
+
+  const message = useMemo(() => buildQuoteMessage(items, settings, discount), [items, settings, discount]);
+
+  const filteredClients = useMemo(() =>
+    clients.filter(c =>
+      !search ||
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.phone.includes(search) ||
+      (c.company ?? '').toLowerCase().includes(search.toLowerCase())
+    ), [clients, search]);
+
+  const activePhone = useManual
+    ? manualPhone.replace(/\D/g, '')
+    : (selectedClient?.phone ?? '');
+
+  const encodedMsg = encodeURIComponent(message);
+  const waUrl = activePhone
+    ? `https://wa.me/${activePhone}?text=${encodedMsg}`
+    : `https://wa.me/?text=${encodedMsg}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast({ title: 'Orçamento copiado!', description: 'Cole no WhatsApp ou onde precisar.' });
+    } catch {
+      toast({ title: 'Erro ao copiar', variant: 'destructive' });
+    }
+  };
+
+  const handleQuickAdd = () => {
+    if (!newName.trim() || !newPhone.trim()) {
+      toast({ title: 'Preencha nome e telefone', variant: 'destructive' });
+      return;
+    }
+    const c = onAddClient({ name: newName.trim(), phone: newPhone.replace(/\D/g, ''), company: newCompany.trim() || undefined });
+    setSelectedClient(c);
+    setUseManual(false);
+    setShowAddClient(false);
+    setNewName(''); setNewPhone(''); setNewCompany('');
+    toast({ title: 'Cliente adicionado e selecionado!' });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-primary" />
+            Montar Orçamento
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Items list */}
+          {items.length === 0 ? (
+            <div className="text-center py-10 text-muted-foreground">
+              <Package className="w-10 h-10 mx-auto opacity-20 mb-2" />
+              <p className="text-sm">Nenhum equipamento adicionado.<br />Use o botão "+ Orçamento" nos cards.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {items.map(item => {
+                const unitPrice = item.equipment.prices[item.period];
+                const subtotal = d(unitPrice) * item.qty;
+                return (
+                  <div key={item.id} className="bg-secondary border border-border rounded-lg p-3">
+                    <div className="flex items-start gap-3">
+                      {/* Thumbnail */}
+                      <div className="w-10 h-10 rounded-md bg-background flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        {item.equipment.image ? (
+                          <img src={item.equipment.image} alt="" className="w-full h-full object-cover rounded-md" />
+                        ) : (
+                          <Package className="w-5 h-5 text-muted-foreground opacity-40" />
+                        )}
+                      </div>
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm leading-tight truncate">{item.equipment.name}</p>
+                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                          {/* Period select */}
+                          <Select
+                            value={item.period}
+                            onValueChange={v => onUpdateItem(item.id, { period: v as QuoteItem['period'] })}
+                          >
+                            <SelectTrigger className="h-7 text-xs bg-background border-border w-28 px-2">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-popover border-border">
+                              {PRICE_PERIODS.map(p => (
+                                <SelectItem key={p.key} value={p.key} className="text-xs">
+                                  {p.label} ({formatCurrency(item.equipment.prices[p.key], settings.currency)})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+
+                          {/* Qty */}
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => onUpdateItem(item.id, { qty: Math.max(1, item.qty - 1) })}
+                              className="w-6 h-6 rounded bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center text-sm font-bold"
+                            >−</button>
+                            <span className="text-sm font-mono font-semibold w-6 text-center">{item.qty}</span>
+                            <button
+                              onClick={() => onUpdateItem(item.id, { qty: item.qty + 1 })}
+                              className="w-6 h-6 rounded bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center text-sm font-bold"
+                            >+</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Subtotal + remove */}
+                      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        {discount > 0 && (
+                          <span className="text-[10px] line-through text-muted-foreground">
+                            {formatCurrency(unitPrice * item.qty, settings.currency)}
+                          </span>
+                        )}
+                        <span className="text-sm font-bold text-foreground">
+                          {formatCurrency(subtotal, settings.currency)}
+                        </span>
+                        <button
+                          onClick={() => onRemoveItem(item.id)}
+                          className="text-destructive hover:text-destructive/70 transition-colors mt-0.5"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Discount + total bar */}
+              <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Tag className="w-3.5 h-3.5 text-primary" />
+                  <Label className="text-xs font-semibold">Desconto (opcional)</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={discount === 0 ? '' : discount}
+                    onChange={e => setDiscount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
+                    placeholder="0"
+                    className="bg-background border-border h-8 text-sm w-20 text-center font-mono"
+                  />
+                  <span className="text-sm font-semibold text-muted-foreground">%</span>
+                  {discount > 0 && (
+                    <span className="text-xs text-primary font-semibold ml-1">🏷️ {discount}% aplicado</span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                  <span className="text-sm font-semibold text-muted-foreground">TOTAL</span>
+                  <span className="text-lg font-extrabold text-foreground" style={{ fontFamily: 'Barlow Condensed, sans-serif' }}>
+                    {formatCurrency(total, settings.currency)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Client selector (only show when there are items) */}
+          {items.length > 0 && (
+            <>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-muted-foreground text-xs">Selecionar cliente</Label>
+                  <button
+                    className="text-xs text-primary flex items-center gap-1 hover:underline"
+                    onClick={() => { setShowAddClient(v => !v); setUseManual(false); }}
+                  >
+                    <UserPlus className="w-3 h-3" />
+                    Novo cliente
+                  </button>
+                </div>
+
+                {showAddClient && (
+                  <div className="bg-secondary border border-border rounded-lg p-3 space-y-2 mb-2">
+                    <p className="text-xs font-semibold text-muted-foreground">Adicionar rápido</p>
+                    <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Nome *" className="bg-background border-border h-8 text-sm" />
+                    <Input value={newPhone} onChange={e => setNewPhone(e.target.value)} placeholder="Telefone * (5511999999999)" className="bg-background border-border h-8 text-sm font-mono" />
+                    <Input value={newCompany} onChange={e => setNewCompany(e.target.value)} placeholder="Empresa / obra (opcional)" className="bg-background border-border h-8 text-sm" />
+                    <div className="flex gap-2">
+                      <Button variant="secondary" size="sm" className="flex-1" onClick={() => setShowAddClient(false)}>Cancelar</Button>
+                      <Button size="sm" className="flex-1 bg-primary text-primary-foreground" onClick={handleQuickAdd}>Salvar e selecionar</Button>
+                    </div>
+                  </div>
+                )}
+
+                {selectedClient && !useManual && (
+                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-primary/10 border border-primary/30 mb-2">
+                    <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-bold text-primary">{selectedClient.name[0].toUpperCase()}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm leading-none">{selectedClient.name}</p>
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">{formatPhone(selectedClient.phone)}</p>
+                    </div>
+                    <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setSelectedClient(null)}>Trocar</button>
+                  </div>
+                )}
+
+                {(!selectedClient || useManual) && !showAddClient && clients.length > 0 && (
+                  <div className="border border-border rounded-lg overflow-hidden">
+                    <div className="relative border-b border-border">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                      <input
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        placeholder="Buscar cliente..."
+                        className="w-full pl-9 pr-3 py-2 text-sm bg-secondary outline-none placeholder:text-muted-foreground"
+                      />
+                    </div>
+                    <div className="max-h-36 overflow-y-auto">
+                      {filteredClients.length === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-4">Nenhum resultado</p>
+                      ) : (
+                        filteredClients.map(c => (
+                          <button
+                            key={c.id}
+                            onClick={() => { setSelectedClient(c); setUseManual(false); setSearch(''); }}
+                            className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-secondary/80 transition-colors text-left border-b border-border/40 last:border-0"
+                          >
+                            <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-primary">{c.name[0].toUpperCase()}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-sm leading-tight truncate">{c.name}</p>
+                              <div className="flex items-center gap-1">
+                                <Phone className="w-3 h-3 text-muted-foreground" />
+                                <span className="text-xs text-muted-foreground font-mono">{formatPhone(c.phone)}</span>
+                                {c.company && <><Building2 className="w-3 h-3 text-muted-foreground ml-1" /><span className="text-xs text-muted-foreground truncate">{c.company}</span></>}
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {clients.length === 0 && !showAddClient && (
+                  <p className="text-xs text-muted-foreground text-center py-2">
+                    Nenhum cliente na agenda. Adicione acima ou use número manual.
+                  </p>
+                )}
+              </div>
+
+              {/* Manual phone */}
+              <div>
+                <button
+                  className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-2"
+                  onClick={() => { setUseManual(v => !v); setSelectedClient(null); }}
+                >
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${useManual ? 'rotate-180' : ''}`} />
+                  {useManual ? 'Ocultar' : 'Ou digitar número manualmente'}
+                </button>
+                {useManual && (
+                  <div>
+                    <Input
+                      value={manualPhone}
+                      onChange={e => setManualPhone(e.target.value)}
+                      placeholder="Ex: 5511999999999"
+                      className="bg-secondary border-border font-mono"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">Com código do país. Ex: 55 + DDD + número</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Message preview */}
+              <div>
+                <Label className="text-muted-foreground text-xs mb-1.5 block">Prévia da mensagem</Label>
+                <div className="bg-[#0b1014] rounded-lg p-3 text-xs font-mono text-[#e9e9e9] whitespace-pre-wrap leading-relaxed border border-[#25D366]/20 max-h-40 overflow-y-auto">
+                  {message}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <Button variant="secondary" size="sm" className="gap-1.5 text-destructive hover:text-destructive border-destructive/30" onClick={onClear}>
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Limpar
+                </Button>
+                <Button variant="secondary" className="flex-1 gap-2" onClick={handleCopy}>
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? 'Copiado!' : 'Copiar'}
+                </Button>
+                <Button
+                  className="flex-1 btn-whatsapp gap-2 font-semibold"
+                  onClick={() => window.open(waUrl, '_blank', 'noopener,noreferrer')}
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(' ')[0]}` : 'Abrir WhatsApp'}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

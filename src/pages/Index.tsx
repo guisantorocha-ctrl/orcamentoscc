@@ -1,17 +1,18 @@
 import { useState, useMemo } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
-import { Equipment } from '@/types/equipment';
+import { Equipment, QuoteItem } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
 import { WhatsAppModal } from '@/components/WhatsAppModal';
 import { ImportPricesModal } from '@/components/ImportPricesModal';
 import { SettingsModal } from '@/components/SettingsModal';
 import { ClientsModal } from '@/components/ClientsModal';
+import { QuoteModal } from '@/components/QuoteModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package, Users,
+  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList,
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -24,6 +25,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Toaster } from '@/components/ui/toaster';
+import { formatCurrency } from '@/lib/utils';
 
 export default function Index() {
   const {
@@ -43,6 +45,8 @@ export default function Index() {
   const [showImport, setShowImport] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showClients, setShowClients] = useState(false);
+  const [showQuote, setShowQuote] = useState(false);
+  const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
@@ -78,6 +82,38 @@ export default function Index() {
     setShowForm(false);
     setEditEquipment(null);
   };
+
+  const handleAddToQuote = (eq: Equipment) => {
+    setQuoteItems(prev => {
+      const existing = prev.find(i => i.equipment.id === eq.id);
+      if (existing) {
+        // Increment qty if already in quote
+        return prev.map(i => i.equipment.id === eq.id ? { ...i, qty: i.qty + 1 } : i);
+      }
+      return [...prev, {
+        id: crypto.randomUUID(),
+        equipment: eq,
+        period: 'daily',
+        qty: 1,
+      }];
+    });
+    setShowQuote(true);
+  };
+
+  const handleUpdateQuoteItem = (id: string, patch: Partial<Pick<QuoteItem, 'period' | 'qty'>>) => {
+    setQuoteItems(prev => prev.map(i => i.id === id ? { ...i, ...patch } : i));
+  };
+
+  const handleRemoveQuoteItem = (id: string) => {
+    setQuoteItems(prev => prev.filter(i => i.id !== id));
+  };
+
+  const quoteTotal = useMemo(
+    () => quoteItems.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0),
+    [quoteItems],
+  );
+
+  const quoteEquipmentIds = useMemo(() => new Set(quoteItems.map(i => i.equipment.id)), [quoteItems]);
 
   if (!isLoaded) {
     return (
@@ -204,7 +240,7 @@ export default function Index() {
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-4 pb-12">
+      <main className="max-w-7xl mx-auto px-4 pb-28">
         {filtered.length === 0 ? (
           <div className="text-center py-20">
             <Package className="w-16 h-16 mx-auto text-muted-foreground opacity-20 mb-4" />
@@ -231,11 +267,51 @@ export default function Index() {
                 onEdit={handleEdit}
                 onDelete={id => setDeleteId(id)}
                 onWhatsApp={setWhatsAppEq}
+                onAddToQuote={handleAddToQuote}
+                inQuote={quoteEquipmentIds.has(eq.id)}
               />
             ))}
           </div>
         )}
       </main>
+
+      {/* Floating quote bar */}
+      {quoteItems.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 pointer-events-none">
+          <div
+            className="max-w-lg mx-auto bg-card border border-primary/40 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 pointer-events-auto"
+            style={{ boxShadow: 'var(--shadow-glow), var(--shadow-card)' }}
+          >
+            <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0">
+              <ClipboardList className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold leading-none">
+                {quoteItems.length} {quoteItems.length === 1 ? 'item' : 'itens'} no orçamento
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Total: <span className="font-semibold text-foreground">{formatCurrency(quoteTotal, settings.currency)}</span>
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="flex-shrink-0 text-muted-foreground"
+              onClick={() => setQuoteItems([])}
+            >
+              Limpar
+            </Button>
+            <Button
+              size="sm"
+              className="flex-shrink-0 bg-primary text-primary-foreground font-semibold gap-2"
+              onClick={() => setShowQuote(true)}
+            >
+              <ClipboardList className="w-4 h-4" />
+              Ver Orçamento
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       <EquipmentForm
@@ -252,6 +328,18 @@ export default function Index() {
         clients={clients}
         onAddClient={addClient}
         onClose={() => setWhatsAppEq(null)}
+      />
+
+      <QuoteModal
+        open={showQuote}
+        items={quoteItems}
+        settings={settings}
+        clients={clients}
+        onClose={() => setShowQuote(false)}
+        onRemoveItem={handleRemoveQuoteItem}
+        onUpdateItem={handleUpdateQuoteItem}
+        onClear={() => setQuoteItems([])}
+        onAddClient={addClient}
       />
 
       <ImportPricesModal
