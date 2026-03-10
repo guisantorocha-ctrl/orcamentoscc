@@ -25,6 +25,14 @@ export interface StoreSettings {
   currency: string;
 }
 
+export interface Client {
+  id: string;
+  name: string;
+  phone: string; // ex: 5511999999999
+  company?: string;
+  createdAt: string;
+}
+
 export const PRICE_PERIODS = [
   { key: 'daily' as const, label: 'Diária', short: 'Diária', colorClass: 'price-tag-daily' },
   { key: 'weekly' as const, label: 'Semana', short: 'Semana', colorClass: 'price-tag-weekly' },
