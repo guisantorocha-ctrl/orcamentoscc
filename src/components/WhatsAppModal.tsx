@@ -101,6 +101,54 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     }
   };
 
+  // Convert base64 image to File for Web Share API
+  const base64ToFile = (base64: string, filename: string): File | null => {
+    try {
+      const [header, data] = base64.split(',');
+      const mimeMatch = header.match(/:(.*?);/);
+      if (!mimeMatch || !data) return null;
+      const mime = mimeMatch[1];
+      const byteStr = atob(data);
+      const arr = new Uint8Array(byteStr.length);
+      for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+      return new File([arr], filename, { type: mime });
+    } catch {
+      return null;
+    }
+  };
+
+  const canShareWithFile = !!navigator.canShare && equipment?.image?.startsWith('data:');
+
+  const handleShareWithImage = async () => {
+    if (!equipment?.image) return;
+    const file = base64ToFile(equipment.image, `${equipment.name.replace(/\s+/g, '_')}.jpg`);
+    if (!file) {
+      toast({ title: 'Erro ao processar imagem', variant: 'destructive' });
+      return;
+    }
+    const shareData = { files: [file], text: message };
+    if (!navigator.canShare(shareData)) {
+      toast({ title: 'Compartilhamento não suportado', description: 'Use o botão de copiar ou abrir WhatsApp.', variant: 'destructive' });
+      return;
+    }
+    try {
+      await navigator.share(shareData);
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name !== 'AbortError') {
+        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      }
+    }
+  };
+
+  const handleDownloadImage = () => {
+    if (!equipment?.image) return;
+    const a = document.createElement('a');
+    a.href = equipment.image;
+    a.download = `${equipment.name.replace(/\s+/g, '_')}.jpg`;
+    a.click();
+    toast({ title: 'Imagem salva!', description: 'Anexe manualmente no WhatsApp.' });
+  };
+
   const handleQuickAdd = () => {
     if (!newName.trim() || !newPhone.trim()) {
       toast({ title: 'Preencha nome e telefone', variant: 'destructive' });
