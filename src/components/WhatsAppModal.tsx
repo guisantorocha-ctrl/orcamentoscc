@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
-import { Equipment, PRICE_PERIODS, Client } from '@/types/equipment';
+import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE } from '@/types/equipment';
 import { StoreSettings } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus } from 'lucide-react';
+import { MessageCircle, Copy, Check, Package, Search, Phone, Building2, ChevronDown, UserPlus, Tag } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface WhatsAppModalProps {
@@ -18,23 +18,32 @@ interface WhatsAppModalProps {
   onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Client;
 }
 
-function buildMessage(equipment: Equipment, settings: StoreSettings): string {
-  const lines = [
-    `🏗️ *${equipment.name}*`,
-    equipment.description ? `📋 ${equipment.description}` : '',
-    ``,
-    `💰 *Valores de Locação:*`,
-    ...PRICE_PERIODS.map(p =>
-      `  • ${p.label}: *${formatCurrency(equipment.prices[p.key], settings.currency)}/${equipment.unit}*`
-    ),
-    ``,
-    `✅ Disponibilidade: ${equipment.available ? 'Disponível' : 'Sob consulta'}`,
-    ``,
-    `📞 Entre em contato para reservar!`,
-    settings.storeName ? `🏪 ${settings.storeName}` : '',
-  ].filter(l => l !== undefined && l !== null);
+function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
+  const template = settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
 
-  return lines.join('\n');
+  const discountedPrice = (price: number) => price * (1 - discount / 100);
+
+  const precosBlock = PRICE_PERIODS.map(p => {
+    const original = equipment.prices[p.key];
+    const discounted = discountedPrice(original);
+    if (discount > 0) {
+      return `  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
+    }
+    return `  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
+  }).join('\n');
+
+  const descontoBlock = discount > 0
+    ? `🏷️ *OFERTA ESPECIAL — ${discount}% de desconto!*\n\n`
+    : '';
+
+  return template
+    .replace('{nome}', equipment.name)
+    .replace('{descricao}', equipment.description || '')
+    .replace('{precos}', precosBlock)
+    .replace('{desconto}', descontoBlock)
+    .replace('{disponivel}', equipment.available ? 'Disponível' : 'Sob consulta')
+    .replace('{loja}', settings.storeName || '')
+    .replace('{unidade}', equipment.unit);
 }
 
 function formatPhone(phone: string) {
@@ -55,8 +64,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newCompany, setNewCompany] = useState('');
+  const [discount, setDiscount] = useState(0);
 
-  const message = equipment ? buildMessage(equipment, settings) : '';
+  const message = useMemo(
+    () => equipment ? buildMessage(equipment, settings, discount) : '',
+    [equipment, settings, discount]
+  );
   const encodedMsg = encodeURIComponent(message);
 
   const filteredClients = useMemo(() =>
@@ -101,6 +114,8 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     toast({ title: 'Cliente adicionado e selecionado!' });
   };
 
+  const discountedPrice = (price: number) => price * (1 - discount / 100);
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md bg-card border-border max-h-[90vh] overflow-y-auto">
@@ -127,11 +142,57 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               <div className="flex gap-1 mt-1.5 flex-wrap">
                 {PRICE_PERIODS.map(p => (
                   <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
-                    {p.short}: {formatCurrency(equipment.prices[p.key], settings.currency)}
+                    {discount > 0 ? (
+                      <span>
+                        <span className="line-through opacity-60">{formatCurrency(equipment.prices[p.key], settings.currency)}</span>
+                        {' '}{formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                      </span>
+                    ) : (
+                      formatCurrency(equipment.prices[p.key], settings.currency)
+                    )}
                   </span>
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* Discount field */}
+          <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <Tag className="w-3.5 h-3.5 text-primary" />
+              <Label className="text-xs font-semibold text-foreground">Desconto (opcional)</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                value={discount === 0 ? '' : discount}
+                onChange={e => {
+                  const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+                  setDiscount(v);
+                }}
+                placeholder="0"
+                className="bg-background border-border h-8 text-sm w-20 text-center font-mono"
+              />
+              <span className="text-sm font-semibold text-muted-foreground">%</span>
+              {discount > 0 && (
+                <span className="text-xs text-primary font-semibold ml-1">🏷️ {discount}% de desconto aplicado</span>
+              )}
+            </div>
+            {discount > 0 && (
+              <div className="space-y-1 pt-1 border-t border-border/50">
+                {PRICE_PERIODS.map(p => (
+                  <div key={p.key} className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{p.label}:</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="line-through text-muted-foreground">{formatCurrency(equipment.prices[p.key], settings.currency)}</span>
+                      <span className="text-foreground font-semibold">→ {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Client selector */}
@@ -160,7 +221,6 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               </div>
             )}
 
-            {/* Selected client display */}
             {selectedClient && !useManual && (
               <div className="flex items-center gap-2 p-2.5 rounded-lg bg-primary/10 border border-primary/30 mb-2">
                 <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
@@ -174,7 +234,6 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               </div>
             )}
 
-            {/* Client search list */}
             {(!selectedClient || useManual) && !showAddClient && clients.length > 0 && (
               <div className="border border-border rounded-lg overflow-hidden">
                 <div className="relative border-b border-border">

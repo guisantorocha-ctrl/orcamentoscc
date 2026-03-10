@@ -23,7 +23,17 @@ export interface StoreSettings {
   whatsappNumber: string;
   logoUrl?: string;
   currency: string;
+  messageTemplate?: string;
 }
+
+export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
+📋 {descricao}
+
+{desconto}💰 *Valores de Locação:*
+{precos}
+✅ Disponibilidade: {disponivel}
+📞 Entre em contato para reservar!
+🏪 {loja}`;
 
 export interface Client {
   id: string;
