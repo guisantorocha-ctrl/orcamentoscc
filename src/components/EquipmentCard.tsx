@@ -1,0 +1,94 @@
+import { Equipment, PRICE_PERIODS } from '@/types/equipment';
+import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Pencil, Trash2, MessageCircle, Package } from 'lucide-react';
+
+interface EquipmentCardProps {
+  equipment: Equipment;
+  currency: string;
+  onEdit: (eq: Equipment) => void;
+  onDelete: (id: string) => void;
+  onWhatsApp: (eq: Equipment) => void;
+}
+
+export function EquipmentCard({ equipment, currency, onEdit, onDelete, onWhatsApp }: EquipmentCardProps) {
+  return (
+    <div className="card-equipment rounded-xl overflow-hidden flex flex-col">
+      {/* Image area */}
+      <div className="relative h-44 bg-secondary flex items-center justify-center overflow-hidden">
+        {equipment.image ? (
+          <img
+            src={equipment.image}
+            alt={equipment.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+            <Package className="w-12 h-12 opacity-30" />
+            <span className="text-xs opacity-50">Sem imagem</span>
+          </div>
+        )}
+        {!equipment.available && (
+          <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
+            <span className="text-destructive font-bold text-sm uppercase tracking-widest">Indisponível</span>
+          </div>
+        )}
+        <div className="absolute top-2 left-2">
+          <Badge variant="secondary" className="text-xs bg-background/80 border border-border/50 text-muted-foreground">
+            {equipment.category}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="p-4 flex flex-col gap-3 flex-1">
+        <div>
+          <h3 className="text-lg font-bold leading-tight text-foreground">{equipment.name}</h3>
+          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{equipment.description}</p>
+        </div>
+
+        {/* Price grid */}
+        <div className="grid grid-cols-2 gap-2 mt-auto">
+          {PRICE_PERIODS.map(period => (
+            <div key={period.key} className={`price-tag ${period.colorClass}`}>
+              <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{period.label}</div>
+              <div className="text-sm font-bold mt-0.5">
+                {formatCurrency(equipment.prices[period.key], currency)}
+              </div>
+              <div className="text-[10px] opacity-60">/{equipment.unit}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-2 pt-1 border-t border-border/50">
+          <Button
+            size="sm"
+            className="flex-1 btn-whatsapp font-semibold"
+            onClick={() => onWhatsApp(equipment)}
+          >
+            <MessageCircle className="w-4 h-4 mr-1.5" />
+            WhatsApp
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => onEdit(equipment)}
+            className="px-3"
+          >
+            <Pencil className="w-4 h-4" />
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => onDelete(equipment.id)}
+            className="px-3"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
