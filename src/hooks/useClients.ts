@@ -1,19 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Client } from '@/types/equipment';
+import { supabase } from '@/integrations/supabase/client';
 
-const STORAGE_KEY = 'clients_catalog';
-
-function loadClients(): Client[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveClients(clients: Client[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+function rowToClient(row: Record<string, unknown>): Client {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    phone: (row.phone as string) ?? '',
+    company: (row.company as string) ?? undefined,
+    createdAt: row.created_at as string,
+  };
 }
 
 export function useClients() {
@@ -21,38 +17,48 @@ export function useClients() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setClients(loadClients());
-    setIsLoaded(true);
+    async function load() {
+      const { data } = await supabase.from('clients').select('*').order('created_at');
+      if (data) setClients(data.map(row => rowToClient(row as Record<string, unknown>)));
+      setIsLoaded(true);
+    }
+    load();
   }, []);
 
-  const addClient = (data: Omit<Client, 'id' | 'createdAt'>) => {
-    const newClient: Client = {
-      ...data,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-    };
-    setClients(prev => {
-      const updated = [...prev, newClient];
-      saveClients(updated);
-      return updated;
-    });
-    return newClient;
+  const addClient = async (data: Omit<Client, 'id' | 'createdAt'>) => {
+    const { data: inserted, error } = await supabase
+      .from('clients')
+      .insert([{ name: data.name, phone: data.phone, company: data.company ?? null }])
+      .select()
+      .single();
+
+    if (!error && inserted) {
+      const newClient = rowToClient(inserted as Record<string, unknown>);
+      setClients(prev => [...prev, newClient]);
+      return newClient;
+    }
+    return null;
   };
 
-  const updateClient = (id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>) => {
-    setClients(prev => {
-      const updated = prev.map(c => c.id === id ? { ...c, ...data } : c);
-      saveClients(updated);
-      return updated;
-    });
+  const updateClient = async (id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>) => {
+    const { data: updated, error } = await supabase
+      .from('clients')
+      .update({ name: data.name, phone: data.phone, company: data.company ?? null })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (!error && updated) {
+      const client = rowToClient(updated as Record<string, unknown>);
+      setClients(prev => prev.map(c => c.id === id ? client : c));
+    }
   };
 
-  const deleteClient = (id: string) => {
-    setClients(prev => {
-      const updated = prev.filter(c => c.id !== id);
-      saveClients(updated);
-      return updated;
-    });
+  const deleteClient = async (id: string) => {
+    const { error } = await supabase.from('clients').delete().eq('id', id);
+    if (!error) {
+      setClients(prev => prev.filter(c => c.id !== id));
+    }
   };
 
   return { clients, isLoaded, addClient, updateClient, deleteClient };

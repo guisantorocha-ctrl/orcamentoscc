@@ -15,7 +15,7 @@ interface WhatsAppModalProps {
   settings: StoreSettings;
   clients: Client[];
   onClose: () => void;
-  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Client;
+  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Promise<Client | null> | Client;
 }
 
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
@@ -187,13 +187,13 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     toast({ title: 'Imagem salva!', description: 'Anexe manualmente no WhatsApp.' });
   };
 
-  const handleQuickAdd = () => {
+  const handleQuickAdd = async () => {
     if (!newName.trim() || !newPhone.trim()) {
       toast({ title: 'Preencha nome e telefone', variant: 'destructive' });
       return;
     }
-    const c = onAddClient({ name: newName.trim(), phone: newPhone.replace(/\D/g, ''), company: newCompany.trim() || undefined });
-    setSelectedClient(c);
+    const c = await onAddClient({ name: newName.trim(), phone: newPhone.replace(/\D/g, ''), company: newCompany.trim() || undefined });
+    if (c) setSelectedClient(c);
     setUseManual(false);
     setShowAddClient(false);
     setNewName(''); setNewPhone(''); setNewCompany('');
