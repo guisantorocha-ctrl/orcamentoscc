@@ -1,4 +1,4 @@
-import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE } from '@/types/equipment';
+import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE } from '@/types/equipment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw, Tag } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 
@@ -25,6 +25,13 @@ const TEMPLATE_VARS = [
   { key: '{disponivel}', desc: 'Disponível / Sob consulta' },
   { key: '{loja}', desc: 'Nome da loja' },
   { key: '{unidade}', desc: 'Unidade (un, módulo...)' },
+];
+
+const QUOTE_TEMPLATE_VARS = [
+  { key: '{loja}', desc: 'Nome da loja' },
+  { key: '{itens}', desc: 'Lista de equipamentos com preços' },
+  { key: '{desconto}', desc: 'Linha de desconto (só aparece se houver)' },
+  { key: '{total}', desc: 'Valor total do orçamento' },
 ];
 
 const SAMPLE_PRICES = { daily: 120, weekly: 650, biweekly: 1100, monthly: 1800 };
@@ -48,6 +55,10 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
     setForm(f => ({ ...f, messageTemplate: DEFAULT_MESSAGE_TEMPLATE }));
   };
 
+  const handleRestoreQuoteTemplate = () => {
+    setForm(f => ({ ...f, quoteTemplate: DEFAULT_QUOTE_TEMPLATE }));
+  };
+
   const globalDiscount = form.globalDiscount ?? 0;
   const discounted = (p: number) => p * (1 - globalDiscount / 100);
 
@@ -62,18 +73,22 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Tabs defaultValue="geral">
-            <TabsList className="w-full">
-              <TabsTrigger value="geral" className="flex-1 gap-1.5">
-                <Settings className="w-3.5 h-3.5" />
+            <TabsList className="w-full grid grid-cols-4">
+              <TabsTrigger value="geral" className="gap-1 text-xs">
+                <Settings className="w-3 h-3" />
                 Geral
               </TabsTrigger>
-              <TabsTrigger value="desconto" className="flex-1 gap-1.5">
-                <Tag className="w-3.5 h-3.5" />
-                Desconto Global
+              <TabsTrigger value="desconto" className="gap-1 text-xs">
+                <Tag className="w-3 h-3" />
+                Desconto
               </TabsTrigger>
-              <TabsTrigger value="mensagem" className="flex-1 gap-1.5">
-                <MessageCircle className="w-3.5 h-3.5" />
-                Mensagem
+              <TabsTrigger value="mensagem" className="gap-1 text-xs">
+                <MessageCircle className="w-3 h-3" />
+                Msg. Avulsa
+              </TabsTrigger>
+              <TabsTrigger value="orcamento" className="gap-1 text-xs">
+                <ClipboardList className="w-3 h-3" />
+                Orçamento
               </TabsTrigger>
             </TabsList>
 
@@ -180,10 +195,10 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
-            {/* Aba Mensagem */}
+            {/* Aba Mensagem Avulsa */}
             <TabsContent value="mensagem" className="space-y-3 mt-4">
               <div className="flex items-center justify-between">
-                <Label className="text-muted-foreground">Template da mensagem</Label>
+                <Label className="text-muted-foreground">Template da mensagem avulsa</Label>
                 <Button
                   type="button"
                   variant="ghost"
@@ -198,12 +213,47 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               <Textarea
                 value={form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE}
                 onChange={e => setForm(f => ({ ...f, messageTemplate: e.target.value }))}
-                className="bg-secondary border-border font-mono text-xs min-h-[200px] resize-y leading-relaxed"
+                className="bg-secondary border-border font-mono text-xs min-h-[180px] resize-y leading-relaxed"
                 placeholder={DEFAULT_MESSAGE_TEMPLATE}
               />
               <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 space-y-1.5">
                 <p className="text-xs font-semibold text-muted-foreground mb-2">Variáveis disponíveis:</p>
                 {TEMPLATE_VARS.map(v => (
+                  <div key={v.key} className="flex items-start gap-2 text-xs">
+                    <code className="text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">{v.key}</code>
+                    <span className="text-muted-foreground">{v.desc}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                💡 No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
+              </p>
+            </TabsContent>
+
+            {/* Aba Template Orçamento */}
+            <TabsContent value="orcamento" className="space-y-3 mt-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-muted-foreground">Template do orçamento</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+                  onClick={handleRestoreQuoteTemplate}
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Restaurar padrão
+                </Button>
+              </div>
+              <Textarea
+                value={form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE}
+                onChange={e => setForm(f => ({ ...f, quoteTemplate: e.target.value }))}
+                className="bg-secondary border-border font-mono text-xs min-h-[180px] resize-y leading-relaxed"
+                placeholder={DEFAULT_QUOTE_TEMPLATE}
+              />
+              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 space-y-1.5">
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Variáveis disponíveis:</p>
+                {QUOTE_TEMPLATE_VARS.map(v => (
                   <div key={v.key} className="flex items-start gap-2 text-xs">
                     <code className="text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">{v.key}</code>
                     <span className="text-muted-foreground">{v.desc}</span>

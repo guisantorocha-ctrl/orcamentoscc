@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { QuoteItem, PRICE_PERIODS, Client, StoreSettings } from '@/types/equipment';
+import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
 import {
   ClipboardList, MessageCircle, Copy, Check, Trash2, Tag,
   Search, Phone, Building2, ChevronDown, UserPlus, Package,
+  ImageDown, Share2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -38,17 +39,14 @@ function formatPhone(phone: string) {
 }
 
 function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount: number): string {
+  const template = settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE;
   const d = (price: number) => price * (1 - discount / 100);
-  const lines: string[] = [];
 
-  lines.push(`📋 *ORÇAMENTO — ${settings.storeName}*`);
-  lines.push('');
-
-  for (const item of items) {
+  const itensBlock = items.map(item => {
     const period = PRICE_PERIODS.find(p => p.key === item.period)!;
     const unitPrice = item.equipment.prices[item.period];
     const subtotal = d(unitPrice) * item.qty;
-
+    const lines: string[] = [];
     lines.push(`🏗️ *${item.equipment.name}* (${period.label} × ${item.qty})`);
     if (discount > 0) {
       const originalSub = unitPrice * item.qty;
@@ -56,23 +54,37 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
     } else {
       lines.push(`  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
     }
-    lines.push('');
-  }
+    return lines.join('\n');
+  }).join('\n\n');
 
   const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
+  const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
 
-  if (discount > 0) {
-    const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
-    lines.push(`🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)`);
-    lines.push('');
+  const descontoBlock = discount > 0
+    ? `🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n`
+    : '';
+
+  return template
+    .replace('{loja}', settings.storeName || '')
+    .replace('{itens}', itensBlock)
+    .replace('{desconto}', descontoBlock)
+    .replace('{total}', formatCurrency(total, settings.currency));
+}
+
+// Convert base64 to File for Web Share API
+function base64ToFile(base64: string, filename: string): File | null {
+  try {
+    const [header, data] = base64.split(',');
+    const mimeMatch = header.match(/:(.*?);/);
+    if (!mimeMatch || !data) return null;
+    const mime = mimeMatch[1];
+    const byteStr = atob(data);
+    const arr = new Uint8Array(byteStr.length);
+    for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+    return new File([arr], filename, { type: mime });
+  } catch {
+    return null;
   }
-
-  lines.push(`💵 *TOTAL: ${formatCurrency(total, settings.currency)}*`);
-  lines.push('');
-  lines.push('📞 Entre em contato para reservar!');
-  lines.push(`🏪 ${settings.storeName}`);
-
-  return lines.join('\n');
 }
 
 export function QuoteModal({
@@ -116,6 +128,10 @@ export function QuoteModal({
     ? `https://wa.me/${activePhone}?text=${encodedMsg}`
     : `https://wa.me/?text=${encodedMsg}`;
 
+  // Items that have images (base64 only — URL images can be linked)
+  const itemsWithImages = items.filter(i => i.equipment.image?.startsWith('data:'));
+  const hasImages = itemsWithImages.length > 0;
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(message);
@@ -124,6 +140,50 @@ export function QuoteModal({
       toast({ title: 'Orçamento copiado!', description: 'Cole no WhatsApp ou onde precisar.' });
     } catch {
       toast({ title: 'Erro ao copiar', variant: 'destructive' });
+    }
+  };
+
+  const handleShareWithImages = async () => {
+    const files: File[] = [];
+    for (const item of itemsWithImages) {
+      const img = item.equipment.image!;
+      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, '_')}.jpg`);
+      if (file) files.push(file);
+    }
+    if (files.length === 0) {
+      toast({ title: 'Nenhuma imagem disponível', variant: 'destructive' });
+      return;
+    }
+    const shareData = { files, text: message };
+    if (!navigator.canShare || !navigator.canShare(shareData)) {
+      toast({
+        title: 'Compartilhamento não suportado',
+        description: 'Use "Baixar imagens" e anexe manualmente no WhatsApp.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    try {
+      await navigator.share(shareData);
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name !== 'AbortError') {
+        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      }
+    }
+  };
+
+  const handleDownloadImages = () => {
+    let count = 0;
+    for (const item of itemsWithImages) {
+      const img = item.equipment.image!;
+      const a = document.createElement('a');
+      a.href = img;
+      a.download = `${item.equipment.name.replace(/\s+/g, '_')}.jpg`;
+      a.click();
+      count++;
+    }
+    if (count > 0) {
+      toast({ title: `${count} imagem(ns) salva(s)!`, description: 'Anexe manualmente no WhatsApp.' });
     }
   };
 
@@ -263,7 +323,7 @@ export function QuoteModal({
             </div>
           )}
 
-          {/* Client selector (only show when there are items) */}
+          {/* Client selector + actions (only show when there are items) */}
           {items.length > 0 && (
             <>
               <div>
@@ -379,6 +439,42 @@ export function QuoteModal({
                   {message}
                 </div>
               </div>
+
+              {/* Image sharing section */}
+              {hasImages && (
+                <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+                  <p className="text-xs font-semibold flex items-center gap-1.5">
+                    <Share2 className="w-3.5 h-3.5 text-primary" />
+                    Enviar imagens dos equipamentos
+                    <span className="ml-auto text-muted-foreground font-normal">{itemsWithImages.length} imagem(ns)</span>
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-1.5 text-xs border-border"
+                      onClick={handleShareWithImages}
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      Compartilhar com imagens
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-1.5 text-xs border-border"
+                      onClick={handleDownloadImages}
+                    >
+                      <ImageDown className="w-3.5 h-3.5" />
+                      Baixar imagens
+                    </Button>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">
+                    💡 "Compartilhar" abre o menu do sistema (recomendado no celular). "Baixar" salva para anexar manualmente.
+                  </p>
+                </div>
+              )}
 
               {/* Actions */}
               <div className="flex gap-2">

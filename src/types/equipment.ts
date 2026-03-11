@@ -25,6 +25,7 @@ export interface StoreSettings {
   currency: string;
   messageTemplate?: string;
   globalDiscount?: number; // 0-100, applied to all equipment prices
+  quoteTemplate?: string;
 }
 
 export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
@@ -33,6 +34,14 @@ export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
 {desconto}💰 *Valores de Locação:*
 {precos}
 ✅ Disponibilidade: {disponivel}
+📞 Entre em contato para reservar!
+🏪 {loja}`;
+
+export const DEFAULT_QUOTE_TEMPLATE = `📋 *ORÇAMENTO — {loja}*
+
+{itens}
+{desconto}💵 *TOTAL: {total}*
+
 📞 Entre em contato para reservar!
 🏪 {loja}`;
 
