@@ -34,6 +34,13 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
   );
   const fileRef = useRef<HTMLInputElement>(null);
 
+  // Sync form state when modal opens or equipment changes (fix: edit form was showing empty)
+  useEffect(() => {
+    if (open) {
+      setForm(equipment ? { ...EMPTY_FORM, ...equipment } : EMPTY_FORM);
+    }
+  }, [open, equipment]);
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;

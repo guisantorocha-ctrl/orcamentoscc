@@ -27,7 +27,7 @@ interface QuoteModalProps {
   onRemoveItem: (id: string) => void;
   onUpdateItem: (id: string, patch: Partial<Pick<QuoteItem, 'period' | 'qty'>>) => void;
   onClear: () => void;
-  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Client;
+  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Promise<Client | null> | Client;
 }
 
 function formatPhone(phone: string) {
