@@ -145,6 +145,7 @@ export function useEquipment() {
       message_template: merged.messageTemplate ?? null,
       global_discount: merged.globalDiscount ?? 0,
       logo_url: merged.logoUrl ?? null,
+      quote_template: merged.quoteTemplate ?? null,
     };
 
     if (settingsId) {
