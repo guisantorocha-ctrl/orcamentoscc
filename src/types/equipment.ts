@@ -37,6 +37,14 @@ export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
 📞 Entre em contato para reservar!
 🏪 {loja}`;
 
+export const DEFAULT_QUOTE_TEMPLATE = `📋 *ORÇAMENTO — {loja}*
+
+{itens}
+{desconto}💵 *TOTAL: {total}*
+
+📞 Entre em contato para reservar!
+🏪 {loja}`;
+
 export type PricePeriodKey = 'daily' | 'weekly' | 'biweekly' | 'monthly';
 
 export interface QuoteItem {
