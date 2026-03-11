@@ -25,6 +25,7 @@ export interface StoreSettings {
   currency: string;
   messageTemplate?: string;
   globalDiscount?: number; // 0-100, applied to all equipment prices
+  quoteTemplate?: string;
 }
 
 export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
