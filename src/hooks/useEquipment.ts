@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Equipment, StoreSettings } from '@/types/equipment';
-
-const STORAGE_KEY = 'equipment_catalog';
-const SETTINGS_KEY = 'store_settings';
+import { supabase } from '@/integrations/supabase/client';
 
 const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Locadora de Equipamentos',
@@ -10,147 +8,188 @@ const DEFAULT_SETTINGS: StoreSettings = {
   currency: 'R$',
 };
 
-const SAMPLE_EQUIPMENT: Equipment[] = [
-  {
-    id: '1',
-    name: 'Andaime Tubular',
-    description: 'Andaime tubular metálico galvanizado, capacidade 200kg por módulo. Inclui travessas e fechamentos.',
-    category: 'Andaimes',
-    image: null,
-    prices: { daily: 15, weekly: 80, biweekly: 140, monthly: 220 },
-    unit: 'módulo',
-    available: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    name: 'Betoneira 400L',
-    description: 'Betoneira elétrica 400 litros, monofásica 220V. Ideal para obras de médio porte.',
-    category: 'Mistura',
-    image: null,
-    prices: { daily: 120, weekly: 650, biweekly: 1100, monthly: 1800 },
-    unit: 'un',
-    available: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    name: 'Compactador de Solo',
-    description: 'Placa vibratória para compactação de solos granulares. Motor a gasolina 5HP.',
-    category: 'Compactação',
-    image: null,
-    prices: { daily: 180, weekly: 950, biweekly: 1600, monthly: 2600 },
-    unit: 'un',
-    available: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+// Map DB row → Equipment
+function rowToEquipment(row: Record<string, unknown>): Equipment {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    description: (row.description as string) ?? '',
+    category: (row.category as string) ?? '',
+    image: (row.image as string | null) ?? null,
+    unit: (row.unit as string) ?? 'un',
+    available: (row.available as boolean) ?? true,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+    prices: {
+      daily: Number(row.price_daily) ?? 0,
+      weekly: Number(row.price_weekly) ?? 0,
+      biweekly: Number(row.price_biweekly) ?? 0,
+      monthly: Number(row.price_monthly) ?? 0,
+    },
+  };
+}
+
+// Map Equipment → DB insert/update object
+function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
+  return {
+    name: eq.name,
+    description: eq.description,
+    category: eq.category,
+    image: eq.image,
+    unit: eq.unit,
+    available: eq.available,
+    price_daily: eq.prices.daily,
+    price_weekly: eq.prices.weekly,
+    price_biweekly: eq.prices.biweekly,
+    price_monthly: eq.prices.monthly,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+// Map DB row → StoreSettings
+function rowToSettings(row: Record<string, unknown>): StoreSettings {
+  return {
+    storeName: (row.store_name as string) ?? DEFAULT_SETTINGS.storeName,
+    whatsappNumber: (row.whatsapp_number as string) ?? '',
+    currency: (row.currency as string) ?? 'R$',
+    messageTemplate: (row.message_template as string) ?? undefined,
+    globalDiscount: Number(row.global_discount) ?? 0,
+    logoUrl: (row.logo_url as string) ?? undefined,
+  };
+}
 
 export function useEquipment() {
   const [equipments, setEquipments] = useState<Equipment[]>([]);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [settingsId, setSettingsId] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    const storedSettings = localStorage.getItem(SETTINGS_KEY);
+    async function load() {
+      const [{ data: eqData }, { data: settData }] = await Promise.all([
+        supabase.from('equipments').select('*').order('created_at'),
+        supabase.from('store_settings').select('*').limit(1),
+      ]);
 
-    if (stored) {
-      try {
-        setEquipments(JSON.parse(stored));
-      } catch {
-        setEquipments(SAMPLE_EQUIPMENT);
+      if (eqData) {
+        setEquipments(eqData.map(rowToEquipment));
       }
-    } else {
-      setEquipments(SAMPLE_EQUIPMENT);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_EQUIPMENT));
-    }
 
-    if (storedSettings) {
-      try {
-        setSettings(JSON.parse(storedSettings));
-      } catch {
-        setSettings(DEFAULT_SETTINGS);
+      if (settData && settData.length > 0) {
+        setSettings(rowToSettings(settData[0] as Record<string, unknown>));
+        setSettingsId(settData[0].id as string);
       }
-    }
 
-    setIsLoaded(true);
+      setIsLoaded(true);
+    }
+    load();
   }, []);
 
-  const saveEquipments = useCallback((data: Equipment[]) => {
-    setEquipments(data);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const { data, error } = await supabase
+      .from('equipments')
+      .insert([equipmentToRow(eq)])
+      .select()
+      .single();
+
+    if (!error && data) {
+      const newEq = rowToEquipment(data as Record<string, unknown>);
+      setEquipments(prev => [...prev, newEq]);
+      return newEq;
+    }
+    return null;
   }, []);
 
-  const addEquipment = useCallback((eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const newEq: Equipment = {
-      ...eq,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+  const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
+    const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (data.name !== undefined) updateObj.name = data.name;
+    if (data.description !== undefined) updateObj.description = data.description;
+    if (data.category !== undefined) updateObj.category = data.category;
+    if (data.image !== undefined) updateObj.image = data.image;
+    if (data.unit !== undefined) updateObj.unit = data.unit;
+    if (data.available !== undefined) updateObj.available = data.available;
+    if (data.prices) {
+      if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
+      if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
+      if (data.prices.biweekly !== undefined) updateObj.price_biweekly = data.prices.biweekly;
+      if (data.prices.monthly !== undefined) updateObj.price_monthly = data.prices.monthly;
+    }
+
+    const { data: updated, error } = await supabase
+      .from('equipments')
+      .update(updateObj)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (!error && updated) {
+      const eq = rowToEquipment(updated as Record<string, unknown>);
+      setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+    }
+  }, []);
+
+  const deleteEquipment = useCallback(async (id: string) => {
+    const { error } = await supabase.from('equipments').delete().eq('id', id);
+    if (!error) {
+      setEquipments(prev => prev.filter(e => e.id !== id));
+    }
+  }, []);
+
+  const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
+    const merged = { ...settings, ...data };
+    const row = {
+      store_name: merged.storeName,
+      whatsapp_number: merged.whatsappNumber,
+      currency: merged.currency,
+      message_template: merged.messageTemplate ?? null,
+      global_discount: merged.globalDiscount ?? 0,
+      logo_url: merged.logoUrl ?? null,
     };
-    setEquipments(prev => {
-      const updated = [...prev, newEq];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-    return newEq;
+
+    if (settingsId) {
+      await supabase.from('store_settings').update(row).eq('id', settingsId);
+    } else {
+      const { data: inserted } = await supabase.from('store_settings').insert([row]).select().single();
+      if (inserted) setSettingsId(inserted.id as string);
+    }
+    setSettings(merged);
+  }, [settings, settingsId]);
+
+  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; prices: Partial<Equipment['prices']> }>) => {
+    const promises = updates.map(u =>
+      supabase.from('equipments').update({
+        ...(u.prices.daily !== undefined && { price_daily: u.prices.daily }),
+        ...(u.prices.weekly !== undefined && { price_weekly: u.prices.weekly }),
+        ...(u.prices.biweekly !== undefined && { price_biweekly: u.prices.biweekly }),
+        ...(u.prices.monthly !== undefined && { price_monthly: u.prices.monthly }),
+        updated_at: new Date().toISOString(),
+      }).ilike('name', u.name.trim())
+    );
+    await Promise.all(promises);
+
+    // Refresh
+    const { data } = await supabase.from('equipments').select('*').order('created_at');
+    if (data) setEquipments(data.map(rowToEquipment));
   }, []);
 
-  const updateEquipment = useCallback((id: string, data: Partial<Equipment>) => {
-    setEquipments(prev => {
-      const updated = prev.map(eq =>
-        eq.id === id ? { ...eq, ...data, updatedAt: new Date().toISOString() } : eq
-      );
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
+  const importEquipments = useCallback(async (newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
+    // Clear existing and insert new
+    await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    const rows = newEquipments.map(equipmentToRow);
+    const { data } = await supabase.from('equipments').insert(rows).select();
+    if (data) setEquipments(data.map(rowToEquipment));
   }, []);
 
-  const deleteEquipment = useCallback((id: string) => {
-    setEquipments(prev => {
-      const updated = prev.filter(eq => eq.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, []);
-
-  const updateSettings = useCallback((data: Partial<StoreSettings>) => {
-    setSettings(prev => {
-      const updated = { ...prev, ...data };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, []);
-
-  const bulkUpdatePrices = useCallback((updates: Array<{ name: string; prices: Partial<Equipment['prices']> }>) => {
-    setEquipments(prev => {
-      const updated = prev.map(eq => {
-        const match = updates.find(u =>
-          u.name.toLowerCase().trim() === eq.name.toLowerCase().trim()
-        );
-        if (match) {
-          return { ...eq, prices: { ...eq.prices, ...match.prices }, updatedAt: new Date().toISOString() };
-        }
-        return eq;
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, []);
-
-  const importEquipments = useCallback((newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
-    const withIds: Equipment[] = newEquipments.map(eq => ({
-      ...eq,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+  const saveEquipments = useCallback(async (newEquipments: Equipment[]) => {
+    // Replace all
+    await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    const rows = newEquipments.map(eq => ({
+      ...equipmentToRow(eq),
+      created_at: eq.createdAt,
     }));
-    saveEquipments(withIds);
-  }, [saveEquipments]);
+    const { data } = await supabase.from('equipments').insert(rows).select();
+    if (data) setEquipments(data.map(rowToEquipment));
+  }, []);
 
   return {
     equipments,
