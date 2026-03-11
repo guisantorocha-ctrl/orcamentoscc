@@ -14,7 +14,108 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      clients: {
+        Row: {
+          company: string | null
+          created_at: string | null
+          id: string
+          name: string
+          phone: string | null
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+        }
+        Relationships: []
+      }
+      equipments: {
+        Row: {
+          available: boolean | null
+          category: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          image: string | null
+          name: string
+          price_biweekly: number | null
+          price_daily: number | null
+          price_monthly: number | null
+          price_weekly: number | null
+          unit: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          available?: boolean | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image?: string | null
+          name: string
+          price_biweekly?: number | null
+          price_daily?: number | null
+          price_monthly?: number | null
+          price_weekly?: number | null
+          unit?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          available?: boolean | null
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image?: string | null
+          name?: string
+          price_biweekly?: number | null
+          price_daily?: number | null
+          price_monthly?: number | null
+          price_weekly?: number | null
+          unit?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          currency: string | null
+          global_discount: number | null
+          id: string
+          logo_url: string | null
+          message_template: string | null
+          store_name: string | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          currency?: string | null
+          global_discount?: number | null
+          id?: string
+          logo_url?: string | null
+          message_template?: string | null
+          store_name?: string | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          currency?: string | null
+          global_discount?: number | null
+          id?: string
+          logo_url?: string | null
+          message_template?: string | null
+          store_name?: string | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
