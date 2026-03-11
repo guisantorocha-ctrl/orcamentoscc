@@ -55,6 +55,7 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     messageTemplate: (row.message_template as string) ?? undefined,
     globalDiscount: Number(row.global_discount) ?? 0,
     logoUrl: (row.logo_url as string) ?? undefined,
+    quoteTemplate: (row.quote_template as string) ?? undefined,
   };
 }
 
