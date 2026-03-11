@@ -93,6 +93,7 @@ export type Database = {
           id: string
           logo_url: string | null
           message_template: string | null
+          quote_template: string | null
           store_name: string | null
           whatsapp_number: string | null
         }
@@ -102,6 +103,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           message_template?: string | null
+          quote_template?: string | null
           store_name?: string | null
           whatsapp_number?: string | null
         }
@@ -111,6 +113,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           message_template?: string | null
+          quote_template?: string | null
           store_name?: string | null
           whatsapp_number?: string | null
         }
