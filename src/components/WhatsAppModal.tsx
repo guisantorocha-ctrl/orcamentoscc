@@ -155,27 +155,41 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     }
   };
 
-  const canShareWithFile = !!navigator.canShare && equipment?.image?.startsWith('data:');
+  // Mobile: Web Share API suporta arquivos → imagem + texto juntos
+  // Desktop: não suporta → copiar texto + baixar imagem + abrir WhatsApp
+  const isMobile = !!navigator.canShare;
+  const hasBase64Image = !!equipment?.image?.startsWith('data:');
 
   const handleShareWithImage = async () => {
     if (!equipment?.image) return;
-    const file = base64ToFile(equipment.image, `${equipment.name.replace(/\s+/g, '_')}.jpg`);
-    if (!file) {
-      toast({ title: 'Erro ao processar imagem', variant: 'destructive' });
-      return;
-    }
-    const shareData = { files: [file], text: message };
-    if (!navigator.canShare(shareData)) {
-      toast({ title: 'Compartilhamento não suportado', description: 'Use o botão de copiar ou abrir WhatsApp.', variant: 'destructive' });
-      return;
-    }
-    try {
-      await navigator.share(shareData);
-    } catch (e: unknown) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+
+    if (isMobile && hasBase64Image) {
+      // Mobile: tenta Web Share API com arquivo
+      const file = base64ToFile(equipment.image, `${equipment.name.replace(/\s+/g, '_')}.jpg`);
+      if (file) {
+        const shareData = { files: [file], text: message };
+        if (navigator.canShare(shareData)) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (e: unknown) {
+            if (e instanceof Error && e.name === 'AbortError') return;
+          }
+        }
       }
     }
+
+    // Desktop (ou fallback): copiar texto + baixar imagem + abrir WhatsApp
+    try { await navigator.clipboard.writeText(message); } catch { /* ignore */ }
+    const a = document.createElement('a');
+    a.href = equipment.image;
+    a.download = `${equipment.name.replace(/\s+/g, '_')}.jpg`;
+    a.click();
+    setTimeout(() => window.open(waUrl, '_blank', 'noopener,noreferrer'), 300);
+    toast({
+      title: '📋 Texto copiado + 🖼️ Imagem baixada!',
+      description: 'No WhatsApp: envie a imagem e cole o texto (Ctrl+V) na legenda.',
+    });
   };
 
   const handleDownloadImage = () => {
