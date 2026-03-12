@@ -128,8 +128,8 @@ export function QuoteModal({
     ? `https://wa.me/${activePhone}?text=${encodedMsg}`
     : `https://wa.me/?text=${encodedMsg}`;
 
-  // Items that have images (base64 only — URL images can be linked)
-  const itemsWithImages = items.filter(i => i.equipment.image?.startsWith('data:'));
+  // Items that have any image (base64 or URL)
+  const itemsWithImages = items.filter(i => !!i.equipment.image);
   const hasImages = itemsWithImages.length > 0;
 
   const handleCopy = async () => {
