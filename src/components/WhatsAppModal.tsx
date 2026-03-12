@@ -444,31 +444,16 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 <ImageDown className="w-3.5 h-3.5 text-primary" />
                 Imagem do equipamento
               </p>
-              <div className="space-y-1.5">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="w-full gap-2 text-xs"
-                  onClick={handleShareWithImage}
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                  Compartilhar imagem + texto juntos
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-full gap-2 text-xs border-border"
-                  onClick={handleDownloadImage}
-                >
-                  <ImageDown className="w-3.5 h-3.5" />
-                  Só baixar imagem
-                </Button>
-                <p className="text-[10px] text-muted-foreground text-center">
-                  No celular abre o menu de compartilhamento. No desktop, salva a imagem e copia o texto.
-                </p>
-              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="w-full gap-2 text-xs"
+                onClick={handleShareWithImage}
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                Compartilhar imagem + texto juntos
+              </Button>
             </div>
           )}
 
