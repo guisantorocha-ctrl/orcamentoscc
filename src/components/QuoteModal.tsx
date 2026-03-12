@@ -147,29 +147,54 @@ export function QuoteModal({
     const files: File[] = [];
     for (const item of itemsWithImages) {
       const img = item.equipment.image!;
-      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, '_')}.jpg`);
-      if (file) files.push(file);
+      const filename = `${item.equipment.name.replace(/\s+/g, '_')}.jpg`;
+      if (img.startsWith('data:')) {
+        const file = base64ToFile(img, filename);
+        if (file) files.push(file);
+      } else {
+        // URL image — fetch and convert to File
+        try {
+          const resp = await fetch(img);
+          const blob = await resp.blob();
+          files.push(new File([blob], filename, { type: blob.type || 'image/jpeg' }));
+        } catch {
+          // skip images that fail to fetch
+        }
+      }
     }
+
     if (files.length === 0) {
       toast({ title: 'Nenhuma imagem disponível', variant: 'destructive' });
       return;
     }
-    const shareData = { files, text: message };
-    if (!navigator.canShare || !navigator.canShare(shareData)) {
-      toast({
-        title: 'Compartilhamento não suportado',
-        description: 'Use "Baixar imagens" e anexe manualmente no WhatsApp.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    try {
-      await navigator.share(shareData);
-    } catch (e: unknown) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+
+    const shareData: ShareData = { files, text: message };
+
+    // Web Share API available and supports files
+    if (navigator.canShare && navigator.canShare(shareData)) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (e: unknown) {
+        if (e instanceof Error && e.name === 'AbortError') return;
+        // fall through to download fallback
       }
     }
+
+    // Fallback: copy text + download images
+    try { await navigator.clipboard.writeText(message); } catch { /* ignore */ }
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    toast({
+      title: `${files.length} imagem(ns) baixada(s)`,
+      description: 'Texto copiado! Abra o WhatsApp, selecione o contato, envie as imagens e cole o texto.',
+    });
   };
 
   const handleDownloadImages = () => {
