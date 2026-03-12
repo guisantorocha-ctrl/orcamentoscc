@@ -168,33 +168,34 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
         const blob = await resp.blob();
         file = new File([blob], filename, { type: blob.type || 'image/jpeg' });
       } catch {
-        // fall through to download
+        toast({ title: 'Erro ao carregar imagem', variant: 'destructive' });
+        return;
       }
     }
 
     if (!file) {
-      handleDownloadImage();
+      toast({ title: 'Erro ao processar imagem', variant: 'destructive' });
       return;
     }
 
     const shareData: ShareData = { files: [file], text: message };
 
-    if (navigator.canShare && navigator.canShare(shareData)) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'AbortError') return;
-      }
+    if (!navigator.canShare || !navigator.canShare(shareData)) {
+      toast({
+        title: 'Não suportado neste dispositivo',
+        description: 'Use um celular para compartilhar imagem + texto juntos pelo WhatsApp.',
+        variant: 'destructive',
+      });
+      return;
     }
 
-    // Fallback: copy text + download image
-    try { await navigator.clipboard.writeText(message); } catch { /* ignore */ }
-    handleDownloadImage();
-    toast({
-      title: 'Imagem salva!',
-      description: 'Texto copiado. Abra o WhatsApp, selecione o contato, envie a imagem e cole o texto.',
-    });
+    try {
+      await navigator.share(shareData);
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name !== 'AbortError') {
+        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      }
+    }
   };
 
   const canShareWithFile = !!equipment?.image;
