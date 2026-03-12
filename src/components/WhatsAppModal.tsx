@@ -436,17 +436,26 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 <ImageDown className="w-3.5 h-3.5 text-primary" />
                 Imagem do equipamento
               </p>
-              {canShareWithFile ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="w-full gap-2 text-xs"
-                  onClick={handleShareWithImage}
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                  Compartilhar imagem + texto juntos
-                </Button>
+              {hasBase64Image ? (
+                <div className="space-y-1.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full gap-2 text-xs"
+                    onClick={handleShareWithImage}
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                    {isMobile ? 'Compartilhar imagem + texto juntos' : 'Enviar com imagem (copia texto + baixa imagem)'}
+                  </Button>
+                  {!isMobile && (
+                    <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
+                      💡 O WhatsApp Web não suporta envio direto de imagem.<br />
+                      O texto será copiado e a imagem baixada automaticamente.<br />
+                      No WhatsApp: envie a imagem e cole o texto (Ctrl+V) na legenda.
+                    </p>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-1.5">
                   <Button
