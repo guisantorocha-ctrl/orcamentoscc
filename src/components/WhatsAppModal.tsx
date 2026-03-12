@@ -155,40 +155,20 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     }
   };
 
+  const canShareWithFile = !!navigator.canShare && equipment?.image?.startsWith('data:');
+
   const handleShareWithImage = async () => {
     if (!equipment?.image) return;
-    const filename = `${equipment.name.replace(/\s+/g, '_')}.jpg`;
-    let file: File | null = null;
-
-    if (equipment.image.startsWith('data:')) {
-      file = base64ToFile(equipment.image, filename);
-    } else {
-      try {
-        const resp = await fetch(equipment.image);
-        const blob = await resp.blob();
-        file = new File([blob], filename, { type: blob.type || 'image/jpeg' });
-      } catch {
-        toast({ title: 'Erro ao carregar imagem', variant: 'destructive' });
-        return;
-      }
-    }
-
+    const file = base64ToFile(equipment.image, `${equipment.name.replace(/\s+/g, '_')}.jpg`);
     if (!file) {
       toast({ title: 'Erro ao processar imagem', variant: 'destructive' });
       return;
     }
-
-    const shareData: ShareData = { files: [file], text: message };
-
-    if (!navigator.canShare || !navigator.canShare(shareData)) {
-      toast({
-        title: 'Não suportado neste dispositivo',
-        description: 'Use um celular para compartilhar imagem + texto juntos pelo WhatsApp.',
-        variant: 'destructive',
-      });
+    const shareData = { files: [file], text: message };
+    if (!navigator.canShare(shareData)) {
+      toast({ title: 'Compartilhamento não suportado', description: 'Use o botão de copiar ou abrir WhatsApp.', variant: 'destructive' });
       return;
     }
-
     try {
       await navigator.share(shareData);
     } catch (e: unknown) {
@@ -197,8 +177,6 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       }
     }
   };
-
-  const canShareWithFile = !!equipment?.image;
 
   const handleDownloadImage = () => {
     if (!equipment?.image) return;
@@ -444,16 +422,34 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 <ImageDown className="w-3.5 h-3.5 text-primary" />
                 Imagem do equipamento
               </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="w-full gap-2 text-xs"
-                onClick={handleShareWithImage}
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                Compartilhar imagem + texto juntos
-              </Button>
+              {canShareWithFile ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full gap-2 text-xs"
+                  onClick={handleShareWithImage}
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                  Compartilhar imagem + texto juntos
+                </Button>
+              ) : (
+                <div className="space-y-1.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="w-full gap-2 text-xs"
+                    onClick={handleDownloadImage}
+                  >
+                    <ImageDown className="w-3.5 h-3.5" />
+                    Baixar imagem para anexar no WhatsApp
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    Abra o WhatsApp → selecione o contato → envie a imagem + cole o texto
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
