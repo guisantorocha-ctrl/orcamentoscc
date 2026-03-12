@@ -1,23 +1,28 @@
-import { useState, useMemo } from 'react';
-import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE } from '@/types/equipment';
-import { formatCurrency } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { useState, useMemo } from "react";
+import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE } from "@/types/equipment";
+import { formatCurrency } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  ClipboardList, MessageCircle, Copy, Check, Trash2, Tag,
-  Search, Phone, Building2, ChevronDown, UserPlus, Package,
-  ImageDown, Share2,
-} from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+  ClipboardList,
+  MessageCircle,
+  Copy,
+  Check,
+  Trash2,
+  Tag,
+  Search,
+  Phone,
+  Building2,
+  ChevronDown,
+  UserPlus,
+  Package,
+  ImageDown,
+  Share2,
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuoteModalProps {
   open: boolean;
@@ -26,13 +31,13 @@ interface QuoteModalProps {
   clients: Client[];
   onClose: () => void;
   onRemoveItem: (id: string) => void;
-  onUpdateItem: (id: string, patch: Partial<Pick<QuoteItem, 'period' | 'qty'>>) => void;
+  onUpdateItem: (id: string, patch: Partial<Pick<QuoteItem, "period" | "qty">>) => void;
   onClear: () => void;
-  onAddClient: (data: Omit<Client, 'id' | 'createdAt'>) => Promise<Client | null> | Client;
+  onAddClient: (data: Omit<Client, "id" | "createdAt">) => Promise<Client | null> | Client;
 }
 
 function formatPhone(phone: string) {
-  const d = phone.replace(/\D/g, '');
+  const d = phone.replace(/\D/g, "");
   if (d.length === 13) return `+${d.slice(0, 2)} (${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}`;
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   return phone;
@@ -42,39 +47,44 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
   const template = settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE;
   const d = (price: number) => price * (1 - discount / 100);
 
-  const itensBlock = items.map(item => {
-    const period = PRICE_PERIODS.find(p => p.key === item.period)!;
-    const unitPrice = item.equipment.prices[item.period];
-    const subtotal = d(unitPrice) * item.qty;
-    const lines: string[] = [];
-    lines.push(`🏗️ *${item.equipment.name}* (${period.label} × ${item.qty})`);
-    if (discount > 0) {
-      const originalSub = unitPrice * item.qty;
-      lines.push(`  💰 ~${formatCurrency(originalSub, settings.currency)}~ → *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`);
-    } else {
-      lines.push(`  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
-    }
-    return lines.join('\n');
-  }).join('\n\n');
+  const itensBlock = items
+    .map((item) => {
+      const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
+      const unitPrice = item.equipment.prices[item.period];
+      const subtotal = d(unitPrice) * item.qty;
+      const lines: string[] = [];
+      lines.push(` *${item.equipment.name}* (${period.label} × ${item.qty})`);
+      if (discount > 0) {
+        const originalSub = unitPrice * item.qty;
+        lines.push(
+          `  💰 ~${formatCurrency(originalSub, settings.currency)}~ → *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
+        );
+      } else {
+        lines.push(
+          `  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
+        );
+      }
+      return lines.join("\n");
+    })
+    .join("\n\n");
 
   const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
   const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
 
-  const descontoBlock = discount > 0
-    ? `🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n`
-    : '';
+  const descontoBlock =
+    discount > 0 ? `🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n` : "";
 
   return template
-    .replace('{loja}', settings.storeName || '')
-    .replace('{itens}', itensBlock)
-    .replace('{desconto}', descontoBlock)
-    .replace('{total}', formatCurrency(total, settings.currency));
+    .replace("{loja}", settings.storeName || "")
+    .replace("{itens}", itensBlock)
+    .replace("{desconto}", descontoBlock)
+    .replace("{total}", formatCurrency(total, settings.currency));
 }
 
 // Convert base64 to File for Web Share API
 function base64ToFile(base64: string, filename: string): File | null {
   try {
-    const [header, data] = base64.split(',');
+    const [header, data] = base64.split(",");
     const mimeMatch = header.match(/:(.*?);/);
     if (!mimeMatch || !data) return null;
     const mime = mimeMatch[1];
@@ -88,19 +98,27 @@ function base64ToFile(base64: string, filename: string): File | null {
 }
 
 export function QuoteModal({
-  open, items, settings, clients, onClose, onRemoveItem, onUpdateItem, onClear, onAddClient,
+  open,
+  items,
+  settings,
+  clients,
+  onClose,
+  onRemoveItem,
+  onUpdateItem,
+  onClear,
+  onAddClient,
 }: QuoteModalProps) {
   const { toast } = useToast();
   const [discount, setDiscount] = useState(0);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || '');
+  const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || "");
   const [useManual, setUseManual] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showAddClient, setShowAddClient] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newPhone, setNewPhone] = useState('');
-  const [newCompany, setNewCompany] = useState('');
+  const [newName, setNewName] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [newCompany, setNewCompany] = useState("");
 
   const d = (price: number) => price * (1 - discount / 100);
 
@@ -111,25 +129,25 @@ export function QuoteModal({
 
   const message = useMemo(() => buildQuoteMessage(items, settings, discount), [items, settings, discount]);
 
-  const filteredClients = useMemo(() =>
-    clients.filter(c =>
-      !search ||
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.phone.includes(search) ||
-      (c.company ?? '').toLowerCase().includes(search.toLowerCase())
-    ), [clients, search]);
+  const filteredClients = useMemo(
+    () =>
+      clients.filter(
+        (c) =>
+          !search ||
+          c.name.toLowerCase().includes(search.toLowerCase()) ||
+          c.phone.includes(search) ||
+          (c.company ?? "").toLowerCase().includes(search.toLowerCase()),
+      ),
+    [clients, search],
+  );
 
-  const activePhone = useManual
-    ? manualPhone.replace(/\D/g, '')
-    : (selectedClient?.phone ?? '');
+  const activePhone = useManual ? manualPhone.replace(/\D/g, "") : (selectedClient?.phone ?? "");
 
   const encodedMsg = encodeURIComponent(message);
-  const waUrl = activePhone
-    ? `https://wa.me/${activePhone}?text=${encodedMsg}`
-    : `https://wa.me/?text=${encodedMsg}`;
+  const waUrl = activePhone ? `https://wa.me/${activePhone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
 
   // Items that have images (base64 only — URL images can be linked)
-  const itemsWithImages = items.filter(i => i.equipment.image?.startsWith('data:'));
+  const itemsWithImages = items.filter((i) => i.equipment.image?.startsWith("data:"));
   const hasImages = itemsWithImages.length > 0;
 
   const handleCopy = async () => {
@@ -137,9 +155,9 @@ export function QuoteModal({
       await navigator.clipboard.writeText(message);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-      toast({ title: 'Orçamento copiado!', description: 'Cole no WhatsApp ou onde precisar.' });
+      toast({ title: "Orçamento copiado!", description: "Cole no WhatsApp ou onde precisar." });
     } catch {
-      toast({ title: 'Erro ao copiar', variant: 'destructive' });
+      toast({ title: "Erro ao copiar", variant: "destructive" });
     }
   };
 
@@ -147,27 +165,27 @@ export function QuoteModal({
     const files: File[] = [];
     for (const item of itemsWithImages) {
       const img = item.equipment.image!;
-      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, '_')}.jpg`);
+      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, "_")}.jpg`);
       if (file) files.push(file);
     }
     if (files.length === 0) {
-      toast({ title: 'Nenhuma imagem disponível', variant: 'destructive' });
+      toast({ title: "Nenhuma imagem disponível", variant: "destructive" });
       return;
     }
     const shareData = { files, text: message };
     if (!navigator.canShare || !navigator.canShare(shareData)) {
       toast({
-        title: 'Compartilhamento não suportado',
+        title: "Compartilhamento não suportado",
         description: 'Use "Baixar imagens" e anexe manualmente no WhatsApp.',
-        variant: 'destructive',
+        variant: "destructive",
       });
       return;
     }
     try {
       await navigator.share(shareData);
     } catch (e: unknown) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      if (e instanceof Error && e.name !== "AbortError") {
+        toast({ title: "Erro ao compartilhar", variant: "destructive" });
       }
     }
   };
@@ -176,28 +194,34 @@ export function QuoteModal({
     let count = 0;
     for (const item of itemsWithImages) {
       const img = item.equipment.image!;
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = img;
-      a.download = `${item.equipment.name.replace(/\s+/g, '_')}.jpg`;
+      a.download = `${item.equipment.name.replace(/\s+/g, "_")}.jpg`;
       a.click();
       count++;
     }
     if (count > 0) {
-      toast({ title: `${count} imagem(ns) salva(s)!`, description: 'Anexe manualmente no WhatsApp.' });
+      toast({ title: `${count} imagem(ns) salva(s)!`, description: "Anexe manualmente no WhatsApp." });
     }
   };
 
   const handleQuickAdd = async () => {
     if (!newName.trim() || !newPhone.trim()) {
-      toast({ title: 'Preencha nome e telefone', variant: 'destructive' });
+      toast({ title: "Preencha nome e telefone", variant: "destructive" });
       return;
     }
-    const c = await onAddClient({ name: newName.trim(), phone: newPhone.replace(/\D/g, ''), company: newCompany.trim() || undefined });
+    const c = await onAddClient({
+      name: newName.trim(),
+      phone: newPhone.replace(/\D/g, ""),
+      company: newCompany.trim() || undefined,
+    });
     if (c) setSelectedClient(c);
     setUseManual(false);
     setShowAddClient(false);
-    setNewName(''); setNewPhone(''); setNewCompany('');
-    toast({ title: 'Cliente adicionado e selecionado!' });
+    setNewName("");
+    setNewPhone("");
+    setNewCompany("");
+    toast({ title: "Cliente adicionado e selecionado!" });
   };
 
   return (
@@ -215,11 +239,15 @@ export function QuoteModal({
           {items.length === 0 ? (
             <div className="text-center py-10 text-muted-foreground">
               <Package className="w-10 h-10 mx-auto opacity-20 mb-2" />
-              <p className="text-sm">Nenhum equipamento adicionado.<br />Use o botão "+ Orçamento" nos cards.</p>
+              <p className="text-sm">
+                Nenhum equipamento adicionado.
+                <br />
+                Use o botão "+ Orçamento" nos cards.
+              </p>
             </div>
           ) : (
             <div className="space-y-2">
-              {items.map(item => {
+              {items.map((item) => {
                 const unitPrice = item.equipment.prices[item.period];
                 const subtotal = d(unitPrice) * item.qty;
                 return (
@@ -241,13 +269,13 @@ export function QuoteModal({
                           {/* Period select */}
                           <Select
                             value={item.period}
-                            onValueChange={v => onUpdateItem(item.id, { period: v as QuoteItem['period'] })}
+                            onValueChange={(v) => onUpdateItem(item.id, { period: v as QuoteItem["period"] })}
                           >
                             <SelectTrigger className="h-7 text-xs bg-background border-border w-28 px-2">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="bg-popover border-border">
-                              {PRICE_PERIODS.map(p => (
+                              {PRICE_PERIODS.map((p) => (
                                 <SelectItem key={p.key} value={p.key} className="text-xs">
                                   {p.label} ({formatCurrency(item.equipment.prices[p.key], settings.currency)})
                                 </SelectItem>
@@ -260,12 +288,16 @@ export function QuoteModal({
                             <button
                               onClick={() => onUpdateItem(item.id, { qty: Math.max(1, item.qty - 1) })}
                               className="w-6 h-6 rounded bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center text-sm font-bold"
-                            >−</button>
+                            >
+                              −
+                            </button>
                             <span className="text-sm font-mono font-semibold w-6 text-center">{item.qty}</span>
                             <button
                               onClick={() => onUpdateItem(item.id, { qty: item.qty + 1 })}
                               className="w-6 h-6 rounded bg-background border border-border text-muted-foreground hover:text-foreground flex items-center justify-center text-sm font-bold"
-                            >+</button>
+                            >
+                              +
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -303,8 +335,8 @@ export function QuoteModal({
                     type="number"
                     min={0}
                     max={100}
-                    value={discount === 0 ? '' : discount}
-                    onChange={e => setDiscount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
+                    value={discount === 0 ? "" : discount}
+                    onChange={(e) => setDiscount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
                     placeholder="0"
                     className="bg-background border-border h-8 text-sm w-20 text-center font-mono"
                   />
@@ -315,7 +347,10 @@ export function QuoteModal({
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-border/50">
                   <span className="text-sm font-semibold text-muted-foreground">TOTAL</span>
-                  <span className="text-lg font-extrabold text-foreground" style={{ fontFamily: 'Barlow Condensed, sans-serif' }}>
+                  <span
+                    className="text-lg font-extrabold text-foreground"
+                    style={{ fontFamily: "Barlow Condensed, sans-serif" }}
+                  >
                     {formatCurrency(total, settings.currency)}
                   </span>
                 </div>
@@ -331,7 +366,10 @@ export function QuoteModal({
                   <Label className="text-muted-foreground text-xs">Selecionar cliente</Label>
                   <button
                     className="text-xs text-primary flex items-center gap-1 hover:underline"
-                    onClick={() => { setShowAddClient(v => !v); setUseManual(false); }}
+                    onClick={() => {
+                      setShowAddClient((v) => !v);
+                      setUseManual(false);
+                    }}
                   >
                     <UserPlus className="w-3 h-3" />
                     Novo cliente
@@ -341,12 +379,31 @@ export function QuoteModal({
                 {showAddClient && (
                   <div className="bg-secondary border border-border rounded-lg p-3 space-y-2 mb-2">
                     <p className="text-xs font-semibold text-muted-foreground">Adicionar rápido</p>
-                    <Input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Nome *" className="bg-background border-border h-8 text-sm" />
-                    <Input value={newPhone} onChange={e => setNewPhone(e.target.value)} placeholder="Telefone * (5511999999999)" className="bg-background border-border h-8 text-sm font-mono" />
-                    <Input value={newCompany} onChange={e => setNewCompany(e.target.value)} placeholder="Empresa / obra (opcional)" className="bg-background border-border h-8 text-sm" />
+                    <Input
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      placeholder="Nome *"
+                      className="bg-background border-border h-8 text-sm"
+                    />
+                    <Input
+                      value={newPhone}
+                      onChange={(e) => setNewPhone(e.target.value)}
+                      placeholder="Telefone * (5511999999999)"
+                      className="bg-background border-border h-8 text-sm font-mono"
+                    />
+                    <Input
+                      value={newCompany}
+                      onChange={(e) => setNewCompany(e.target.value)}
+                      placeholder="Empresa / obra (opcional)"
+                      className="bg-background border-border h-8 text-sm"
+                    />
                     <div className="flex gap-2">
-                      <Button variant="secondary" size="sm" className="flex-1" onClick={() => setShowAddClient(false)}>Cancelar</Button>
-                      <Button size="sm" className="flex-1 bg-primary text-primary-foreground" onClick={handleQuickAdd}>Salvar e selecionar</Button>
+                      <Button variant="secondary" size="sm" className="flex-1" onClick={() => setShowAddClient(false)}>
+                        Cancelar
+                      </Button>
+                      <Button size="sm" className="flex-1 bg-primary text-primary-foreground" onClick={handleQuickAdd}>
+                        Salvar e selecionar
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -358,9 +415,16 @@ export function QuoteModal({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm leading-none">{selectedClient.name}</p>
-                      <p className="text-xs text-muted-foreground font-mono mt-0.5">{formatPhone(selectedClient.phone)}</p>
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                        {formatPhone(selectedClient.phone)}
+                      </p>
                     </div>
-                    <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setSelectedClient(null)}>Trocar</button>
+                    <button
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => setSelectedClient(null)}
+                    >
+                      Trocar
+                    </button>
                   </div>
                 )}
 
@@ -370,7 +434,7 @@ export function QuoteModal({
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                       <input
                         value={search}
-                        onChange={e => setSearch(e.target.value)}
+                        onChange={(e) => setSearch(e.target.value)}
                         placeholder="Buscar cliente..."
                         className="w-full pl-9 pr-3 py-2 text-sm bg-secondary outline-none placeholder:text-muted-foreground"
                       />
@@ -379,10 +443,14 @@ export function QuoteModal({
                       {filteredClients.length === 0 ? (
                         <p className="text-xs text-muted-foreground text-center py-4">Nenhum resultado</p>
                       ) : (
-                        filteredClients.map(c => (
+                        filteredClients.map((c) => (
                           <button
                             key={c.id}
-                            onClick={() => { setSelectedClient(c); setUseManual(false); setSearch(''); }}
+                            onClick={() => {
+                              setSelectedClient(c);
+                              setUseManual(false);
+                              setSearch("");
+                            }}
                             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-secondary/80 transition-colors text-left border-b border-border/40 last:border-0"
                           >
                             <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -393,7 +461,12 @@ export function QuoteModal({
                               <div className="flex items-center gap-1">
                                 <Phone className="w-3 h-3 text-muted-foreground" />
                                 <span className="text-xs text-muted-foreground font-mono">{formatPhone(c.phone)}</span>
-                                {c.company && <><Building2 className="w-3 h-3 text-muted-foreground ml-1" /><span className="text-xs text-muted-foreground truncate">{c.company}</span></>}
+                                {c.company && (
+                                  <>
+                                    <Building2 className="w-3 h-3 text-muted-foreground ml-1" />
+                                    <span className="text-xs text-muted-foreground truncate">{c.company}</span>
+                                  </>
+                                )}
                               </div>
                             </div>
                           </button>
@@ -414,16 +487,19 @@ export function QuoteModal({
               <div>
                 <button
                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-2"
-                  onClick={() => { setUseManual(v => !v); setSelectedClient(null); }}
+                  onClick={() => {
+                    setUseManual((v) => !v);
+                    setSelectedClient(null);
+                  }}
                 >
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${useManual ? 'rotate-180' : ''}`} />
-                  {useManual ? 'Ocultar' : 'Ou digitar número manualmente'}
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${useManual ? "rotate-180" : ""}`} />
+                  {useManual ? "Ocultar" : "Ou digitar número manualmente"}
                 </button>
                 {useManual && (
                   <div>
                     <Input
                       value={manualPhone}
-                      onChange={e => setManualPhone(e.target.value)}
+                      onChange={(e) => setManualPhone(e.target.value)}
                       placeholder="Ex: 5511999999999"
                       className="bg-secondary border-border font-mono"
                     />
@@ -446,7 +522,9 @@ export function QuoteModal({
                   <p className="text-xs font-semibold flex items-center gap-1.5">
                     <Share2 className="w-3.5 h-3.5 text-primary" />
                     Enviar imagens dos equipamentos
-                    <span className="ml-auto text-muted-foreground font-normal">{itemsWithImages.length} imagem(ns)</span>
+                    <span className="ml-auto text-muted-foreground font-normal">
+                      {itemsWithImages.length} imagem(ns)
+                    </span>
                   </p>
                   <div className="flex gap-2">
                     <Button
@@ -471,27 +549,33 @@ export function QuoteModal({
                     </Button>
                   </div>
                   <p className="text-[10px] text-muted-foreground">
-                    💡 "Compartilhar" abre o menu do sistema (recomendado no celular). "Baixar" salva para anexar manualmente.
+                    💡 "Compartilhar" abre o menu do sistema (recomendado no celular). "Baixar" salva para anexar
+                    manualmente.
                   </p>
                 </div>
               )}
 
               {/* Actions */}
               <div className="flex gap-2">
-                <Button variant="secondary" size="sm" className="gap-1.5 text-destructive hover:text-destructive border-destructive/30" onClick={onClear}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-1.5 text-destructive hover:text-destructive border-destructive/30"
+                  onClick={onClear}
+                >
                   <Trash2 className="w-3.5 h-3.5" />
                   Limpar
                 </Button>
                 <Button variant="secondary" className="flex-1 gap-2" onClick={handleCopy}>
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'Copiado!' : 'Copiar'}
+                  {copied ? "Copiado!" : "Copiar"}
                 </Button>
                 <Button
                   className="flex-1 btn-whatsapp gap-2 font-semibold"
-                  onClick={() => window.open(waUrl, '_blank', 'noopener,noreferrer')}
+                  onClick={() => window.open(waUrl, "_blank", "noopener,noreferrer")}
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(' ')[0]}` : 'Abrir WhatsApp'}
+                  {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(" ")[0]}` : "Abrir WhatsApp"}
                 </Button>
               </div>
             </>
