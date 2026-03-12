@@ -152,7 +152,6 @@ export function QuoteModal({
         const file = base64ToFile(img, filename);
         if (file) files.push(file);
       } else {
-        // URL image — fetch and convert to File
         try {
           const resp = await fetch(img);
           const blob = await resp.blob();
@@ -170,31 +169,22 @@ export function QuoteModal({
 
     const shareData: ShareData = { files, text: message };
 
-    // Web Share API available and supports files
-    if (navigator.canShare && navigator.canShare(shareData)) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'AbortError') return;
-        // fall through to download fallback
-      }
+    if (!navigator.canShare || !navigator.canShare(shareData)) {
+      toast({
+        title: 'Não suportado neste dispositivo',
+        description: 'Use um celular para compartilhar imagens + texto juntos pelo WhatsApp.',
+        variant: 'destructive',
+      });
+      return;
     }
 
-    // Fallback: copy text + download images
-    try { await navigator.clipboard.writeText(message); } catch { /* ignore */ }
-    for (const file of files) {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    try {
+      await navigator.share(shareData);
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name !== 'AbortError') {
+        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+      }
     }
-    toast({
-      title: `${files.length} imagem(ns) baixada(s)`,
-      description: 'Texto copiado! Abra o WhatsApp, selecione o contato, envie as imagens e cole o texto.',
-    });
   };
 
   const handleDownloadImages = () => {
