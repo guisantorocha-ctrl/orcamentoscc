@@ -143,41 +143,51 @@ export function QuoteModal({
     }
   };
 
+  const isMobile = !!navigator.canShare;
+
   const handleShareWithImages = async () => {
-    const files: File[] = [];
-    for (const item of itemsWithImages) {
-      const img = item.equipment.image!;
-      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, '_')}.jpg`);
-      if (file) files.push(file);
-    }
-    if (files.length === 0) {
-      toast({ title: 'Nenhuma imagem disponível', variant: 'destructive' });
-      return;
-    }
-    const shareData = { files, text: message };
-    if (!navigator.canShare || !navigator.canShare(shareData)) {
-      toast({
-        title: 'Compartilhamento não suportado',
-        description: 'Use "Baixar imagens" e anexe manualmente no WhatsApp.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    try {
-      await navigator.share(shareData);
-    } catch (e: unknown) {
-      if (e instanceof Error && e.name !== 'AbortError') {
-        toast({ title: 'Erro ao compartilhar', variant: 'destructive' });
+    if (isMobile) {
+      // Mobile: tenta Web Share API com arquivos
+      const files: File[] = [];
+      for (const item of itemsWithImages) {
+        const file = base64ToFile(item.equipment.image!, `${item.equipment.name.replace(/\s+/g, '_')}.jpg`);
+        if (file) files.push(file);
+      }
+      if (files.length > 0) {
+        const shareData = { files, text: message };
+        if (navigator.canShare(shareData)) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (e: unknown) {
+            if (e instanceof Error && e.name === 'AbortError') return;
+          }
+        }
       }
     }
+
+    // Desktop (ou fallback): copiar texto + baixar imagens + abrir WhatsApp
+    try { await navigator.clipboard.writeText(message); } catch { /* ignore */ }
+    let count = 0;
+    for (const item of itemsWithImages) {
+      const a = document.createElement('a');
+      a.href = item.equipment.image!;
+      a.download = `${item.equipment.name.replace(/\s+/g, '_')}.jpg`;
+      a.click();
+      count++;
+    }
+    setTimeout(() => window.open(waUrl, '_blank', 'noopener,noreferrer'), 300);
+    toast({
+      title: `📋 Texto copiado + 🖼️ ${count} imagem(ns) baixada(s)!`,
+      description: 'No WhatsApp: envie as imagens e cole o texto (Ctrl+V) na legenda.',
+    });
   };
 
   const handleDownloadImages = () => {
     let count = 0;
     for (const item of itemsWithImages) {
-      const img = item.equipment.image!;
       const a = document.createElement('a');
-      a.href = img;
+      a.href = item.equipment.image!;
       a.download = `${item.equipment.name.replace(/\s+/g, '_')}.jpg`;
       a.click();
       count++;
