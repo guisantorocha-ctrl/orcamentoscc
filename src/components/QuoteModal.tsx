@@ -458,31 +458,23 @@ export function QuoteModal({
                     Enviar imagens dos equipamentos
                     <span className="ml-auto text-muted-foreground font-normal">{itemsWithImages.length} imagem(ns)</span>
                   </p>
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 gap-1.5 text-xs border-border"
-                      onClick={handleShareWithImages}
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                      Compartilhar com imagens
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 gap-1.5 text-xs border-border"
-                      onClick={handleDownloadImages}
-                    >
-                      <ImageDown className="w-3.5 h-3.5" />
-                      Baixar imagens
-                    </Button>
-                  </div>
-                  <p className="text-[10px] text-muted-foreground">
-                    💡 "Compartilhar" abre o menu do sistema (recomendado no celular). "Baixar" salva para anexar manualmente.
-                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full gap-1.5 text-xs border-border"
+                    onClick={handleShareWithImages}
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    {isMobile ? 'Compartilhar imagens + texto juntos' : 'Enviar com imagens (copia texto + baixa imagens)'}
+                  </Button>
+                  {!isMobile && (
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      💡 O WhatsApp Web não suporta envio direto de imagens.<br />
+                      O texto será copiado e as imagens baixadas automaticamente.<br />
+                      No WhatsApp: envie as imagens e cole o texto (Ctrl+V) na legenda.
+                    </p>
+                  )}
                 </div>
               )}
 
