@@ -559,7 +559,7 @@ export function QuoteModal({
               )}
 
               {/* Actions */}
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -569,16 +569,25 @@ export function QuoteModal({
                   <Trash2 className="w-3.5 h-3.5" />
                   Limpar
                 </Button>
-                <Button variant="secondary" className="flex-1 gap-2" onClick={handleCopy}>
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                <Button variant="secondary" size="sm" className="gap-1.5" onClick={handleCopy}>
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? "Copiado!" : "Copiar"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-primary/40 text-primary hover:bg-primary/10"
+                  onClick={() => setShowPDFModal(true)}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  Gerar PDF
                 </Button>
                 <Button
                   className="flex-1 btn-whatsapp gap-2 font-semibold"
                   onClick={() => window.open(waUrl, "_blank", "noopener,noreferrer")}
                 >
                   <MessageCircle className="w-4 h-4" />
-                  {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(" ")[0]}` : "Abrir WhatsApp"}
+                  {selectedClient && !useManual ? `Enviar p/ ${selectedClient.name.split(" ")[0]}` : "WhatsApp"}
                 </Button>
               </div>
             </>
@@ -586,5 +595,14 @@ export function QuoteModal({
         </div>
       </DialogContent>
     </Dialog>
+
+    <QuotePDFModal
+      open={showPDFModal}
+      items={items}
+      settings={settings}
+      discount={discount}
+      selectedClient={selectedClient}
+      onClose={() => setShowPDFModal(false)}
+    />
   );
 }
