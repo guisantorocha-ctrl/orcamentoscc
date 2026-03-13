@@ -21,8 +21,10 @@ import {
   Package,
   ImageDown,
   Share2,
+  FileText,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { QuotePDFModal } from "@/components/QuotePDFModal";
 
 interface QuoteModalProps {
   open: boolean;
