@@ -605,5 +605,6 @@ export function QuoteModal({
       selectedClient={selectedClient}
       onClose={() => setShowPDFModal(false)}
     />
+    </>
   );
 }
