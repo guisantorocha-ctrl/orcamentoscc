@@ -47,6 +47,29 @@ export const DEFAULT_QUOTE_TEMPLATE = `📋 *ORÇAMENTO — {loja}*
 
 export type PricePeriodKey = 'daily' | 'weekly' | 'biweekly' | 'monthly';
 
+export interface QuotePDFData {
+  // Cliente
+  clientName: string;
+  clientAddress: string;
+  clientPhone: string;
+  clientEmail: string;
+  clientContact: string;
+  // Obra
+  workName: string;
+  workContact: string;
+  workPhone: string;
+  workAddress: string;
+  startDate: string;
+  endDate: string;
+  // Comercial
+  deliveryCost: number;
+  pickupCost: number;
+  movingPartsCost: number;
+  paymentMethod: string;
+  validityDays: number;
+  observations: string;
+}
+
 export interface QuoteItem {
   id: string; // unique per cart entry
   equipment: Equipment;
