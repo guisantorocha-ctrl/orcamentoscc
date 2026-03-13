@@ -121,6 +121,7 @@ export function QuoteModal({
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newCompany, setNewCompany] = useState("");
+  const [showPDFModal, setShowPDFModal] = useState(false);
 
   const d = (price: number) => price * (1 - discount / 100);
 
