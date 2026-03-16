@@ -229,5 +229,6 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
         </form>
       </DialogContent>
     </Dialog>
+    </>
   );
 }
