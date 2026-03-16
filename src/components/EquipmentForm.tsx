@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, X, Pencil } from 'lucide-react';
+import { ImageEditorModal } from '@/components/ImageEditorModal';
 
 interface EquipmentFormProps {
   open: boolean;
@@ -32,6 +33,8 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
     ? { ...EMPTY_FORM, ...equipment }
     : EMPTY_FORM
   );
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Sync form state when modal opens or equipment changes (fix: edit form was showing empty)
@@ -46,9 +49,25 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      setForm(f => ({ ...f, image: ev.target?.result as string }));
+      const base64 = ev.target?.result as string;
+      setPendingImage(base64);
+      setEditorOpen(true);
     };
     reader.readAsDataURL(file);
+    // Reset input so the same file can be selected again
+    e.target.value = '';
+  };
+
+  const handleEditorConfirm = (editedBase64: string) => {
+    setForm(f => ({ ...f, image: editedBase64 }));
+    setPendingImage(null);
+  };
+
+  const handleEditExisting = () => {
+    if (form.image) {
+      setPendingImage(form.image);
+      setEditorOpen(true);
+    }
   };
 
   const handlePrice = (key: keyof typeof form.prices, value: string) => {
@@ -65,6 +84,15 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
   };
 
   return (
+    <>
+    {pendingImage && (
+      <ImageEditorModal
+        open={editorOpen}
+        imageBase64={pendingImage}
+        onClose={() => { setEditorOpen(false); setPendingImage(null); }}
+        onConfirm={handleEditorConfirm}
+      />
+    )}
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -79,11 +107,28 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
             <Label className="text-muted-foreground mb-2 block">Foto do Equipamento</Label>
             <div
               className="relative h-36 rounded-lg border-2 border-dashed border-border bg-secondary flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden"
-              onClick={() => fileRef.current?.click()}
+              onClick={() => !form.image && fileRef.current?.click()}
             >
               {form.image ? (
                 <>
                   <img src={form.image} alt="" className="w-full h-full object-cover" />
+                  {/* Overlay controls */}
+                  <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
+                      onClick={e => { e.stopPropagation(); handleEditExisting(); }}
+                    >
+                      <Pencil className="w-3 h-3" /> Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 bg-secondary text-secondary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
+                      onClick={e => { e.stopPropagation(); fileRef.current?.click(); }}
+                    >
+                      <ImagePlus className="w-3 h-3" /> Trocar
+                    </button>
+                  </div>
                   <button
                     type="button"
                     className="absolute top-2 right-2 bg-destructive rounded-full p-1 text-destructive-foreground"
@@ -96,6 +141,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                   <ImagePlus className="w-8 h-8" />
                   <span className="text-sm">Clique para adicionar foto</span>
+                  <span className="text-xs opacity-60">Fundo removido automaticamente</span>
                 </div>
               )}
             </div>
@@ -183,5 +229,6 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
         </form>
       </DialogContent>
     </Dialog>
+    </>
   );
 }
