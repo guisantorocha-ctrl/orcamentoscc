@@ -1,1 +1,4 @@
 project_id = "moshhvnshlarknsarigz"
+
+[functions.remove-bg]
+verify_jwt = false
