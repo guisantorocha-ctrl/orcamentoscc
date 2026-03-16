@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, X, Pencil } from 'lucide-react';
+import { ImageEditorModal } from '@/components/ImageEditorModal';
 
 interface EquipmentFormProps {
   open: boolean;
