@@ -98,11 +98,28 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
             <Label className="text-muted-foreground mb-2 block">Foto do Equipamento</Label>
             <div
               className="relative h-36 rounded-lg border-2 border-dashed border-border bg-secondary flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden"
-              onClick={() => fileRef.current?.click()}
+              onClick={() => !form.image && fileRef.current?.click()}
             >
               {form.image ? (
                 <>
                   <img src={form.image} alt="" className="w-full h-full object-cover" />
+                  {/* Overlay controls */}
+                  <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
+                      onClick={e => { e.stopPropagation(); handleEditExisting(); }}
+                    >
+                      <Pencil className="w-3 h-3" /> Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 bg-secondary text-secondary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
+                      onClick={e => { e.stopPropagation(); fileRef.current?.click(); }}
+                    >
+                      <ImagePlus className="w-3 h-3" /> Trocar
+                    </button>
+                  </div>
                   <button
                     type="button"
                     className="absolute top-2 right-2 bg-destructive rounded-full p-1 text-destructive-foreground"
@@ -115,6 +132,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                   <ImagePlus className="w-8 h-8" />
                   <span className="text-sm">Clique para adicionar foto</span>
+                  <span className="text-xs opacity-60">Fundo removido automaticamente</span>
                 </div>
               )}
             </div>
