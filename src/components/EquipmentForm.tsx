@@ -84,6 +84,15 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
   };
 
   return (
+    <>
+    {pendingImage && (
+      <ImageEditorModal
+        open={editorOpen}
+        imageBase64={pendingImage}
+        onClose={() => { setEditorOpen(false); setPendingImage(null); }}
+        onConfirm={handleEditorConfirm}
+      />
+    )}
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
         <DialogHeader>
