@@ -33,6 +33,8 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
     ? { ...EMPTY_FORM, ...equipment }
     : EMPTY_FORM
   );
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Sync form state when modal opens or equipment changes (fix: edit form was showing empty)
@@ -47,9 +49,25 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      setForm(f => ({ ...f, image: ev.target?.result as string }));
+      const base64 = ev.target?.result as string;
+      setPendingImage(base64);
+      setEditorOpen(true);
     };
     reader.readAsDataURL(file);
+    // Reset input so the same file can be selected again
+    e.target.value = '';
+  };
+
+  const handleEditorConfirm = (editedBase64: string) => {
+    setForm(f => ({ ...f, image: editedBase64 }));
+    setPendingImage(null);
+  };
+
+  const handleEditExisting = () => {
+    if (form.image) {
+      setPendingImage(form.image);
+      setEditorOpen(true);
+    }
   };
 
   const handlePrice = (key: keyof typeof form.prices, value: string) => {
