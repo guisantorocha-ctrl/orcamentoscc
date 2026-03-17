@@ -130,12 +130,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     PRICE_PERIODS.forEach((p) => {
       const original = equipment.prices[p.key];
       const final = d(original);
-      if (discount > 0) {
+    if (discount > 0) {
         lines.push(
-          `  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
+          `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
         );
       } else {
-        lines.push(`  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
       }
     });
     if (equipment.image && !equipment.image.startsWith("data:")) {
