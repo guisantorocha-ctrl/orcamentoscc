@@ -12,7 +12,7 @@ import { QuoteModal } from '@/components/QuoteModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList,
+  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical,
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -26,12 +26,25 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Toaster } from '@/components/ui/toaster';
 import { formatCurrency } from '@/lib/utils';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  rectSortingStrategy,
+} from '@dnd-kit/sortable';
 
 export default function Index() {
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
-    updateSettings, bulkUpdatePrices,
+    updateSettings, bulkUpdatePrices, reorderEquipments,
   } = useEquipment();
 
   const { clients, addClient, updateClient, deleteClient } = useClients();
@@ -48,6 +61,8 @@ export default function Index() {
   const [showQuote, setShowQuote] = useState(false);
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
+  const isFiltered = !!(search || categoryFilter);
+
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
     return cats.sort();
@@ -63,6 +78,25 @@ export default function Index() {
       return matchSearch && matchCat;
     });
   }, [equipments, search, categoryFilter]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = equipments.findIndex(e => e.id === active.id);
+    const newIndex = equipments.findIndex(e => e.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = [...equipments];
+    const [moved] = reordered.splice(oldIndex, 1);
+    reordered.splice(newIndex, 0, moved);
+    reorderEquipments(reordered.map(e => e.id));
+  };
 
   const handleEdit = (eq: Equipment) => {
     setEditEquipment(eq);
@@ -87,7 +121,6 @@ export default function Index() {
     setQuoteItems(prev => {
       const existing = prev.find(i => i.equipment.id === eq.id);
       if (existing) {
-        // Increment qty if already in quote
         return prev.map(i => i.equipment.id === eq.id ? { ...i, qty: i.qty + 1 } : i);
       }
       return [...prev, {
@@ -237,6 +270,20 @@ export default function Index() {
             ))}
           </div>
         )}
+
+        {/* Drag hint */}
+        {!isFiltered && equipments.length > 1 && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
+            <GripVertical className="w-3.5 h-3.5" />
+            Arraste pelo ícone nos cards para reordenar
+          </div>
+        )}
+        {isFiltered && equipments.length > 1 && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
+            <GripVertical className="w-3.5 h-3.5" />
+            Limpe a busca/filtro para poder reordenar
+          </div>
+        )}
       </div>
 
       {/* Grid */}
@@ -258,21 +305,33 @@ export default function Index() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filtered.map(eq => (
-              <EquipmentCard
-                key={eq.id}
-                equipment={eq}
-                currency={settings.currency}
-                globalDiscount={settings.globalDiscount ?? 0}
-                onEdit={handleEdit}
-                onDelete={id => setDeleteId(id)}
-                onWhatsApp={setWhatsAppEq}
-                onAddToQuote={handleAddToQuote}
-                inQuote={quoteEquipmentIds.has(eq.id)}
-              />
-            ))}
-          </div>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={filtered.map(e => e.id)}
+              strategy={rectSortingStrategy}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {filtered.map(eq => (
+                  <EquipmentCard
+                    key={eq.id}
+                    equipment={eq}
+                    currency={settings.currency}
+                    globalDiscount={settings.globalDiscount ?? 0}
+                    onEdit={handleEdit}
+                    onDelete={id => setDeleteId(id)}
+                    onWhatsApp={setWhatsAppEq}
+                    onAddToQuote={handleAddToQuote}
+                    inQuote={quoteEquipmentIds.has(eq.id)}
+                    isDraggable={!isFiltered}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
       </main>
 

@@ -1,4 +1,4 @@
-import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE } from '@/types/equipment';
+import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors } from '@/types/equipment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 
@@ -36,10 +36,101 @@ const QUOTE_TEMPLATE_VARS = [
 
 const SAMPLE_PRICES = { daily: 120, weekly: 650, biweekly: 1100, monthly: 1800 };
 
+// Default CSS variable values (HSL without hsl())
+const CSS_DEFAULTS: Required<ThemeColors> = {
+  primary: '25 95% 53%',
+  background: '220 13% 10%',
+  card: '220 13% 14%',
+  priceDaily: '142 71% 45%',
+  priceWeekly: '204 94% 51%',
+  priceBiweekly: '262 83% 58%',
+  priceMonthly: '25 95% 53%',
+};
+
+/** Convert HSL string "H S% L%" → hex for color input */
+function hslToHex(hsl: string): string {
+  try {
+    const [h, s, l] = hsl.split(' ').map(v => parseFloat(v));
+    const sNorm = s / 100;
+    const lNorm = l / 100;
+    const a = sNorm * Math.min(lNorm, 1 - lNorm);
+    const f = (n: number) => {
+      const k = (n + h / 30) % 12;
+      const color = lNorm - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+  } catch {
+    return '#f97316';
+  }
+}
+
+/** Convert hex "#RRGGBB" → HSL string "H S% L%" */
+function hexToHsl(hex: string): string {
+  try {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+        case g: h = ((b - r) / d + 2) / 6; break;
+        case b: h = ((r - g) / d + 4) / 6; break;
+      }
+    }
+    return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+  } catch {
+    return '25 95% 53%';
+  }
+}
+
+interface ColorFieldProps {
+  label: string;
+  value: string;
+  onChange: (hsl: string) => void;
+  defaultValue: string;
+}
+
+function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
+  const hex = hslToHex(value || defaultValue);
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        <div
+          className="w-5 h-5 rounded border border-border flex-shrink-0"
+          style={{ background: `hsl(${value || defaultValue})` }}
+        />
+        <Label className="text-muted-foreground text-xs truncate">{label}</Label>
+      </div>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <input
+          type="color"
+          value={hex}
+          onChange={e => onChange(hexToHsl(e.target.value))}
+          className="w-8 h-8 rounded cursor-pointer border border-border bg-transparent p-0.5"
+          title={label}
+        />
+        <button
+          type="button"
+          onClick={() => onChange(defaultValue)}
+          className="text-muted-foreground hover:text-foreground transition-colors"
+          title="Restaurar padrão"
+        >
+          <RotateCcw className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
 
-  // sync when settings change externally (e.g. modal reopens)
   const handleOpen = (isOpen: boolean) => {
     if (isOpen) setForm(settings);
     else onClose();
@@ -62,6 +153,15 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
   const globalDiscount = form.globalDiscount ?? 0;
   const discounted = (p: number) => p * (1 - globalDiscount / 100);
 
+  const colors = form.themeColors ?? {};
+  const setColor = (key: keyof ThemeColors, value: string) => {
+    setForm(f => ({ ...f, themeColors: { ...f.themeColors, [key]: value } }));
+  };
+
+  const handleResetAllColors = () => {
+    setForm(f => ({ ...f, themeColors: {} }));
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
@@ -73,22 +173,26 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Tabs defaultValue="geral">
-            <TabsList className="w-full grid grid-cols-4">
-              <TabsTrigger value="geral" className="gap-1 text-xs">
+            <TabsList className="w-full grid grid-cols-5">
+              <TabsTrigger value="geral" className="gap-1 text-xs px-1">
                 <Settings className="w-3 h-3" />
-                Geral
+                <span className="hidden sm:inline">Geral</span>
               </TabsTrigger>
-              <TabsTrigger value="desconto" className="gap-1 text-xs">
+              <TabsTrigger value="aparencia" className="gap-1 text-xs px-1">
+                <Palette className="w-3 h-3" />
+                <span className="hidden sm:inline">Cores</span>
+              </TabsTrigger>
+              <TabsTrigger value="desconto" className="gap-1 text-xs px-1">
                 <Tag className="w-3 h-3" />
-                Desconto
+                <span className="hidden sm:inline">Desconto</span>
               </TabsTrigger>
-              <TabsTrigger value="mensagem" className="gap-1 text-xs">
+              <TabsTrigger value="mensagem" className="gap-1 text-xs px-1">
                 <MessageCircle className="w-3 h-3" />
-                Msg. Avulsa
+                <span className="hidden sm:inline">Msg.</span>
               </TabsTrigger>
-              <TabsTrigger value="orcamento" className="gap-1 text-xs">
+              <TabsTrigger value="orcamento" className="gap-1 text-xs px-1">
                 <ClipboardList className="w-3 h-3" />
-                Orçamento
+                <span className="hidden sm:inline">Orçam.</span>
               </TabsTrigger>
             </TabsList>
 
@@ -125,6 +229,45 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
+            {/* Aba Aparência */}
+            <TabsContent value="aparencia" className="space-y-4 mt-4">
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
+                <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5" />
+                  Personalização de cores
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Clique nas cores para alterá-las. As mudanças são aplicadas em tempo real ao salvar.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Interface</p>
+                <ColorField label="Cor Principal" value={colors.primary ?? CSS_DEFAULTS.primary} onChange={v => setColor('primary', v)} defaultValue={CSS_DEFAULTS.primary} />
+                <ColorField label="Cor de Fundo" value={colors.background ?? CSS_DEFAULTS.background} onChange={v => setColor('background', v)} defaultValue={CSS_DEFAULTS.background} />
+                <ColorField label="Cor dos Cards" value={colors.card ?? CSS_DEFAULTS.card} onChange={v => setColor('card', v)} defaultValue={CSS_DEFAULTS.card} />
+              </div>
+
+              <div className="space-y-3 pt-2 border-t border-border/50">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tags de Preço</p>
+                <ColorField label="Diária" value={colors.priceDaily ?? CSS_DEFAULTS.priceDaily} onChange={v => setColor('priceDaily', v)} defaultValue={CSS_DEFAULTS.priceDaily} />
+                <ColorField label="Semana" value={colors.priceWeekly ?? CSS_DEFAULTS.priceWeekly} onChange={v => setColor('priceWeekly', v)} defaultValue={CSS_DEFAULTS.priceWeekly} />
+                <ColorField label="Quinzena" value={colors.priceBiweekly ?? CSS_DEFAULTS.priceBiweekly} onChange={v => setColor('priceBiweekly', v)} defaultValue={CSS_DEFAULTS.priceBiweekly} />
+                <ColorField label="Mensal" value={colors.priceMonthly ?? CSS_DEFAULTS.priceMonthly} onChange={v => setColor('priceMonthly', v)} defaultValue={CSS_DEFAULTS.priceMonthly} />
+              </div>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                onClick={handleResetAllColors}
+              >
+                <RotateCcw className="w-3 h-3" />
+                Restaurar todas as cores padrão
+              </Button>
+            </TabsContent>
+
             {/* Aba Desconto Global */}
             <TabsContent value="desconto" className="space-y-4 mt-4">
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
@@ -154,7 +297,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   />
                   <span className="text-xl font-bold text-muted-foreground">%</span>
                   {globalDiscount > 0 && (
-                    <span className="text-sm text-primary font-semibold">🏷️ Desconto ativo</span>
+                    <span className="text-sm text-primary font-semibold">Desconto ativo</span>
                   )}
                 </div>
                 {globalDiscount > 0 && (
@@ -226,7 +369,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                💡 No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
+                No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
               </p>
             </TabsContent>
 
@@ -261,7 +404,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                💡 No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
+                No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
               </p>
             </TabsContent>
           </Tabs>

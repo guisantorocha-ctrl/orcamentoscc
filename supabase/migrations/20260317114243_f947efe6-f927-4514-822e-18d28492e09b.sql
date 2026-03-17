@@ -1,0 +1,3 @@
+
+ALTER TABLE public.equipments ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS theme_colors JSONB DEFAULT NULL;

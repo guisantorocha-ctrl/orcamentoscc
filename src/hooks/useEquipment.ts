@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Equipment, StoreSettings } from '@/types/equipment';
+import { Equipment, StoreSettings, ThemeColors } from '@/types/equipment';
 import { supabase } from '@/integrations/supabase/client';
 
 const DEFAULT_SETTINGS: StoreSettings = {
@@ -18,6 +18,7 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
     image: (row.image as string | null) ?? null,
     unit: (row.unit as string) ?? 'un',
     available: (row.available as boolean) ?? true,
+    sortOrder: (row.sort_order as number) ?? 0,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     prices: {
@@ -38,6 +39,7 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
     image: eq.image,
     unit: eq.unit,
     available: eq.available,
+    sort_order: eq.sortOrder ?? 0,
     price_daily: eq.prices.daily,
     price_weekly: eq.prices.weekly,
     price_biweekly: eq.prices.biweekly,
@@ -56,7 +58,24 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     globalDiscount: Number(row.global_discount) ?? 0,
     logoUrl: (row.logo_url as string) ?? undefined,
     quoteTemplate: (row.quote_template as string) ?? undefined,
+    themeColors: (row.theme_colors as ThemeColors) ?? undefined,
   };
+}
+
+// Apply ThemeColors to CSS variables
+export function applyThemeColors(colors?: ThemeColors) {
+  if (!colors) return;
+  const root = document.documentElement;
+  if (colors.primary) root.style.setProperty('--primary', colors.primary);
+  if (colors.background) root.style.setProperty('--background', colors.background);
+  if (colors.card) {
+    root.style.setProperty('--card', colors.card);
+    root.style.setProperty('--popover', colors.card);
+  }
+  if (colors.priceDaily) root.style.setProperty('--price-daily', colors.priceDaily);
+  if (colors.priceWeekly) root.style.setProperty('--price-weekly', colors.priceWeekly);
+  if (colors.priceBiweekly) root.style.setProperty('--price-biweekly', colors.priceBiweekly);
+  if (colors.priceMonthly) root.style.setProperty('--price-monthly', colors.priceMonthly);
 }
 
 export function useEquipment() {
@@ -68,7 +87,7 @@ export function useEquipment() {
   useEffect(() => {
     async function load() {
       const [{ data: eqData }, { data: settData }] = await Promise.all([
-        supabase.from('equipments').select('*').order('created_at'),
+        supabase.from('equipments').select('*').order('sort_order').order('created_at'),
         supabase.from('store_settings').select('*').limit(1),
       ]);
 
@@ -77,8 +96,10 @@ export function useEquipment() {
       }
 
       if (settData && settData.length > 0) {
-        setSettings(rowToSettings(settData[0] as Record<string, unknown>));
+        const s = rowToSettings(settData[0] as Record<string, unknown>);
+        setSettings(s);
         setSettingsId(settData[0].id as string);
+        applyThemeColors(s.themeColors);
       }
 
       setIsLoaded(true);
@@ -87,9 +108,12 @@ export function useEquipment() {
   }, []);
 
   const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    // Assign next sort_order
+    const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
+    const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
     const { data, error } = await supabase
       .from('equipments')
-      .insert([equipmentToRow(eq)])
+      .insert([row])
       .select()
       .single();
 
@@ -99,7 +123,7 @@ export function useEquipment() {
       return newEq;
     }
     return null;
-  }, []);
+  }, [equipments]);
 
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
     const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
@@ -138,7 +162,8 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     const merged = { ...settings, ...data };
-    const row = {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const row: Record<string, any> = {
       store_name: merged.storeName,
       whatsapp_number: merged.whatsappNumber,
       currency: merged.currency,
@@ -146,6 +171,7 @@ export function useEquipment() {
       global_discount: merged.globalDiscount ?? 0,
       logo_url: merged.logoUrl ?? null,
       quote_template: merged.quoteTemplate ?? null,
+      theme_colors: merged.themeColors ?? null,
     };
 
     if (settingsId) {
@@ -155,7 +181,27 @@ export function useEquipment() {
       if (inserted) setSettingsId(inserted.id as string);
     }
     setSettings(merged);
+    applyThemeColors(merged.themeColors);
   }, [settings, settingsId]);
+
+  const reorderEquipments = useCallback(async (orderedIds: string[]) => {
+    // Optimistically update local state
+    const idToIndex = new Map(orderedIds.map((id, i) => [id, i]));
+    setEquipments(prev => {
+      const reordered = [...prev].sort((a, b) => {
+        const ai = idToIndex.get(a.id) ?? 0;
+        const bi = idToIndex.get(b.id) ?? 0;
+        return ai - bi;
+      });
+      return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
+    });
+
+    // Persist to DB
+    const updates = orderedIds.map((id, i) =>
+      supabase.from('equipments').update({ sort_order: i, updated_at: new Date().toISOString() }).eq('id', id)
+    );
+    await Promise.all(updates);
+  }, []);
 
   const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; prices: Partial<Equipment['prices']> }>) => {
     const promises = updates.map(u =>
@@ -170,23 +216,22 @@ export function useEquipment() {
     await Promise.all(promises);
 
     // Refresh
-    const { data } = await supabase.from('equipments').select('*').order('created_at');
+    const { data } = await supabase.from('equipments').select('*').order('sort_order').order('created_at');
     if (data) setEquipments(data.map(rowToEquipment));
   }, []);
 
   const importEquipments = useCallback(async (newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
-    // Clear existing and insert new
     await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    const rows = newEquipments.map(equipmentToRow);
+    const rows = newEquipments.map((eq, i) => ({ ...equipmentToRow(eq), sort_order: i }));
     const { data } = await supabase.from('equipments').insert(rows).select();
     if (data) setEquipments(data.map(rowToEquipment));
   }, []);
 
   const saveEquipments = useCallback(async (newEquipments: Equipment[]) => {
-    // Replace all
     await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    const rows = newEquipments.map(eq => ({
+    const rows = newEquipments.map((eq, i) => ({
       ...equipmentToRow(eq),
+      sort_order: i,
       created_at: eq.createdAt,
     }));
     const { data } = await supabase.from('equipments').insert(rows).select();
@@ -201,6 +246,7 @@ export function useEquipment() {
     updateEquipment,
     deleteEquipment,
     updateSettings,
+    reorderEquipments,
     bulkUpdatePrices,
     importEquipments,
     saveEquipments,

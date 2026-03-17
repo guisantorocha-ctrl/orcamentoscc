@@ -40,12 +40,12 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
     const original = equipment.prices[p.key];
     const discounted = discountedPrice(original);
     if (discount > 0) {
-      return `  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
+      return `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
     }
-    return `  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
+    return `  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
   }).join("\n");
 
-  const descontoBlock = discount > 0 ? `🏷️ *OFERTA ESPECIAL — ${discount}% de desconto!*\n\n` : "";
+  const descontoBlock = discount > 0 ? `*Desconto: ${discount}%*\n\n` : "";
 
   return template
     .replace("{nome}", equipment.name)
@@ -130,12 +130,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     PRICE_PERIODS.forEach((p) => {
       const original = equipment.prices[p.key];
       const final = d(original);
-      if (discount > 0) {
+    if (discount > 0) {
         lines.push(
-          `  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
+          `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
         );
       } else {
-        lines.push(`  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
       }
     });
     if (equipment.image && !equipment.image.startsWith("data:")) {
@@ -305,7 +305,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               />
               <span className="text-sm font-semibold text-muted-foreground">%</span>
               {discount > 0 && (
-                <span className="text-xs text-primary font-semibold ml-1">🏷️ {discount}% de desconto aplicado</span>
+                <span className="text-xs text-primary font-semibold ml-1">{discount}% de desconto aplicado</span>
               )}
             </div>
             {discount > 0 && (

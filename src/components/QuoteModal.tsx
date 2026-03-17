@@ -59,11 +59,11 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
       if (discount > 0) {
         const originalSub = unitPrice * item.qty;
         lines.push(
-          `  💰 ~${formatCurrency(originalSub, settings.currency)}~ → *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
+          `  ~${formatCurrency(originalSub, settings.currency)}~ *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
         );
       } else {
         lines.push(
-          `  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
+          `  ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
         );
       }
       return lines.join("\n");
@@ -74,7 +74,7 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
   const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
 
   const descontoBlock =
-    discount > 0 ? `🏷️ *DESCONTO: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n` : "";
+    discount > 0 ? `*Desconto: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n` : "";
 
   return template
     .replace("{loja}", settings.storeName || "")
@@ -346,7 +346,7 @@ export function QuoteModal({
                   />
                   <span className="text-sm font-semibold text-muted-foreground">%</span>
                   {discount > 0 && (
-                    <span className="text-xs text-primary font-semibold ml-1">🏷️ {discount}% aplicado</span>
+                    <span className="text-xs text-primary font-semibold ml-1">{discount}% aplicado</span>
                   )}
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-border/50">
