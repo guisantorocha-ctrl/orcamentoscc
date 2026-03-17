@@ -2,7 +2,9 @@ import { Equipment, PRICE_PERIODS } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Pencil, Trash2, MessageCircle, Package, ClipboardList } from 'lucide-react';
+import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical } from 'lucide-react';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface EquipmentCardProps {
   equipment: Equipment;
@@ -13,17 +15,38 @@ interface EquipmentCardProps {
   onWhatsApp: (eq: Equipment) => void;
   onAddToQuote: (eq: Equipment) => void;
   inQuote?: boolean;
+  isDraggable?: boolean;
 }
 
 export function EquipmentCard({
   equipment, currency, globalDiscount = 0,
-  onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote,
+  onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote, isDraggable = false,
 }: EquipmentCardProps) {
   const discounted = (price: number) => price * (1 - globalDiscount / 100);
   const hasDiscount = globalDiscount > 0;
 
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: equipment.id, disabled: !isDraggable });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
   return (
-    <div className="card-equipment rounded-xl overflow-hidden flex flex-col">
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="card-equipment rounded-xl overflow-hidden flex flex-col"
+    >
       {/* Image area */}
       <div className="relative h-44 bg-secondary flex items-center justify-center overflow-hidden">
         {equipment.image ? (
@@ -58,6 +81,17 @@ export function EquipmentCard({
             <Badge className="text-[10px] bg-primary text-primary-foreground border-0 px-1.5 py-0.5">
               No orçamento
             </Badge>
+          </div>
+        )}
+        {/* Drag handle — only shown when drag is enabled */}
+        {isDraggable && (
+          <div
+            {...attributes}
+            {...listeners}
+            className="absolute bottom-2 right-2 p-1.5 rounded-md bg-background/70 border border-border/50 text-muted-foreground cursor-grab active:cursor-grabbing hover:text-foreground transition-colors touch-none"
+            title="Arrastar para reordenar"
+          >
+            <GripVertical className="w-4 h-4" />
           </div>
         )}
       </div>

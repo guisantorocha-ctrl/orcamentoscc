@@ -14,8 +14,19 @@ export interface Equipment {
   prices: EquipmentPrices;
   unit: string; // "un", "dia", etc.
   available: boolean;
+  sortOrder: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ThemeColors {
+  primary?: string;       // HSL string e.g. "25 95% 53%"
+  background?: string;
+  card?: string;
+  priceDaily?: string;
+  priceWeekly?: string;
+  priceBiweekly?: string;
+  priceMonthly?: string;
 }
 
 export interface StoreSettings {
@@ -26,24 +37,27 @@ export interface StoreSettings {
   messageTemplate?: string;
   globalDiscount?: number; // 0-100, applied to all equipment prices
   quoteTemplate?: string;
+  themeColors?: ThemeColors;
 }
 
-export const DEFAULT_MESSAGE_TEMPLATE = `🏗️ *{nome}*
-📋 {descricao}
+export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*
+{descricao}
 
-{desconto}💰 *Valores de Locação:*
+{desconto}*Valores de Locação:*
 {precos}
-✅ Disponibilidade: {disponivel}
-📞 Entre em contato para reservar!
-🏪 {loja}`;
 
-export const DEFAULT_QUOTE_TEMPLATE = `📋 *ORÇAMENTO — {loja}*
+Disponibilidade: {disponivel}
+Para mais informações ou reservas, entre em contato.
+*{loja}*`;
+
+export const DEFAULT_QUOTE_TEMPLATE = `*ORÇAMENTO — {loja}*
 
 {itens}
-{desconto}💵 *TOTAL: {total}*
+{desconto}*Total: {total}*
 
-📞 Entre em contato para reservar!
-🏪 {loja}`;
+Orçamento válido por 3 dias úteis.
+Para confirmar, entre em contato.
+*{loja}*`;
 
 export type PricePeriodKey = 'daily' | 'weekly' | 'biweekly' | 'monthly';
 
