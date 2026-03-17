@@ -51,6 +51,7 @@ export type Database = {
           price_daily: number | null
           price_monthly: number | null
           price_weekly: number | null
+          sort_order: number | null
           unit: string | null
           updated_at: string | null
         }
@@ -66,6 +67,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
         }
@@ -81,6 +83,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
         }
@@ -95,6 +98,7 @@ export type Database = {
           message_template: string | null
           quote_template: string | null
           store_name: string | null
+          theme_colors: Json | null
           whatsapp_number: string | null
         }
         Insert: {
@@ -105,6 +109,7 @@ export type Database = {
           message_template?: string | null
           quote_template?: string | null
           store_name?: string | null
+          theme_colors?: Json | null
           whatsapp_number?: string | null
         }
         Update: {
@@ -115,6 +120,7 @@ export type Database = {
           message_template?: string | null
           quote_template?: string | null
           store_name?: string | null
+          theme_colors?: Json | null
           whatsapp_number?: string | null
         }
         Relationships: []
