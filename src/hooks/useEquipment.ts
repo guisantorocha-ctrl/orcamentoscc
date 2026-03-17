@@ -162,7 +162,8 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     const merged = { ...settings, ...data };
-    const row = {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const row: Record<string, any> = {
       store_name: merged.storeName,
       whatsapp_number: merged.whatsappNumber,
       currency: merged.currency,

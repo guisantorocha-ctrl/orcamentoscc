@@ -24,6 +24,7 @@ const EMPTY_FORM = {
   unit: 'un',
   image: null as string | null,
   available: true,
+  sortOrder: 0,
   prices: { daily: 0, weekly: 0, biweekly: 0, monthly: 0 },
 };
 
