@@ -59,11 +59,11 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
       if (discount > 0) {
         const originalSub = unitPrice * item.qty;
         lines.push(
-          `  💰 ~${formatCurrency(originalSub, settings.currency)}~ → *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
+          `  ~${formatCurrency(originalSub, settings.currency)}~ *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
         );
       } else {
         lines.push(
-          `  💰 ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
+          `  ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
         );
       }
       return lines.join("\n");
