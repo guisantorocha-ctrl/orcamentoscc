@@ -40,12 +40,12 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
     const original = equipment.prices[p.key];
     const discounted = discountedPrice(original);
     if (discount > 0) {
-      return `  • ${p.label}: ~${formatCurrency(original, settings.currency)}~ → *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
+      return `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
     }
-    return `  • ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
+    return `  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
   }).join("\n");
 
-  const descontoBlock = discount > 0 ? `🏷️ *OFERTA ESPECIAL — ${discount}% de desconto!*\n\n` : "";
+  const descontoBlock = discount > 0 ? `*Desconto: ${discount}%*\n\n` : "";
 
   return template
     .replace("{nome}", equipment.name)
