@@ -305,7 +305,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               />
               <span className="text-sm font-semibold text-muted-foreground">%</span>
               {discount > 0 && (
-                <span className="text-xs text-primary font-semibold ml-1">🏷️ {discount}% de desconto aplicado</span>
+                <span className="text-xs text-primary font-semibold ml-1">{discount}% de desconto aplicado</span>
               )}
             </div>
             {discount > 0 && (
