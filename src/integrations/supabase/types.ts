@@ -42,6 +42,7 @@ export type Database = {
         Row: {
           available: boolean | null
           category: string | null
+          code: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -58,6 +59,7 @@ export type Database = {
         Insert: {
           available?: boolean | null
           category?: string | null
+          code?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -74,6 +76,7 @@ export type Database = {
         Update: {
           available?: boolean | null
           category?: string | null
+          code?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
