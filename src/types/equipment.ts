@@ -7,6 +7,7 @@ export interface EquipmentPrices {
 
 export interface Equipment {
   id: string;
+  code?: string; // e.g. "20.01.34.03.02"
   name: string;
   description: string;
   category: string;
