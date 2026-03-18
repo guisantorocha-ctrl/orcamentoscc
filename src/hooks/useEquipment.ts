@@ -34,6 +34,7 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
 // Map Equipment → DB insert/update object
 function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
   return {
+    code: eq.code ?? null,
     name: eq.name,
     description: eq.description,
     category: eq.category,

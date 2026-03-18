@@ -13,10 +13,11 @@ interface ImportPricesModalProps {
   open: boolean;
   equipments: Equipment[];
   onClose: () => void;
-  onImport: (updates: Array<{ name: string; prices: Partial<Equipment['prices']> }>) => void;
+  onImport: (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => void;
 }
 
 interface ParsedRow {
+  code?: string;
   name: string;
   daily?: number;
   weekly?: number;
@@ -25,50 +26,93 @@ interface ParsedRow {
 }
 
 const COLUMN_ALIASES: Record<string, keyof Equipment['prices']> = {
-  'diária': 'daily', 'diaria': 'daily', 'dia': 'daily', 'daily': 'daily', 'd': 'daily',
-  'semana': 'weekly', 'semanal': 'weekly', 'week': 'weekly', 'weekly': 'weekly', 's': 'weekly',
+  'diária': 'daily', 'diaria': 'daily', 'dia': 'daily', 'daily': 'daily', 'diário': 'daily', 'diario': 'daily',
+  'semana': 'weekly', 'semanal': 'weekly', 'week': 'weekly', 'weekly': 'weekly',
   'quinzena': 'biweekly', 'quinzenal': 'biweekly', '15 dias': 'biweekly', '15dias': 'biweekly', 'biweekly': 'biweekly',
-  'mensal': 'monthly', 'mês': 'monthly', 'mes': 'monthly', 'month': 'monthly', 'monthly': 'monthly', 'm': 'monthly',
+  'mensal': 'monthly', 'mês': 'monthly', 'mes': 'monthly', 'month': 'monthly', 'monthly': 'monthly',
 };
 
-const NAME_ALIASES = ['nome', 'equipamento', 'produto', 'item', 'descrição', 'descricao', 'name', 'equipment'];
+const NAME_ALIASES = ['nome', 'equipamento', 'produto', 'item', 'descrição', 'descricao', 'name', 'equipment', 'descricao'];
+const CODE_ALIASES = ['codigo', 'código', 'cod', 'code', 'ref', 'referencia', 'referência'];
 
 function normalizeHeader(h: string): string {
-  return h.toLowerCase().trim().replace(/[^\w\sÀ-ÿ]/g, '');
+  return h.toLowerCase().trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // remove accents
+    .replace(/[^\w\s]/g, '').trim();
 }
 
+function parsePrice(raw: unknown): number | undefined {
+  const str = String(raw ?? '').replace(/[R$\s.]/g, '').replace(',', '.');
+  const val = parseFloat(str);
+  return (!isNaN(val) && val >= 0) ? val : undefined;
+}
+
+/**
+ * Parses raw rows from XLS/CSV.
+ * Supports the Casa do Construtor report format:
+ *   columns: CODIGO | DESCRICAO | DIARIO | SEMANAL | QUINZENA | MENSAL
+ * Also supports generic formats with any column naming.
+ * Deduplicates by code (first occurrence wins).
+ */
 function parseRows(rows: Record<string, unknown>[]): ParsedRow[] {
   if (!rows.length) return [];
 
   const headers = Object.keys(rows[0]);
+
+  // Find columns
+  const codeCol = headers.find(h => CODE_ALIASES.includes(normalizeHeader(h)));
   const nameCol = headers.find(h => NAME_ALIASES.includes(normalizeHeader(h)));
+
   const colMap: Record<string, keyof Equipment['prices']> = {};
   headers.forEach(h => {
     const norm = normalizeHeader(h);
     if (COLUMN_ALIASES[norm]) colMap[h] = COLUMN_ALIASES[norm];
   });
 
-  return rows
-    .map(row => {
-      const name = nameCol ? String(row[nameCol] ?? '').trim() : '';
-      if (!name) return null;
+  const seenCodes = new Set<string>();
+  const result: ParsedRow[] = [];
 
-      const parsed: ParsedRow = { name };
-      Object.entries(colMap).forEach(([col, priceKey]) => {
-        const raw = row[col];
-        const val = parseFloat(String(raw ?? '').replace(/[R$\s]/g, '').replace(',', '.'));
-        if (!isNaN(val) && val >= 0) parsed[priceKey] = val;
-      });
-      return parsed;
-    })
-    .filter((r): r is ParsedRow => r !== null && r.name !== '');
+  for (const row of rows) {
+    const code = codeCol ? String(row[codeCol] ?? '').trim() : undefined;
+    const name = nameCol ? String(row[nameCol] ?? '').trim() : '';
+
+    if (!name && !code) continue;
+
+    // Deduplicate by code (same item listed multiple times = multiple units)
+    const dedupeKey = code || name.toLowerCase();
+    if (dedupeKey && seenCodes.has(dedupeKey)) continue;
+    if (dedupeKey) seenCodes.add(dedupeKey);
+
+    const parsed: ParsedRow = { code: code || undefined, name: name || code || '' };
+    Object.entries(colMap).forEach(([col, priceKey]) => {
+      const val = parsePrice(row[col]);
+      if (val !== undefined) parsed[priceKey] = val;
+    });
+
+    result.push(parsed);
+  }
+
+  return result.filter(r => r.name !== '' || r.code);
+}
+
+/** Match a parsed row to an equipment: by code first, then by name */
+function findMatch(row: ParsedRow, equipments: Equipment[]): Equipment | undefined {
+  if (row.code) {
+    const byCode = equipments.find(eq =>
+      eq.code && eq.code.trim().toLowerCase() === row.code!.trim().toLowerCase()
+    );
+    if (byCode) return byCode;
+  }
+  return equipments.find(eq =>
+    eq.name.toLowerCase().trim() === row.name.toLowerCase().trim()
+  );
 }
 
 function downloadTemplate() {
   const data = [
-    { Nome: 'Andaime Tubular', Diária: 15, Semana: 80, Quinzena: 140, Mensal: 220 },
-    { Nome: 'Betoneira 400L', Diária: 120, Semana: 650, Quinzena: 1100, Mensal: 1800 },
-    { Nome: 'Compactador de Solo', Diária: 180, Semana: 950, Quinzena: 1600, Mensal: 2600 },
+    { Codigo: '20.01.34.03.02', Nome: 'Andaime Tubular', Diária: 15, Semana: 80, Quinzena: 140, Mensal: 220 },
+    { Codigo: '20.01.27.01.01', Nome: 'Betoneira 400L', Diária: 120, Semana: 650, Quinzena: 1100, Mensal: 1800 },
+    { Codigo: '20.01.90.01.02', Nome: 'Compactador de Solo', Diária: 180, Semana: 950, Quinzena: 1600, Mensal: 2600 },
   ];
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
@@ -98,7 +142,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
         complete: result => {
           const rows = parseRows(result.data as Record<string, unknown>[]);
           if (!rows.length) {
-            setError('Nenhum dado encontrado. Verifique se o arquivo tem colunas: Nome, Diária, Semana, Quinzena, Mensal.');
+            setError('Nenhum dado encontrado. Verifique se o arquivo tem colunas: Codigo, Nome, Diária, Semana, Quinzena, Mensal.');
             return;
           }
           setParsed(rows);
@@ -111,10 +155,38 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
         try {
           const wb = XLSX.read(e.target?.result, { type: 'array' });
           const ws = wb.Sheets[wb.SheetNames[0]];
-          const data = XLSX.utils.sheet_to_json(ws) as Record<string, unknown>[];
-          const rows = parseRows(data);
+          // Use header: 1 raw then convert to handle merged cells and header rows
+          const raw = XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][];
+
+          // Find the header row (contains CODIGO or DESCRICAO or NOME)
+          let headerRowIdx = -1;
+          for (let i = 0; i < Math.min(raw.length, 30); i++) {
+            const row = raw[i] as string[];
+            const normalized = row.map(c => normalizeHeader(String(c ?? '')));
+            if (
+              normalized.some(c => CODE_ALIASES.includes(c)) ||
+              normalized.some(c => NAME_ALIASES.includes(c))
+            ) {
+              headerRowIdx = i;
+              break;
+            }
+          }
+
+          if (headerRowIdx === -1) {
+            setError('Cabeçalho não encontrado. Certifique-se que a planilha tem colunas: Codigo, Descricao/Nome, Diário, Semanal, Quinzena, Mensal.');
+            return;
+          }
+
+          const headers = (raw[headerRowIdx] as string[]).map(c => String(c ?? '').trim());
+          const dataRows = raw.slice(headerRowIdx + 1).map(row => {
+            const obj: Record<string, unknown> = {};
+            headers.forEach((h, i) => { if (h) obj[h] = (row as unknown[])[i]; });
+            return obj;
+          });
+
+          const rows = parseRows(dataRows);
           if (!rows.length) {
-            setError('Nenhum dado encontrado. Verifique se o arquivo tem colunas: Nome, Diária, Semana, Quinzena, Mensal.');
+            setError('Nenhum dado encontrado após o cabeçalho.');
             return;
           }
           setParsed(rows);
@@ -140,20 +212,26 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
     if (file) processFile(file);
   };
 
-  const matchedCount = parsed.filter(row =>
-    equipments.some(eq => eq.name.toLowerCase().trim() === row.name.toLowerCase().trim())
-  ).length;
+  const matchedRows = parsed.filter(row => findMatch(row, equipments));
+  const matchedCount = matchedRows.length;
+  const byCodeCount = parsed.filter(row => {
+    if (!row.code) return false;
+    return equipments.some(eq => eq.code && eq.code.trim().toLowerCase() === row.code!.trim().toLowerCase());
+  }).length;
 
   const handleApply = () => {
-    const updates = parsed.map(row => ({
-      name: row.name,
-      prices: {
-        ...(row.daily !== undefined && { daily: row.daily }),
-        ...(row.weekly !== undefined && { weekly: row.weekly }),
-        ...(row.biweekly !== undefined && { biweekly: row.biweekly }),
-        ...(row.monthly !== undefined && { monthly: row.monthly }),
-      },
-    }));
+    const updates = parsed
+      .filter(row => findMatch(row, equipments))
+      .map(row => ({
+        name: row.name,
+        code: row.code,
+        prices: {
+          ...(row.daily !== undefined && { daily: row.daily }),
+          ...(row.weekly !== undefined && { weekly: row.weekly }),
+          ...(row.biweekly !== undefined && { biweekly: row.biweekly }),
+          ...(row.monthly !== undefined && { monthly: row.monthly }),
+        },
+      }));
     onImport(updates);
     toast({
       title: 'Preços atualizados!',
@@ -179,7 +257,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
           <Alert className="bg-secondary border-primary/30">
             <Info className="w-4 h-4 text-primary" />
             <AlertDescription className="text-sm text-muted-foreground">
-              O arquivo deve ter colunas: <strong className="text-foreground">Nome</strong>, <strong className="text-foreground">Diária</strong>, <strong className="text-foreground">Semana</strong>, <strong className="text-foreground">Quinzena</strong>, <strong className="text-foreground">Mensal</strong>. A correspondência é feita pelo nome do equipamento.
+              Suporta o relatório padrão da locadora. A correspondência é feita primeiro pelo <strong className="text-foreground">Código</strong> e, como fallback, pelo <strong className="text-foreground">Nome</strong> do equipamento.
             </AlertDescription>
           </Alert>
 
@@ -227,15 +305,23 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
                 <Label className="text-muted-foreground">
                   Prévia — {parsed.length} item(ns) encontrado(s)
                 </Label>
-                <span className="text-xs text-[hsl(var(--price-daily))] font-semibold">
-                  {matchedCount} correspondência(s) encontrada(s) no catálogo
-                </span>
+                <div className="text-right">
+                  <span className="text-xs text-[hsl(var(--price-daily))] font-semibold block">
+                    {matchedCount} correspondência(s) no catálogo
+                  </span>
+                  {byCodeCount > 0 && (
+                    <span className="text-xs text-muted-foreground">
+                      {byCodeCount} por código · {matchedCount - byCodeCount} por nome
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="rounded-lg border border-border overflow-hidden">
                 <div className="overflow-x-auto max-h-56">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-secondary text-muted-foreground text-xs uppercase">
+                        <th className="text-left px-3 py-2 font-semibold">Código</th>
                         <th className="text-left px-3 py-2 font-semibold">Nome</th>
                         <th className="text-right px-3 py-2 font-semibold">Diária</th>
                         <th className="text-right px-3 py-2 font-semibold">Semana</th>
@@ -246,9 +332,11 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
                     </thead>
                     <tbody>
                       {parsed.map((row, i) => {
-                        const isMatch = equipments.some(eq => eq.name.toLowerCase().trim() === row.name.toLowerCase().trim());
+                        const match = findMatch(row, equipments);
+                        const matchByCode = match && row.code && match.code?.toLowerCase() === row.code.toLowerCase();
                         return (
                           <tr key={i} className="border-t border-border/50 hover:bg-secondary/40">
+                            <td className="px-3 py-2 text-muted-foreground font-mono text-xs">{row.code || '-'}</td>
                             <td className="px-3 py-2 font-medium">{row.name}</td>
                             <td className="px-3 py-2 text-right text-[hsl(var(--price-daily))]">
                               {row.daily !== undefined ? `R$ ${row.daily.toFixed(2)}` : '-'}
@@ -263,10 +351,16 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
                               {row.monthly !== undefined ? `R$ ${row.monthly.toFixed(2)}` : '-'}
                             </td>
                             <td className="px-3 py-2 text-center">
-                              {isMatch
-                                ? <CheckCircle2 className="w-4 h-4 text-[hsl(var(--price-daily))] mx-auto" />
-                                : <AlertCircle className="w-4 h-4 text-muted-foreground mx-auto opacity-40" />
-                              }
+                              {match ? (
+                                <div className="flex items-center justify-center gap-1">
+                                  <CheckCircle2 className="w-4 h-4 text-[hsl(var(--price-daily))]" />
+                                  {matchByCode && (
+                                    <span className="text-[10px] text-muted-foreground">cod</span>
+                                  )}
+                                </div>
+                              ) : (
+                                <AlertCircle className="w-4 h-4 text-muted-foreground mx-auto opacity-40" />
+                              )}
                             </td>
                           </tr>
                         );
