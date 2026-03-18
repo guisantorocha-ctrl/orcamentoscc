@@ -21,6 +21,7 @@ const EMPTY_FORM = {
   name: '',
   description: '',
   category: '',
+  code: '',
   unit: 'un',
   image: null as string | null,
   available: true,
