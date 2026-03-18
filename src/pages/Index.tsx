@@ -281,16 +281,16 @@ export default function Index() {
         )}
 
         {/* Drag hint */}
-        {!isFiltered && equipments.length > 1 && (
+        {!isDragDisabled && equipments.length > 1 && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
             <GripVertical className="w-3.5 h-3.5" />
             Arraste pelo ícone nos cards para reordenar
           </div>
         )}
-        {isFiltered && equipments.length > 1 && (
+        {isDragDisabled && equipments.length > 1 && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
             <GripVertical className="w-3.5 h-3.5" />
-            Limpe a busca/filtro para poder reordenar
+            Limpe a busca para poder reordenar
           </div>
         )}
       </div>
