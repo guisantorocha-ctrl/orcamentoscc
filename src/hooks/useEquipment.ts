@@ -130,6 +130,7 @@ export function useEquipment() {
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
     const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (data.name !== undefined) updateObj.name = data.name;
+    if (data.code !== undefined) updateObj.code = data.code || null;
     if (data.description !== undefined) updateObj.description = data.description;
     if (data.category !== undefined) updateObj.category = data.category;
     if (data.image !== undefined) updateObj.image = data.image;
