@@ -162,6 +162,15 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
               />
             </div>
             <div>
+              <Label className="text-muted-foreground">Código</Label>
+              <Input
+                value={form.code}
+                onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
+                placeholder="Ex: 20.01.34.03.02"
+                className="mt-1 bg-secondary border-border font-mono text-sm"
+              />
+            </div>
+            <div>
               <Label className="text-muted-foreground">Categoria</Label>
               <Input
                 value={form.category}
