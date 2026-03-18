@@ -55,31 +55,18 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
       const unitPrice = item.equipment.prices[item.period];
       const subtotal = d(unitPrice) * item.qty;
       const lines: string[] = [];
-      lines.push(` *${item.equipment.name}* (${period.label} × ${item.qty})`);
-      if (discount > 0) {
-        const originalSub = unitPrice * item.qty;
-        lines.push(
-          `  ~${formatCurrency(originalSub, settings.currency)}~ *${formatCurrency(subtotal, settings.currency)}* (-${discount}%)`,
-        );
-      } else {
-        lines.push(
-          `  ${formatCurrency(unitPrice, settings.currency)}/${item.equipment.unit} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`,
-        );
-      }
+      lines.push(`*${item.equipment.name}*`);
+      lines.push(` ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
       return lines.join("\n");
     })
     .join("\n\n");
 
   const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
-  const originalTotal = items.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0);
-
-  const descontoBlock =
-    discount > 0 ? `*Desconto: ${discount}%* (~${formatCurrency(originalTotal, settings.currency)}~)\n\n` : "";
 
   return template
     .replace("{loja}", settings.storeName || "")
     .replace("{itens}", itensBlock)
-    .replace("{desconto}", descontoBlock)
+    .replace("{desconto}", "")
     .replace("{total}", formatCurrency(total, settings.currency));
 }
 
