@@ -32,7 +32,8 @@ export function EquipmentCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: equipment.id, disabled: !isDraggable });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } = (useSortable as any)({ id: equipment.id, disabled: !isDraggable });
 
   const style = {
     transform: CSS.Transform.toString(transform),
