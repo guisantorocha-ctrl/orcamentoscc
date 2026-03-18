@@ -335,7 +335,7 @@ export default function Index() {
                     onWhatsApp={setWhatsAppEq}
                     onAddToQuote={handleAddToQuote}
                     inQuote={quoteEquipmentIds.has(eq.id)}
-                    isDraggable={!isFiltered}
+                    isDraggable={!isDragDisabled}
                   />
                 ))}
               </div>
