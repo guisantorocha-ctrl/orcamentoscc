@@ -62,6 +62,7 @@ export default function Index() {
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
   const isFiltered = !!(search || categoryFilter);
+  const isDragDisabled = !!search; // disable drag only on text search, not category tabs
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
@@ -88,14 +89,22 @@ export default function Index() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = equipments.findIndex(e => e.id === active.id);
-    const newIndex = equipments.findIndex(e => e.id === over.id);
+    const oldIndex = filtered.findIndex(e => e.id === active.id);
+    const newIndex = filtered.findIndex(e => e.id === over.id);
     if (oldIndex === -1 || newIndex === -1) return;
 
-    const reordered = [...equipments];
-    const [moved] = reordered.splice(oldIndex, 1);
-    reordered.splice(newIndex, 0, moved);
-    reorderEquipments(reordered.map(e => e.id));
+    // Reorder within the visible (filtered) subset
+    const reorderedFiltered = [...filtered];
+    const [moved] = reorderedFiltered.splice(oldIndex, 1);
+    reorderedFiltered.splice(newIndex, 0, moved);
+
+    // Reconstruct full list: replace filtered items in their original slots
+    const filteredIdSet = new Set(filtered.map(e => e.id));
+    let fi = 0;
+    const result = equipments.map(eq =>
+      filteredIdSet.has(eq.id) ? reorderedFiltered[fi++] : eq
+    );
+    reorderEquipments(result.map(e => e.id));
   };
 
   const handleEdit = (eq: Equipment) => {
@@ -272,16 +281,16 @@ export default function Index() {
         )}
 
         {/* Drag hint */}
-        {!isFiltered && equipments.length > 1 && (
+        {!isDragDisabled && equipments.length > 1 && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
             <GripVertical className="w-3.5 h-3.5" />
             Arraste pelo ícone nos cards para reordenar
           </div>
         )}
-        {isFiltered && equipments.length > 1 && (
+        {isDragDisabled && equipments.length > 1 && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
             <GripVertical className="w-3.5 h-3.5" />
-            Limpe a busca/filtro para poder reordenar
+            Limpe a busca para poder reordenar
           </div>
         )}
       </div>
@@ -326,7 +335,7 @@ export default function Index() {
                     onWhatsApp={setWhatsAppEq}
                     onAddToQuote={handleAddToQuote}
                     inQuote={quoteEquipmentIds.has(eq.id)}
-                    isDraggable={!isFiltered}
+                    isDraggable={!isDragDisabled}
                   />
                 ))}
               </div>
