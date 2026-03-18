@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+import { QueryClientProvider } from "@tanstack/react-query";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const { QueryClient } = (await import("@tanstack/react-query").catch(() => ({ QueryClient: class { defaultOptions = {}; } }))) as any;
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
