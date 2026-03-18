@@ -21,6 +21,7 @@ const EMPTY_FORM = {
   name: '',
   description: '',
   category: '',
+  code: '',
   unit: 'un',
   image: null as string | null,
   available: true,
@@ -79,7 +80,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    onSave({ ...form, image: form.image ?? null });
+    onSave({ ...form, code: form.code.trim() || undefined, image: form.image ?? null });
     onClose();
     setForm(EMPTY_FORM);
   };
@@ -158,6 +159,15 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
                 placeholder="Ex: Andaime Tubular"
                 className="mt-1 bg-secondary border-border"
                 required
+              />
+            </div>
+            <div>
+              <Label className="text-muted-foreground">Código</Label>
+              <Input
+                value={form.code}
+                onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
+                placeholder="Ex: 20.01.34.03.02"
+                className="mt-1 bg-secondary border-border font-mono text-sm"
               />
             </div>
             <div>

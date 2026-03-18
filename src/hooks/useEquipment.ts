@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
 function rowToEquipment(row: Record<string, unknown>): Equipment {
   return {
     id: row.id as string,
+    code: (row.code as string) ?? undefined,
     name: row.name as string,
     description: (row.description as string) ?? '',
     category: (row.category as string) ?? '',
@@ -33,6 +34,7 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
 // Map Equipment → DB insert/update object
 function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
   return {
+    code: eq.code ?? null,
     name: eq.name,
     description: eq.description,
     category: eq.category,
@@ -128,6 +130,7 @@ export function useEquipment() {
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
     const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (data.name !== undefined) updateObj.name = data.name;
+    if (data.code !== undefined) updateObj.code = data.code || null;
     if (data.description !== undefined) updateObj.description = data.description;
     if (data.category !== undefined) updateObj.category = data.category;
     if (data.image !== undefined) updateObj.image = data.image;
@@ -203,16 +206,22 @@ export function useEquipment() {
     await Promise.all(updates);
   }, []);
 
-  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; prices: Partial<Equipment['prices']> }>) => {
-    const promises = updates.map(u =>
-      supabase.from('equipments').update({
+  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => {
+    const promises = updates.map(u => {
+      const pricePayload = {
         ...(u.prices.daily !== undefined && { price_daily: u.prices.daily }),
         ...(u.prices.weekly !== undefined && { price_weekly: u.prices.weekly }),
         ...(u.prices.biweekly !== undefined && { price_biweekly: u.prices.biweekly }),
         ...(u.prices.monthly !== undefined && { price_monthly: u.prices.monthly }),
         updated_at: new Date().toISOString(),
-      }).ilike('name', u.name.trim())
-    );
+      };
+
+      // Match by code first (exact), fallback to name (ilike)
+      if (u.code) {
+        return supabase.from('equipments').update(pricePayload).eq('code', u.code.trim());
+      }
+      return supabase.from('equipments').update(pricePayload).ilike('name', u.name.trim());
+    });
     await Promise.all(promises);
 
     // Refresh
