@@ -62,6 +62,7 @@ export default function Index() {
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
   const isFiltered = !!(search || categoryFilter);
+  const isDragDisabled = !!search; // disable drag only on text search, not category tabs
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
