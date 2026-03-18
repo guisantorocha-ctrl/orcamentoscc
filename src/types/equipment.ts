@@ -43,20 +43,15 @@ export interface StoreSettings {
 export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*
 {descricao}
 
-{desconto}*Valores de Locação:*
 {precos}
 
-Disponibilidade: {disponivel}
-Para mais informações ou reservas, entre em contato.
 *{loja}*`;
 
 export const DEFAULT_QUOTE_TEMPLATE = `*ORÇAMENTO — {loja}*
 
 {itens}
-{desconto}*Total: {total}*
+*Total: {total}*
 
-Orçamento válido por 3 dias úteis.
-Para confirmar, entre em contato.
 *{loja}*`;
 
 export type PricePeriodKey = 'daily' | 'weekly' | 'biweekly' | 'monthly';

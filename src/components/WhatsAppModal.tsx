@@ -34,24 +34,20 @@ interface WhatsAppModalProps {
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
   const template = settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
 
-  const discountedPrice = (price: number) => price * (1 - discount / 100);
+  const finalPrice = (price: number) => price * (1 - discount / 100);
 
   const precosBlock = PRICE_PERIODS.map((p) => {
-    const original = equipment.prices[p.key];
-    const discounted = discountedPrice(original);
-    if (discount > 0) {
-      return `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(discounted, settings.currency)}/${equipment.unit}*`;
-    }
-    return `  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`;
+    const price = finalPrice(equipment.prices[p.key]);
+    return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
   }).join("\n");
 
-  const descontoBlock = discount > 0 ? `*Desconto: ${discount}%*\n\n` : "";
+  const desc = equipment.description ? equipment.description.trim() : "";
 
   return template
     .replace("{nome}", equipment.name)
-    .replace("{descricao}", equipment.description || "")
+    .replace("{descricao}", desc)
     .replace("{precos}", precosBlock)
-    .replace("{desconto}", descontoBlock)
+    .replace("{desconto}", "")
     .replace("{disponivel}", equipment.available ? "Disponível" : "Sob consulta")
     .replace("{loja}", settings.storeName || "")
     .replace("{unidade}", equipment.unit);
