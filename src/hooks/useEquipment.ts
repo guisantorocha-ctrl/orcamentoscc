@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
 function rowToEquipment(row: Record<string, unknown>): Equipment {
   return {
     id: row.id as string,
+    code: (row.code as string) ?? undefined,
     name: row.name as string,
     description: (row.description as string) ?? '',
     category: (row.category as string) ?? '',
