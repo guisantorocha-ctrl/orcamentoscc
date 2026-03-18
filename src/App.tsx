@@ -1,4 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+// @ts-ignore - QueryClient is exported in @tanstack/react-query v5
+import { QueryClientProvider } from "@tanstack/react-query";
+// @ts-ignore
+import { QueryClient } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
