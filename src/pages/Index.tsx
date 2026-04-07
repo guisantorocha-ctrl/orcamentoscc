@@ -254,30 +254,46 @@ export default function Index() {
 
         {/* Category filters */}
         {categories.length > 0 && (
-          <div className="flex gap-2 flex-wrap">
+          <div className="space-y-2">
             <button
-              onClick={() => setCategoryFilter('')}
-              className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                !categoryFilter
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-muted-foreground hover:text-foreground'
-              }`}
+              onClick={() => setShowCategories(prev => !prev)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary text-muted-foreground hover:text-foreground transition-all"
             >
-              Todos ({equipments.length})
+              <Filter className="w-4 h-4" />
+              Categorias
+              {categoryFilter && (
+                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                  {categoryFilter}
+                </span>
+              )}
             </button>
-            {categories.map(cat => (
-              <button
-                key={cat}
-                onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
-                className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                  categoryFilter === cat
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {cat} ({equipments.filter(e => e.category === cat).length})
-              </button>
-            ))}
+            {showCategories && (
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  onClick={() => setCategoryFilter('')}
+                  className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
+                    !categoryFilter
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Todos ({equipments.length})
+                </button>
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
+                    className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
+                      categoryFilter === cat
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-secondary text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {cat} ({equipments.filter(e => e.category === cat).length})
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
