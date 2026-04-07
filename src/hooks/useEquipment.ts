@@ -145,7 +145,7 @@ export function useEquipment() {
 
     const { data: updated, error } = await supabase
       .from('equipments')
-      .update(updateObj)
+      .update(updateObj as any)
       .eq('id', id)
       .select()
       .single();
