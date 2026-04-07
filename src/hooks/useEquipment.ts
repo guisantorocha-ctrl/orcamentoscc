@@ -145,7 +145,7 @@ export function useEquipment() {
 
     const { data: updated, error } = await supabase
       .from('equipments')
-      .update(updateObj)
+      .update(updateObj as any)
       .eq('id', id)
       .select()
       .single();
@@ -178,7 +178,7 @@ export function useEquipment() {
     };
 
     if (settingsId) {
-      await supabase.from('store_settings').update(row).eq('id', settingsId);
+      await supabase.from('store_settings').update(row as any).eq('id', settingsId);
     } else {
       const { data: inserted } = await supabase.from('store_settings').insert([row]).select().single();
       if (inserted) setSettingsId(inserted.id as string);
