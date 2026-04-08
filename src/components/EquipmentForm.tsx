@@ -230,23 +230,48 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   else setShowSuggestions(false);
                 }}
                 onFocus={() => {
-                  if (!isEdit && form.name.trim().length >= 2 && suggestions.length > 0) setShowSuggestions(true);
+                  if (!isEdit && form.name.trim().length >= 2 && hasSuggestions) setShowSuggestions(true);
                 }}
                 placeholder="Ex: Andaime Tubular"
                 className="mt-1 bg-secondary border-border"
                 required
                 autoComplete="off"
               />
-              {/* Autocomplete suggestions from imported spreadsheet */}
-              {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-56 overflow-y-auto">
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-semibold text-muted-foreground bg-secondary flex items-center gap-1">
-                    <FileSpreadsheet className="w-3 h-3" />
-                    Da planilha importada
+              {/* Autocomplete suggestions */}
+              {showSuggestions && hasSuggestions && (
+                <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-64 overflow-y-auto">
+                  {/* Tab buttons */}
+                  <div className="flex border-b border-border bg-secondary">
+                    {spreadsheetSuggestions.length > 0 && (
+                      <button
+                        type="button"
+                        className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors ${
+                          suggestionTab === 'spreadsheet' ? 'text-primary border-b-2 border-primary bg-card' : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                        onClick={() => setSuggestionTab('spreadsheet')}
+                      >
+                        <FileSpreadsheet className="w-3 h-3" />
+                        Planilha ({spreadsheetSuggestions.length})
+                      </button>
+                    )}
+                    {catalogSuggestions.length > 0 && (
+                      <button
+                        type="button"
+                        className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors ${
+                          suggestionTab === 'catalog' ? 'text-primary border-b-2 border-primary bg-card' : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                        onClick={() => setSuggestionTab('catalog')}
+                      >
+                        <Package className="w-3 h-3" />
+                        Cadastrados ({catalogSuggestions.length})
+                      </button>
+                    )}
                   </div>
-                  {suggestions.map((row, i) => (
+
+                  {/* Spreadsheet suggestions */}
+                  {suggestionTab === 'spreadsheet' && spreadsheetSuggestions.map((row, i) => (
                     <button
-                      key={row.id || i}
+                      key={`sp-${row.id || i}`}
                       type="button"
                       className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors border-t border-border/30 flex items-center justify-between gap-2"
                       onClick={() => applySuggestion(row)}
@@ -259,6 +284,26 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                       </div>
                       <div className="text-[10px] text-muted-foreground whitespace-nowrap">
                         R$ {row.priceDailyVal.toFixed(2)}/dia
+                      </div>
+                    </button>
+                  ))}
+
+                  {/* Catalog suggestions */}
+                  {suggestionTab === 'catalog' && catalogSuggestions.map((eq) => (
+                    <button
+                      key={`cat-${eq.id}`}
+                      type="button"
+                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors border-t border-border/30 flex items-center justify-between gap-2"
+                      onClick={() => applyCatalogSuggestion(eq)}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{eq.name}</p>
+                        {eq.code && (
+                          <p className="text-[10px] text-muted-foreground font-mono">{eq.code}</p>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">
+                        R$ {eq.prices.daily.toFixed(2)}/dia
                       </div>
                     </button>
                   ))}
