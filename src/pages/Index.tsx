@@ -49,6 +49,7 @@ export default function Index() {
   } = useEquipment();
 
   const { clients, addClient, updateClient, deleteClient } = useClients();
+  const { importedRows, saveImportedRows } = useImportedPrices();
 
   const [search, setSearch] = useState('');
   const [showCategories, setShowCategories] = useState(false);
