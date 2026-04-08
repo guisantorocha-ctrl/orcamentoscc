@@ -17,7 +17,10 @@ interface EquipmentFormProps {
   onClose: () => void;
   onSave: (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => void;
   importedPrices?: ImportedPriceRow[];
+  existingEquipments?: Equipment[];
 }
+
+type SuggestionTab = 'spreadsheet' | 'catalog';
 
 const EMPTY_FORM = {
   name: '',
