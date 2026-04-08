@@ -234,9 +234,22 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         },
       }));
     onImport(updates);
+
+    // Save all parsed rows to DB for future autocomplete
+    if (onSaveRows) {
+      onSaveRows(parsed.map(r => ({
+        code: r.code,
+        name: r.name,
+        daily: r.daily,
+        weekly: r.weekly,
+        biweekly: r.biweekly,
+        monthly: r.monthly,
+      })));
+    }
+
     toast({
       title: 'Preços atualizados!',
-      description: `${matchedCount} equipamento(s) atualizado(s) com sucesso.`,
+      description: `${matchedCount} equipamento(s) atualizado(s). ${parsed.length} item(ns) salvos na planilha.`,
     });
     setParsed([]);
     setFileName('');
