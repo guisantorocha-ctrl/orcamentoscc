@@ -92,6 +92,39 @@ export type Database = {
         }
         Relationships: []
       }
+      imported_price_rows: {
+        Row: {
+          code: string | null
+          created_at: string | null
+          id: string
+          name: string
+          price_biweekly: number | null
+          price_daily: number | null
+          price_monthly: number | null
+          price_weekly: number | null
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string | null
+          id?: string
+          name: string
+          price_biweekly?: number | null
+          price_daily?: number | null
+          price_monthly?: number | null
+          price_weekly?: number | null
+        }
+        Update: {
+          code?: string | null
+          created_at?: string | null
+          id?: string
+          name?: string
+          price_biweekly?: number | null
+          price_daily?: number | null
+          price_monthly?: number | null
+          price_weekly?: number | null
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           currency: string | null

@@ -1,13 +1,14 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Equipment } from '@/types/equipment';
 import { PRICE_PERIODS } from '@/types/equipment';
+import { ImportedPriceRow } from '@/hooks/useImportedPrices';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { ImagePlus, X, Pencil } from 'lucide-react';
+import { ImagePlus, X, Pencil, FileSpreadsheet } from 'lucide-react';
 import { ImageEditorModal } from '@/components/ImageEditorModal';
 
 interface EquipmentFormProps {
@@ -15,6 +16,7 @@ interface EquipmentFormProps {
   equipment?: Equipment | null;
   onClose: () => void;
   onSave: (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  importedPrices?: ImportedPriceRow[];
 }
 
 const EMPTY_FORM = {
@@ -29,7 +31,7 @@ const EMPTY_FORM = {
   prices: { daily: 0, weekly: 0, biweekly: 0, monthly: 0 },
 };
 
-export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFormProps) {
+export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices = [] }: EquipmentFormProps) {
   const isEdit = !!equipment;
   const [form, setForm] = useState<typeof EMPTY_FORM>(() => equipment
     ? { ...EMPTY_FORM, ...equipment }
@@ -37,14 +39,50 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
   );
   const [editorOpen, setEditorOpen] = useState(false);
   const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
 
-  // Sync form state when modal opens or equipment changes (fix: edit form was showing empty)
   useEffect(() => {
     if (open) {
       setForm(equipment ? { ...EMPTY_FORM, ...equipment } : EMPTY_FORM);
+      setShowSuggestions(false);
     }
   }, [open, equipment]);
+
+  // Close suggestions on click outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const suggestions = useMemo(() => {
+    if (!form.name.trim() || isEdit || !importedPrices.length) return [];
+    const q = form.name.toLowerCase().trim();
+    return importedPrices.filter(r =>
+      r.name.toLowerCase().includes(q) || (r.code && r.code.toLowerCase().includes(q))
+    ).slice(0, 8);
+  }, [form.name, importedPrices, isEdit]);
+
+  const applySuggestion = (row: ImportedPriceRow) => {
+    setForm(f => ({
+      ...f,
+      name: row.name,
+      code: row.code || f.code,
+      prices: {
+        daily: row.priceDailyVal || f.prices.daily,
+        weekly: row.priceWeeklyVal || f.prices.weekly,
+        biweekly: row.priceBiweeklyVal || f.prices.biweekly,
+        monthly: row.priceMonthlyVal || f.prices.monthly,
+      },
+    }));
+    setShowSuggestions(false);
+  };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -56,7 +94,6 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
       setEditorOpen(true);
     };
     reader.readAsDataURL(file);
-    // Reset input so the same file can be selected again
     e.target.value = '';
   };
 
@@ -114,7 +151,6 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
               {form.image ? (
                 <>
                   <img src={form.image} alt="" className="w-full h-full object-cover" />
-                  {/* Overlay controls */}
                   <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
                     <button
                       type="button"
@@ -151,15 +187,50 @@ export function EquipmentForm({ open, equipment, onClose, onSave }: EquipmentFor
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2">
+            <div className="col-span-2 relative" ref={suggestionsRef}>
               <Label className="text-muted-foreground">Nome do Equipamento *</Label>
               <Input
                 value={form.name}
-                onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                onChange={e => {
+                  setForm(f => ({ ...f, name: e.target.value }));
+                  if (!isEdit && e.target.value.trim().length >= 2) setShowSuggestions(true);
+                  else setShowSuggestions(false);
+                }}
+                onFocus={() => {
+                  if (!isEdit && form.name.trim().length >= 2 && suggestions.length > 0) setShowSuggestions(true);
+                }}
                 placeholder="Ex: Andaime Tubular"
                 className="mt-1 bg-secondary border-border"
                 required
+                autoComplete="off"
               />
+              {/* Autocomplete suggestions from imported spreadsheet */}
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-56 overflow-y-auto">
+                  <div className="px-3 py-1.5 text-[10px] uppercase font-semibold text-muted-foreground bg-secondary flex items-center gap-1">
+                    <FileSpreadsheet className="w-3 h-3" />
+                    Da planilha importada
+                  </div>
+                  {suggestions.map((row, i) => (
+                    <button
+                      key={row.id || i}
+                      type="button"
+                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors border-t border-border/30 flex items-center justify-between gap-2"
+                      onClick={() => applySuggestion(row)}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate">{row.name}</p>
+                        {row.code && (
+                          <p className="text-[10px] text-muted-foreground font-mono">{row.code}</p>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">
+                        R$ {row.priceDailyVal.toFixed(2)}/dia
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div>
               <Label className="text-muted-foreground">Código</Label>

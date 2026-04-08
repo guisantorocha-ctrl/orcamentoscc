@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
+import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { Equipment, QuoteItem } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
@@ -48,6 +49,7 @@ export default function Index() {
   } = useEquipment();
 
   const { clients, addClient, updateClient, deleteClient } = useClients();
+  const { importedRows, saveImportedRows } = useImportedPrices();
 
   const [search, setSearch] = useState('');
   const [showCategories, setShowCategories] = useState(false);
@@ -405,6 +407,7 @@ export default function Index() {
         equipment={editEquipment}
         onClose={handleCloseForm}
         onSave={handleSave}
+        importedPrices={importedRows}
       />
 
       <WhatsAppModal
@@ -433,6 +436,7 @@ export default function Index() {
         equipments={equipments}
         onClose={() => setShowImport(false)}
         onImport={bulkUpdatePrices}
+        onSaveRows={saveImportedRows}
       />
 
       <SettingsModal

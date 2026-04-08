@@ -14,6 +14,7 @@ interface ImportPricesModalProps {
   equipments: Equipment[];
   onClose: () => void;
   onImport: (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => void;
+  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => void;
 }
 
 interface ParsedRow {
@@ -120,7 +121,7 @@ function downloadTemplate() {
   XLSX.writeFile(wb, 'modelo_precos.xlsx');
 }
 
-export function ImportPricesModal({ open, equipments, onClose, onImport }: ImportPricesModalProps) {
+export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveRows }: ImportPricesModalProps) {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<ParsedRow[]>([]);
@@ -233,9 +234,22 @@ export function ImportPricesModal({ open, equipments, onClose, onImport }: Impor
         },
       }));
     onImport(updates);
+
+    // Save all parsed rows to DB for future autocomplete
+    if (onSaveRows) {
+      onSaveRows(parsed.map(r => ({
+        code: r.code,
+        name: r.name,
+        daily: r.daily,
+        weekly: r.weekly,
+        biweekly: r.biweekly,
+        monthly: r.monthly,
+      })));
+    }
+
     toast({
       title: 'Preços atualizados!',
-      description: `${matchedCount} equipamento(s) atualizado(s) com sucesso.`,
+      description: `${matchedCount} equipamento(s) atualizado(s). ${parsed.length} item(ns) salvos na planilha.`,
     });
     setParsed([]);
     setFileName('');
