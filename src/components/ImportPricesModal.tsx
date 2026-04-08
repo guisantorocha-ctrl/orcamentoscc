@@ -121,7 +121,7 @@ function downloadTemplate() {
   XLSX.writeFile(wb, 'modelo_precos.xlsx');
 }
 
-export function ImportPricesModal({ open, equipments, onClose, onImport }: ImportPricesModalProps) {
+export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveRows }: ImportPricesModalProps) {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<ParsedRow[]>([]);
