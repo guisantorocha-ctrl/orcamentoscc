@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
+import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { Equipment, QuoteItem } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
