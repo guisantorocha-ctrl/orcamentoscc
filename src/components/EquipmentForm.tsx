@@ -99,6 +99,24 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     setShowSuggestions(false);
   };
 
+  const applyCatalogSuggestion = (eq: Equipment) => {
+    setForm(f => ({
+      ...f,
+      name: eq.name,
+      code: eq.code || f.code,
+      description: eq.description || f.description,
+      category: eq.category || f.category,
+      unit: eq.unit || f.unit,
+      prices: {
+        daily: eq.prices.daily || f.prices.daily,
+        weekly: eq.prices.weekly || f.prices.weekly,
+        biweekly: eq.prices.biweekly || f.prices.biweekly,
+        monthly: eq.prices.monthly || f.prices.monthly,
+      },
+    }));
+    setShowSuggestions(false);
+  };
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
