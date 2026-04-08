@@ -34,7 +34,7 @@ const EMPTY_FORM = {
   prices: { daily: 0, weekly: 0, biweekly: 0, monthly: 0 },
 };
 
-export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices = [] }: EquipmentFormProps) {
+export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices = [], existingEquipments = [] }: EquipmentFormProps) {
   const isEdit = !!equipment;
   const [form, setForm] = useState<typeof EMPTY_FORM>(() => equipment
     ? { ...EMPTY_FORM, ...equipment }
