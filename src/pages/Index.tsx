@@ -434,6 +434,7 @@ export default function Index() {
         equipments={equipments}
         onClose={() => setShowImport(false)}
         onImport={bulkUpdatePrices}
+        onSaveRows={saveImportedRows}
       />
 
       <SettingsModal
