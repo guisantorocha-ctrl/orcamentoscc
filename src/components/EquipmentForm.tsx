@@ -84,6 +84,12 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
 
   const hasSuggestions = spreadsheetSuggestions.length > 0 || catalogSuggestions.length > 0;
 
+  // Auto-select tab based on available results
+  useEffect(() => {
+    if (spreadsheetSuggestions.length > 0) setSuggestionTab('spreadsheet');
+    else if (catalogSuggestions.length > 0) setSuggestionTab('catalog');
+  }, [spreadsheetSuggestions.length, catalogSuggestions.length]);
+
   const applySuggestion = (row: ImportedPriceRow) => {
     setForm(f => ({
       ...f,
