@@ -65,13 +65,23 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const suggestions = useMemo(() => {
+  const spreadsheetSuggestions = useMemo(() => {
     if (!form.name.trim() || isEdit || !importedPrices.length) return [];
     const q = form.name.toLowerCase().trim();
     return importedPrices.filter(r =>
       r.name.toLowerCase().includes(q) || (r.code && r.code.toLowerCase().includes(q))
     ).slice(0, 8);
   }, [form.name, importedPrices, isEdit]);
+
+  const catalogSuggestions = useMemo(() => {
+    if (!form.name.trim() || isEdit || !existingEquipments.length) return [];
+    const q = form.name.toLowerCase().trim();
+    return existingEquipments.filter(eq =>
+      eq.name.toLowerCase().includes(q) || (eq.code && eq.code.toLowerCase().includes(q))
+    ).slice(0, 8);
+  }, [form.name, existingEquipments, isEdit]);
+
+  const hasSuggestions = spreadsheetSuggestions.length > 0 || catalogSuggestions.length > 0;
 
   const applySuggestion = (row: ImportedPriceRow) => {
     setForm(f => ({
