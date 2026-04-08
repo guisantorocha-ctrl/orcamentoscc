@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { Package } from 'lucide-react';
 import { Equipment } from '@/types/equipment';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
