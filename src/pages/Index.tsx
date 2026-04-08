@@ -408,6 +408,7 @@ export default function Index() {
         onClose={handleCloseForm}
         onSave={handleSave}
         importedPrices={importedRows}
+        existingEquipments={equipments}
       />
 
       <WhatsAppModal
