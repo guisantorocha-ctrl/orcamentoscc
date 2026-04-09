@@ -19,6 +19,7 @@ interface EquipmentFormProps {
   onSave: (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => void;
   importedPrices?: ImportedPriceRow[];
   existingEquipments?: Equipment[];
+  bgRemovalMethod?: 'removebg' | 'gemini';
 }
 
 type SuggestionTab = 'spreadsheet' | 'catalog';
@@ -169,6 +170,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
         imageBase64={pendingImage}
         onClose={() => { setEditorOpen(false); setPendingImage(null); }}
         onConfirm={handleEditorConfirm}
+        bgRemovalMethod={props.bgRemovalMethod}
       />
     )}
     <Dialog open={open} onOpenChange={onClose}>
