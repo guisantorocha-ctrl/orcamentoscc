@@ -68,12 +68,22 @@ export function ImageEditorModal({ open, imageBase64, onClose, onConfirm }: Imag
         body: { imageBase64 },
       });
 
-      if (error || data?.error) {
-        throw new Error(data?.error || error?.message || 'Erro ao remover fundo');
+      if (error) {
+        throw new Error(error?.message || 'Erro ao remover fundo');
+      }
+
+      if (data?.fallback) {
+        const msg = data.error === 'INSUFFICIENT_CREDITS'
+          ? 'Créditos do serviço de remoção de fundo esgotados. Usando imagem original.'
+          : 'Serviço de remoção de fundo indisponível. Usando imagem original.';
+        toast({ title: 'Aviso', description: msg });
+        setActiveImage(imageBase64);
+        setMode('editing');
+        return;
       }
 
       const pngDataUrl = `data:image/png;base64,${data.resultBase64}`;
-      setNoBgBase64(pngDataUrl);   // cache forever for this image
+      setNoBgBase64(pngDataUrl);
       setActiveImage(pngDataUrl);
       setMode('editing');
     } catch (err: unknown) {
@@ -81,9 +91,9 @@ export function ImageEditorModal({ open, imageBase64, onClose, onConfirm }: Imag
       toast({
         title: 'Erro ao remover fundo',
         description: message,
-        variant: 'destructive',
       });
-      setMode('choose');
+      setActiveImage(imageBase64);
+      setMode('editing');
     }
   };
 

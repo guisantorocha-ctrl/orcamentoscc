@@ -44,8 +44,9 @@ Deno.serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Remove.bg error:', response.status, errorText);
-      return new Response(JSON.stringify({ error: `Remove.bg API error: ${response.status}`, details: errorText }), {
-        status: response.status,
+      const errorCode = response.status === 402 ? 'INSUFFICIENT_CREDITS' : 'SERVICE_UNAVAILABLE';
+      return new Response(JSON.stringify({ error: errorCode, fallback: true }), {
+        status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
