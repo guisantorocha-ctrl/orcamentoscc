@@ -3,20 +3,90 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+async function removeWithRemoveBg(base64Data: string, apiKey: string): Promise<string | null> {
+  const formData = new FormData();
+  formData.append('image_file_b64', base64Data);
+  formData.append('size', 'auto');
+
+  const response = await fetch('https://api.remove.bg/v1.0/removebg', {
+    method: 'POST',
+    headers: { 'X-Api-Key': apiKey },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Remove.bg error:', response.status, errorText);
+    return null;
+  }
+
+  const pngBuffer = await response.arrayBuffer();
+  const uint8 = new Uint8Array(pngBuffer);
+  let binary = '';
+  for (let i = 0; i < uint8.byteLength; i++) {
+    binary += String.fromCharCode(uint8[i]);
+  }
+  return btoa(binary);
+}
+
+async function removeWithLovableAI(imageBase64: string, lovableApiKey: string): Promise<string | null> {
+  // Ensure we have a proper data URL
+  const imageUrl = imageBase64.startsWith('data:')
+    ? imageBase64
+    : `data:image/png;base64,${imageBase64}`;
+
+  const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${lovableApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'google/gemini-2.5-flash-image',
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: 'Remove the background from this image completely. Make the background fully transparent (PNG with alpha channel). Keep only the main subject/object with clean edges. Output ONLY the resulting image with transparent background, no text.',
+            },
+            {
+              type: 'image_url',
+              image_url: { url: imageUrl },
+            },
+          ],
+        },
+      ],
+      modalities: ['image', 'text'],
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Lovable AI error:', response.status, errorText);
+    return null;
+  }
+
+  const data = await response.json();
+  const imageResult = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+
+  if (!imageResult) {
+    console.error('Lovable AI: no image in response');
+    return null;
+  }
+
+  // Extract base64 from data URL
+  const base64Match = imageResult.match(/^data:image\/[a-z]+;base64,(.+)$/);
+  return base64Match ? base64Match[1] : imageResult;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const apiKey = Deno.env.get('REMOVE_BG_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'REMOVE_BG_API_KEY not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
     const { imageBase64 } = await req.json();
     if (!imageBase64) {
       return new Response(JSON.stringify({ error: 'imageBase64 is required' }), {
@@ -25,48 +95,46 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Strip data URL prefix if present
     const base64Data = imageBase64.replace(/^data:image\/[a-z]+;base64,/, '');
 
-    // Call Remove.bg API
-    const formData = new FormData();
-    formData.append('image_file_b64', base64Data);
-    formData.append('size', 'auto');
+    // Try Remove.bg first
+    const removeBgKey = Deno.env.get('REMOVE_BG_API_KEY');
+    let resultBase64: string | null = null;
+    let usedMethod = 'remove.bg';
 
-    const response = await fetch('https://api.remove.bg/v1.0/removebg', {
-      method: 'POST',
-      headers: {
-        'X-Api-Key': apiKey,
-      },
-      body: formData,
-    });
+    if (removeBgKey) {
+      resultBase64 = await removeWithRemoveBg(base64Data, removeBgKey);
+    }
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Remove.bg error:', response.status, errorText);
-      const errorCode = response.status === 402 ? 'INSUFFICIENT_CREDITS' : 'SERVICE_UNAVAILABLE';
-      return new Response(JSON.stringify({ error: errorCode, fallback: true }), {
+    // Fallback to Lovable AI
+    if (!resultBase64) {
+      const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+      if (!lovableKey) {
+        return new Response(JSON.stringify({ error: 'No background removal service available', fallback: true }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      console.log('Falling back to Lovable AI for background removal');
+      usedMethod = 'lovable-ai';
+      resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
+    }
+
+    if (!resultBase64) {
+      return new Response(JSON.stringify({ error: 'SERVICE_UNAVAILABLE', fallback: true }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // Get PNG buffer and convert to base64
-    const pngBuffer = await response.arrayBuffer();
-    const uint8 = new Uint8Array(pngBuffer);
-    let binary = '';
-    for (let i = 0; i < uint8.byteLength; i++) {
-      binary += String.fromCharCode(uint8[i]);
-    }
-    const resultBase64 = btoa(binary);
-
-    return new Response(JSON.stringify({ resultBase64 }), {
+    return new Response(JSON.stringify({ resultBase64, method: usedMethod }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
     console.error('Unexpected error:', err);
-    return new Response(JSON.stringify({ error: String(err) }), {
-      status: 500,
+    return new Response(JSON.stringify({ error: String(err), fallback: true }), {
+      status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
