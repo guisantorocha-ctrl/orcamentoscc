@@ -127,6 +127,7 @@ export type Database = {
       }
       store_settings: {
         Row: {
+          bg_removal_method: string
           currency: string | null
           global_discount: number | null
           id: string
@@ -138,6 +139,7 @@ export type Database = {
           whatsapp_number: string | null
         }
         Insert: {
+          bg_removal_method?: string
           currency?: string | null
           global_discount?: number | null
           id?: string
@@ -149,6 +151,7 @@ export type Database = {
           whatsapp_number?: string | null
         }
         Update: {
+          bg_removal_method?: string
           currency?: string | null
           global_discount?: number | null
           id?: string

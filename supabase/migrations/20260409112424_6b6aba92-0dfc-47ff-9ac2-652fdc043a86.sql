@@ -1,0 +1,1 @@
+ALTER TABLE public.store_settings ADD COLUMN bg_removal_method text NOT NULL DEFAULT 'removebg';
