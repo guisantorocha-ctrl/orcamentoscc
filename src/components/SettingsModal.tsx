@@ -1,4 +1,4 @@
-import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors } from '@/types/equipment';
+import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -226,6 +226,30 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   className="mt-1 bg-secondary border-border w-24"
                   maxLength={4}
                 />
+              </div>
+
+              <div className="pt-2 border-t border-border/50">
+                <Label className="text-muted-foreground mb-2 block">Serviço de remoção de fundo</Label>
+                <div className="flex gap-3">
+                  {([
+                    { value: 'removebg' as BgRemovalMethod, label: 'Remove.bg', desc: 'API profissional (requer créditos)' },
+                    { value: 'gemini' as BgRemovalMethod, label: 'Gemini IA', desc: 'Alternativa gratuita via Lovable AI' },
+                  ]).map(opt => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm(f => ({ ...f, bgRemovalMethod: opt.value }))}
+                      className={`flex-1 p-3 rounded-lg border-2 text-left transition-all ${
+                        (form.bgRemovalMethod ?? 'removebg') === opt.value
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border bg-secondary hover:border-primary/50'
+                      }`}
+                    >
+                      <p className="font-semibold text-sm text-foreground">{opt.label}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{opt.desc}</p>
+                    </button>
+                  ))}
+                </div>
               </div>
             </TabsContent>
 

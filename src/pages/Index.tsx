@@ -409,6 +409,7 @@ export default function Index() {
         onSave={handleSave}
         importedPrices={importedRows}
         existingEquipments={equipments}
+        bgRemovalMethod={settings.bgRemovalMethod}
       />
 
       <WhatsAppModal

@@ -61,6 +61,7 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     logoUrl: (row.logo_url as string) ?? undefined,
     quoteTemplate: (row.quote_template as string) ?? undefined,
     themeColors: (row.theme_colors as ThemeColors) ?? undefined,
+    bgRemovalMethod: (row.bg_removal_method as string as StoreSettings['bgRemovalMethod']) ?? 'removebg',
   };
 }
 
@@ -175,6 +176,7 @@ export function useEquipment() {
       logo_url: merged.logoUrl ?? null,
       quote_template: merged.quoteTemplate ?? null,
       theme_colors: merged.themeColors ?? null,
+      bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
     };
 
     if (settingsId) {

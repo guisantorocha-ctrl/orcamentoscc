@@ -30,6 +30,8 @@ export interface ThemeColors {
   priceMonthly?: string;
 }
 
+export type BgRemovalMethod = 'removebg' | 'gemini';
+
 export interface StoreSettings {
   storeName: string;
   whatsappNumber: string;
@@ -39,6 +41,7 @@ export interface StoreSettings {
   globalDiscount?: number; // 0-100, applied to all equipment prices
   quoteTemplate?: string;
   themeColors?: ThemeColors;
+  bgRemovalMethod?: BgRemovalMethod;
 }
 
 export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*
