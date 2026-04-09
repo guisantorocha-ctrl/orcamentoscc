@@ -73,13 +73,14 @@ export function ImageEditorModal({ open, imageBase64, onClose, onConfirm }: Imag
       }
 
       if (data?.fallback) {
-        const msg = data.error === 'INSUFFICIENT_CREDITS'
-          ? 'Créditos do serviço de remoção de fundo esgotados. Usando imagem original.'
-          : 'Serviço de remoção de fundo indisponível. Usando imagem original.';
-        toast({ title: 'Aviso', description: msg });
+        toast({ title: 'Aviso', description: 'Serviço de remoção de fundo indisponível. Usando imagem original.' });
         setActiveImage(imageBase64);
         setMode('editing');
         return;
+      }
+
+      if (data?.method === 'lovable-ai') {
+        toast({ title: 'Fundo removido com IA', description: 'Remoção feita via IA alternativa (Lovable AI).' });
       }
 
       const pngDataUrl = `data:image/png;base64,${data.resultBase64}`;
