@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { imageBase64 } = await req.json();
+    const { imageBase64, method } = await req.json();
     if (!imageBase64) {
       return new Response(JSON.stringify({ error: 'imageBase64 is required' }), {
         status: 400,
@@ -96,29 +96,40 @@ Deno.serve(async (req) => {
     }
 
     const base64Data = imageBase64.replace(/^data:image\/[a-z]+;base64,/, '');
-
-    // Try Remove.bg first
-    const removeBgKey = Deno.env.get('REMOVE_BG_API_KEY');
     let resultBase64: string | null = null;
-    let usedMethod = 'remove.bg';
+    let usedMethod = '';
+    const preferredMethod = method || 'removebg';
 
-    if (removeBgKey) {
-      resultBase64 = await removeWithRemoveBg(base64Data, removeBgKey);
-    }
-
-    // Fallback to Lovable AI
-    if (!resultBase64) {
-      const lovableKey = Deno.env.get('LOVABLE_API_KEY');
-      if (!lovableKey) {
-        return new Response(JSON.stringify({ error: 'No background removal service available', fallback: true }), {
-          status: 200,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+    if (preferredMethod === 'removebg') {
+      // Try Remove.bg first, fallback to Gemini
+      const removeBgKey = Deno.env.get('REMOVE_BG_API_KEY');
+      if (removeBgKey) {
+        resultBase64 = await removeWithRemoveBg(base64Data, removeBgKey);
+        if (resultBase64) usedMethod = 'remove.bg';
       }
-
-      console.log('Falling back to Lovable AI for background removal');
-      usedMethod = 'lovable-ai';
-      resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
+      if (!resultBase64) {
+        const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+        if (lovableKey) {
+          console.log('Falling back to Lovable AI');
+          resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
+          if (resultBase64) usedMethod = 'lovable-ai';
+        }
+      }
+    } else {
+      // Gemini preferred
+      const lovableKey = Deno.env.get('LOVABLE_API_KEY');
+      if (lovableKey) {
+        resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
+        if (resultBase64) usedMethod = 'lovable-ai';
+      }
+      // Fallback to Remove.bg
+      if (!resultBase64) {
+        const removeBgKey = Deno.env.get('REMOVE_BG_API_KEY');
+        if (removeBgKey) {
+          resultBase64 = await removeWithRemoveBg(base64Data, removeBgKey);
+          if (resultBase64) usedMethod = 'remove.bg';
+        }
+      }
     }
 
     if (!resultBase64) {
