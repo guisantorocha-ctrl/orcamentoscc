@@ -42,14 +42,14 @@ async function removeWithLovableAI(imageBase64: string, lovableApiKey: string): 
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'google/gemini-2.5-flash-image',
+      model: 'google/gemini-3-pro-image-preview',
       messages: [
         {
           role: 'user',
           content: [
             {
               type: 'text',
-              text: 'Remove the background from this image completely. Make the background fully transparent (PNG with alpha channel). Keep only the main subject/object with clean edges. Output ONLY the resulting image with transparent background, no text.',
+              text: 'Remove the background from this image. Replace the background with a plain solid white background (#FFFFFF). Keep the main subject/object intact with clean edges. The entire background must be pure white. Output ONLY the resulting image, no text.',
             },
             {
               type: 'image_url',
