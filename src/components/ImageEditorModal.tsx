@@ -7,11 +7,14 @@ import { Loader2, RotateCcw, ZoomIn, Wand2, ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
+import { BgRemovalMethod } from '@/types/equipment';
+
 interface ImageEditorModalProps {
   open: boolean;
   imageBase64: string; // original uploaded image (data URL)
   onClose: () => void;
   onConfirm: (editedBase64: string) => void;
+  bgRemovalMethod?: BgRemovalMethod;
 }
 
 const CANVAS_W = 1200;
@@ -19,7 +22,7 @@ const CANVAS_H = 400;
 
 type Mode = 'choose' | 'removing' | 'editing';
 
-export function ImageEditorModal({ open, imageBase64, onClose, onConfirm }: ImageEditorModalProps) {
+export function ImageEditorModal({ open, imageBase64, onClose, onConfirm, bgRemovalMethod = 'removebg' }: ImageEditorModalProps) {
   const [mode, setMode] = useState<Mode>('choose');
   // noBgBase64 is cached — once removed, never remove again
   const [noBgBase64, setNoBgBase64] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export function ImageEditorModal({ open, imageBase64, onClose, onConfirm }: Imag
     setMode('removing');
     try {
       const { data, error } = await supabase.functions.invoke('remove-bg', {
-        body: { imageBase64 },
+        body: { imageBase64, method: bgRemovalMethod },
       });
 
       if (error) {
