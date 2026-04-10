@@ -99,6 +99,9 @@ Deno.serve(async (req) => {
     let resultBase64: string | null = null;
     let usedMethod = '';
     const preferredMethod = method || 'removebg';
+    const geminiModel = preferredMethod === 'gemini-flash'
+      ? 'google/gemini-3.1-flash-image-preview'
+      : 'google/gemini-3-pro-image-preview';
 
     if (preferredMethod === 'removebg') {
       // Try Remove.bg first, fallback to Gemini
@@ -111,16 +114,16 @@ Deno.serve(async (req) => {
         const lovableKey = Deno.env.get('LOVABLE_API_KEY');
         if (lovableKey) {
           console.log('Falling back to Lovable AI');
-          resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
+          resultBase64 = await removeWithLovableAI(imageBase64, lovableKey, geminiModel);
           if (resultBase64) usedMethod = 'lovable-ai';
         }
       }
     } else {
-      // Gemini preferred
+      // Gemini preferred (pro or flash)
       const lovableKey = Deno.env.get('LOVABLE_API_KEY');
       if (lovableKey) {
-        resultBase64 = await removeWithLovableAI(imageBase64, lovableKey);
-        if (resultBase64) usedMethod = 'lovable-ai';
+        resultBase64 = await removeWithLovableAI(imageBase64, lovableKey, geminiModel);
+        if (resultBase64) usedMethod = preferredMethod === 'gemini-flash' ? 'lovable-ai-flash' : 'lovable-ai';
       }
       // Fallback to Remove.bg
       if (!resultBase64) {
