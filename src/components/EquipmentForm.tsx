@@ -19,7 +19,7 @@ interface EquipmentFormProps {
   onSave: (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => void;
   importedPrices?: ImportedPriceRow[];
   existingEquipments?: Equipment[];
-  bgRemovalMethod?: 'removebg' | 'gemini';
+  bgRemovalMethod?: BgRemovalMethod;
 }
 
 type SuggestionTab = 'spreadsheet' | 'catalog';
