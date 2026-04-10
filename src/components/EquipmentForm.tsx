@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Package } from 'lucide-react';
-import { Equipment } from '@/types/equipment';
+import { Equipment, BgRemovalMethod } from '@/types/equipment';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
 import { Button } from '@/components/ui/button';
