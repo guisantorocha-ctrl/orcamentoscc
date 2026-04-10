@@ -30,7 +30,7 @@ export interface ThemeColors {
   priceMonthly?: string;
 }
 
-export type BgRemovalMethod = 'removebg' | 'gemini';
+export type BgRemovalMethod = 'removebg' | 'gemini' | 'gemini-flash';
 
 export interface StoreSettings {
   storeName: string;

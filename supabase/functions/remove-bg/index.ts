@@ -29,7 +29,7 @@ async function removeWithRemoveBg(base64Data: string, apiKey: string): Promise<s
   return btoa(binary);
 }
 
-async function removeWithLovableAI(imageBase64: string, lovableApiKey: string): Promise<string | null> {
+async function removeWithLovableAI(imageBase64: string, lovableApiKey: string, model = 'google/gemini-3-pro-image-preview'): Promise<string | null> {
   // Ensure we have a proper data URL
   const imageUrl = imageBase64.startsWith('data:')
     ? imageBase64
@@ -42,7 +42,7 @@ async function removeWithLovableAI(imageBase64: string, lovableApiKey: string): 
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'google/gemini-3-pro-image-preview',
+      model,
       messages: [
         {
           role: 'user',

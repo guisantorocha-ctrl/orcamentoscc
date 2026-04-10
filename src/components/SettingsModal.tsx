@@ -233,7 +233,8 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <div className="flex gap-3">
                   {([
                     { value: 'removebg' as BgRemovalMethod, label: 'Remove.bg', desc: 'API profissional (requer créditos)' },
-                    { value: 'gemini' as BgRemovalMethod, label: 'Gemini IA', desc: 'Alternativa gratuita via Lovable AI' },
+                    { value: 'gemini' as BgRemovalMethod, label: 'Gemini Pro', desc: 'Alta qualidade, mais lento' },
+                    { value: 'gemini-flash' as BgRemovalMethod, label: 'Gemini Flash', desc: 'Mais rápido, boa qualidade' },
                   ]).map(opt => (
                     <button
                       key={opt.value}
