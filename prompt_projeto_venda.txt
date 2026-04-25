@@ -1,0 +1,29 @@
+PROMPT PARA CRIAÇÃO DO SISTEMA DE LOCAÇÃO SaaS (LOCAFÁCIL AI)
+
+OBJETIVO:
+Criar uma plataforma SaaS multi-tenancy para empresas de aluguel e venda de equipamentos, focada em produtividade, estética profissional e automação de orçamentos.
+
+1. ARQUITETURA CORE (SUPABASE & REACT):
+- Sistema Multi-empresa: Cada locadora possui seu próprio perfil, configurações e catálogo.
+- Auth & Roles: Login para administradores da locadora.
+- Banco de Dados: Tabelas para Equipamentos (com campos de código, categoria, unidade, preços por período), Clientes, Orçamentos e Configurações de Loja.
+
+2. FUNCIONALIDADES DE DESTAQUE:
+- Catálogo Inteligente: Interface grid moderna com filtros por categoria e busca em tempo real.
+- Editor de Imagens com IA: Integração com Edge Functions para remoção de fundo (Remove.bg e Gemini Flash/Pro) para garantir fotos profissionais dos equipamentos.
+- Gerador de Orçamentos PDF: Criação de documentos formais com dados do cliente, custos de logística (entrega/coleta) e validade.
+- Integração WhatsApp: Envio de orçamentos e detalhes do produto diretamente para o cliente com templates personalizados.
+- Gestão de Clientes (CRM): Base de dados de clientes recorrentes para agilizar novos orçamentos.
+- Importação em Massa: Ferramenta para ler planilhas Excel/CSV e atualizar preços de todo o estoque instantaneamente.
+
+3. DESIGN SYSTEM (TAILWIND & SHADCN):
+- Look & Feel: Estética "Clean & Dark" ou "Premium Corporate".
+- Componentes: Cards de equipamentos interativos, Modais de formulários flutuantes e Toasts de notificação.
+- Responsividade: Foco total em mobile para vendedores que estão na rua ou no galpão.
+
+4. IDEIAS VENDÁVEIS (ROADMAP):
+- Dashboard de métricas (Equipamentos mais rentáveis).
+- Calendário de disponibilidade (Controle de estoque por data).
+- Sistema de checkout para reserva online.
+
+TECH STACK: React, Vite, Tailwind CSS, Shadcn UI, Supabase (Auth, DB, Storage, Edge Functions), Lucide React.
