@@ -40,7 +40,7 @@ export function useImportedPrices() {
   const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => {
     if (!user) return;
     // Clear old data (RLS handles only user's rows)
-    await supabase.from('imported_price_rows').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    await supabase.from('imported_price_rows').delete().eq('user_id', user.id);
     
     if (!rows.length) {
       setImportedRows([]);
