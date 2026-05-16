@@ -199,9 +199,15 @@ export default function Index() {
             className="flex items-center gap-4 min-w-0"
           >
             <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
-              style={{ background: 'var(--gradient-brand)' }}>
-              <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <Package className="w-6 h-6 text-primary-foreground relative z-10" />
+              style={{ background: settings.logoUrl ? 'transparent' : 'var(--gradient-brand)' }}>
+              {settings.logoUrl ? (
+                <img src={settings.logoUrl} alt="Logo" className="w-full h-full object-contain" />
+              ) : (
+                <>
+                  <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <Package className="w-6 h-6 text-primary-foreground relative z-10" />
+                </>
+              )}
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">

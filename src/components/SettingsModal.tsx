@@ -7,7 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette, LayoutGrid, User, Mail, Lock, ShieldCheck } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette, LayoutGrid, User, Mail, Lock, ShieldCheck, ImagePlus, X } from 'lucide-react';
+import { useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
@@ -130,6 +131,7 @@ function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
 
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [newPassword, setNewPassword] = useState('');
   const [loadingPass, setLoadingPass] = useState(false);
   const { toast } = useToast();
@@ -163,6 +165,17 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
       toast({ title: 'Senha atualizada!', description: 'Sua senha de acesso foi alterada com sucesso.' });
       setNewPassword('');
     }
+  };
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setForm(f => ({ ...f, logoUrl: ev.target?.result as string }));
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -233,7 +246,47 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
             </TabsList>
 
             <TabsContent value="geral" className="space-y-6 mt-0">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col md:flex-row gap-6">
+                <div className="space-y-2 shrink-0">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Logo da Empresa</Label>
+                  <div 
+                    className="w-32 h-32 rounded-2xl border-2 border-dashed border-white/5 bg-muted/30 flex items-center justify-center cursor-pointer hover:border-primary/40 hover:bg-muted/50 transition-all overflow-hidden relative group"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    {form.logoUrl ? (
+                      <>
+                        <img src={form.logoUrl} alt="Logo" className="w-full h-full object-contain p-2" />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center">
+                          <ImagePlus className="w-6 h-6 text-white" />
+                        </div>
+                        <button
+                          type="button"
+                          className="absolute top-1 right-1 bg-destructive/90 hover:bg-destructive rounded-full p-1 text-white shadow-lg z-10"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setForm(f => ({ ...f, logoUrl: undefined }));
+                          }}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
+                        <ImagePlus className="w-8 h-8" />
+                        <span className="text-[8px] font-black uppercase">Upload</span>
+                      </div>
+                    )}
+                  </div>
+                  <input 
+                    type="file" 
+                    ref={fileRef} 
+                    className="hidden" 
+                    accept="image/*" 
+                    onChange={handleLogoChange} 
+                  />
+                </div>
+
+                <div className="flex-1 grid grid-cols-2 gap-4">
                 <div className="col-span-2 space-y-1.5">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Nome da Empresa</Label>
                   <Input
@@ -261,6 +314,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     className="h-11 bg-muted/30 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
                     maxLength={4}
                   />
+                </div>
                 </div>
               </div>
 
