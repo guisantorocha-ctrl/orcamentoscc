@@ -174,26 +174,26 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
 
         <form onSubmit={handleSubmit} className="px-6 pb-6">
           <Tabs defaultValue="geral" className="w-full">
-            <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6">
-              <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+            <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6 overflow-x-auto overflow-y-hidden scrollbar-hide flex-nowrap">
+              <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Settings className="w-3.5 h-3.5" />
                 Geral
               </TabsTrigger>
-              <TabsTrigger value="aparencia" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+              <TabsTrigger value="layout" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Cards
+              </TabsTrigger>
+              <TabsTrigger value="aparencia" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Palette className="w-3.5 h-3.5" />
                 Cores
               </TabsTrigger>
-              <TabsTrigger value="desconto" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+              <TabsTrigger value="desconto" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Tag className="w-3.5 h-3.5" />
                 Oferta
               </TabsTrigger>
-              <TabsTrigger value="mensagem" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+              <TabsTrigger value="mensagem" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <MessageCircle className="w-3.5 h-3.5" />
                 Textos
-              </TabsTrigger>
-              <TabsTrigger value="orcamento" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
-                <ClipboardList className="w-3.5 h-3.5" />
-                Layout
               </TabsTrigger>
             </TabsList>
 
