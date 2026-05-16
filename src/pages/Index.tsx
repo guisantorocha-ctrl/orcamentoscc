@@ -127,6 +127,7 @@ export default function Index() {
         await addEquipment(data);
       }
       setEditEquipment(null);
+      setShowForm(false);
     } catch (error) {
       console.error("Error saving equipment:", error);
     }
