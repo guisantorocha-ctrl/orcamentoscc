@@ -226,7 +226,7 @@ export function useEquipment() {
       } else {
         const { data: inserted, error } = await supabase
           .from('store_settings')
-          .insert([{ ...row, user_id: user.id }])
+          .upsert([{ ...row, user_id: user.id }], { onConflict: 'user_id' })
           .select()
           .single();
         if (error) throw error;

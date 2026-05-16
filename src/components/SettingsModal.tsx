@@ -181,10 +181,15 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      setLoadingPass(true); // Reuse loading state for general saving too if needed, or just let it be
       await onSave(form);
+      toast({ title: 'Configurações salvas!', description: 'As alterações foram aplicadas com sucesso.' });
       onClose();
     } catch (error) {
       console.error("Error saving settings:", error);
+      toast({ variant: 'destructive', title: 'Erro ao salvar', description: 'Não foi possível salvar as configurações.' });
+    } finally {
+      setLoadingPass(false);
     }
   };
 
