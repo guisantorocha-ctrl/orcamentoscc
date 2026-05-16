@@ -301,23 +301,27 @@ export function useEquipment() {
   }, []);
 
   const importEquipments = useCallback(async (newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
-    await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    // Instead of deleting all (which would delete other users' additions in a shared DB),
+    // we just insert the new ones. If duplication logic is needed, upsert by 'code' could be used.
     const rows = newEquipments.map((eq, i) => ({ ...equipmentToRow(eq), sort_order: i, user_id: user.id }));
-    const { data } = await supabase.from('equipments').insert(rows).select();
-    if (data) setEquipments(data.map(rowToEquipment));
-  }, []);
+    const { data, error } = await supabase.from('equipments').insert(rows).select();
+    if (error) throw error;
+    if (data) setEquipments(prev => [...prev, ...data.map(rowToEquipment)]);
+  }, [user]);
 
   const saveEquipments = useCallback(async (newEquipments: Equipment[]) => {
-    await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    // Warning: Full save usually overwrites. In a shared context, we should be careful.
+    // For now, we'll just upsert to avoid deleting what others might have added.
     const rows = newEquipments.map((eq, i) => ({
       ...equipmentToRow(eq),
+      id: eq.id,
       sort_order: i,
-      created_at: eq.createdAt,
       user_id: user.id,
     }));
-    const { data } = await supabase.from('equipments').insert(rows).select();
+    const { data, error } = await supabase.from('equipments').upsert(rows).select();
+    if (error) throw error;
     if (data) setEquipments(data.map(rowToEquipment));
-  }, []);
+  }, [user]);
 
   return {
     equipments,
