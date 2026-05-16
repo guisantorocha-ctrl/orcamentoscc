@@ -30,21 +30,27 @@ export function useClients() {
 
   const addClient = async (data: Omit<Client, 'id' | 'createdAt'>) => {
     if (!user) return null;
-    const { data: inserted, error } = await supabase
-      .from('clients')
-      .insert([{ 
-        name: data.name, 
-        phone: data.phone, 
-        company: data.company ?? null,
-        user_id: user.id
-      }])
-      .select()
-      .single();
+    try {
+      const { data: inserted, error } = await supabase
+        .from('clients')
+        .insert([{ 
+          name: data.name, 
+          phone: data.phone, 
+          company: data.company ?? null,
+          user_id: user.id
+        }])
+        .select()
+        .single();
 
-    if (!error && inserted) {
-      const newClient = rowToClient(inserted as Record<string, unknown>);
-      setClients(prev => [...prev, newClient]);
-      return newClient;
+      if (error) throw error;
+
+      if (inserted) {
+        const newClient = rowToClient(inserted as Record<string, unknown>);
+        setClients(prev => [...prev, newClient]);
+        return newClient;
+      }
+    } catch (error: any) {
+      console.error('Error adding client:', error);
     }
     return null;
   };
