@@ -164,35 +164,38 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
 
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <Settings className="w-5 h-5 text-primary" />
-            Configurações da Loja
+      <DialogContent className="max-w-2xl bg-card border-white/5 rounded-3xl p-0 overflow-hidden shadow-2xl">
+        <DialogHeader className="p-6 pb-2">
+          <DialogTitle className="text-2xl font-black italic uppercase tracking-tight text-foreground flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <Settings className="w-6 h-6" />
+            </div>
+            Ajustes do Sistema
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Tabs defaultValue="geral">
-            <TabsList className="w-full grid grid-cols-5">
-              <TabsTrigger value="geral" className="gap-1 text-xs px-1">
-                <Settings className="w-3 h-3" />
-                <span className="hidden sm:inline">Geral</span>
+
+        <form onSubmit={handleSubmit} className="px-6 pb-6">
+          <Tabs defaultValue="geral" className="w-full">
+            <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6">
+              <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+                <Settings className="w-3.5 h-3.5" />
+                Geral
               </TabsTrigger>
-              <TabsTrigger value="aparencia" className="gap-1 text-xs px-1">
-                <Palette className="w-3 h-3" />
-                <span className="hidden sm:inline">Cores</span>
+              <TabsTrigger value="aparencia" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+                <Palette className="w-3.5 h-3.5" />
+                Cores
               </TabsTrigger>
-              <TabsTrigger value="desconto" className="gap-1 text-xs px-1">
-                <Tag className="w-3 h-3" />
-                <span className="hidden sm:inline">Desconto</span>
+              <TabsTrigger value="desconto" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+                <Tag className="w-3.5 h-3.5" />
+                Oferta
               </TabsTrigger>
-              <TabsTrigger value="mensagem" className="gap-1 text-xs px-1">
-                <MessageCircle className="w-3 h-3" />
-                <span className="hidden sm:inline">Msg.</span>
+              <TabsTrigger value="mensagem" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+                <MessageCircle className="w-3.5 h-3.5" />
+                Textos
               </TabsTrigger>
-              <TabsTrigger value="orcamento" className="gap-1 text-xs px-1">
-                <ClipboardList className="w-3 h-3" />
-                <span className="hidden sm:inline">Orçam.</span>
+              <TabsTrigger value="orcamento" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all">
+                <ClipboardList className="w-3.5 h-3.5" />
+                Layout
               </TabsTrigger>
             </TabsList>
 
