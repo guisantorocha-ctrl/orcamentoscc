@@ -40,6 +40,7 @@ import {
   SortableContext,
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Index() {
   const {
