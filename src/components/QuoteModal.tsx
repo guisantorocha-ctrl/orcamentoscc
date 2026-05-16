@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE } from "@/types/equipment";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -98,7 +98,7 @@ export function QuoteModal({
   onAddClient,
 }: QuoteModalProps) {
   const { toast } = useToast();
-  const [discount, setDiscount] = useState(0);
+  const [discount, setDiscount] = useState(settings.globalDiscount ?? 0);
   const [search, setSearch] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || "");
@@ -109,6 +109,11 @@ export function QuoteModal({
   const [newPhone, setNewPhone] = useState("");
   const [newCompany, setNewCompany] = useState("");
   const [showPDFModal, setShowPDFModal] = useState(false);
+
+  // Sync discount with global settings when modal opens
+  useEffect(() => {
+    if (open) setDiscount(settings.globalDiscount ?? 0);
+  }, [open, settings.globalDiscount]);
 
   const d = (price: number) => price * (1 - discount / 100);
 

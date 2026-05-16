@@ -63,6 +63,7 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     quoteTemplate: (row.quote_template as string) ?? undefined,
     themeColors: (row.theme_colors as ThemeColors) ?? undefined,
     bgRemovalMethod: (row.bg_removal_method as string as StoreSettings['bgRemovalMethod']) ?? 'removebg',
+    cardStyle: (row.card_style as string as StoreSettings['cardStyle']) ?? 'modern',
   };
 }
 
@@ -89,13 +90,16 @@ export function useEquipment() {
   const [isLoaded, setIsLoaded] = useState(false);
   const { user } = useAuth();
 
-  useEffect(() => {
-    async function load() {
-      if (!user) return;
-      const [{ data: eqData }, { data: settData }] = await Promise.all([
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      const [{ data: eqData, error: eqError }, { data: settData, error: settError }] = await Promise.all([
         supabase.from('equipments').select('*').order('sort_order').order('created_at'),
         supabase.from('store_settings').select('*').eq('user_id', user.id).limit(1),
       ]);
+
+      if (eqError) throw eqError;
+      if (settError) throw settError;
 
       if (eqData) {
         setEquipments(eqData.map(rowToEquipment));
@@ -107,124 +111,158 @@ export function useEquipment() {
         setSettingsId(settData[0].id as string);
         applyThemeColors(s.themeColors);
       } else if (settData && settData.length === 0) {
-        // Fallback for new users if trigger hasn't finished or manual creation needed
-        const { data: inserted } = await supabase
+        const { data: inserted, error: insertError } = await supabase
           .from('store_settings')
-          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS }])
+          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
           .select()
           .single();
+        if (insertError) throw insertError;
         if (inserted) {
           setSettings(rowToSettings(inserted as Record<string, unknown>));
           setSettingsId(inserted.id as string);
         }
       }
-
+    } catch (error: any) {
+      console.error('Error loading equipment data:', error);
+    } finally {
       setIsLoaded(true);
     }
-    load();
   }, [user]);
 
-  const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    // Assign next sort_order
-    const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
-    const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
-    const { data, error } = await supabase
-      .from('equipments')
-      .insert([row])
-      .select()
-      .single();
+  useEffect(() => {
+    load();
+  }, [load]);
 
-    if (!error && data) {
-      const newEq = rowToEquipment(data as Record<string, unknown>);
-      setEquipments(prev => [...prev, newEq]);
-      return newEq;
+  const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      // Assign next sort_order
+      const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
+      const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
+      const { data, error } = await supabase
+        .from('equipments')
+        .insert([row])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        const newEq = rowToEquipment(data as Record<string, unknown>);
+        setEquipments(prev => [...prev, newEq]);
+        return newEq;
+      }
+    } catch (error: any) {
+      console.error('Error adding equipment:', error);
     }
     return null;
   }, [equipments]);
 
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
-    const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (data.name !== undefined) updateObj.name = data.name;
-    if (data.code !== undefined) updateObj.code = data.code || null;
-    if (data.description !== undefined) updateObj.description = data.description;
-    if (data.category !== undefined) updateObj.category = data.category;
-    if (data.image !== undefined) updateObj.image = data.image;
-    if (data.unit !== undefined) updateObj.unit = data.unit;
-    if (data.available !== undefined) updateObj.available = data.available;
-    if (data.prices) {
-      if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
-      if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
-      if (data.prices.biweekly !== undefined) updateObj.price_biweekly = data.prices.biweekly;
-      if (data.prices.monthly !== undefined) updateObj.price_monthly = data.prices.monthly;
-    }
+    try {
+      const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (data.name !== undefined) updateObj.name = data.name;
+      if (data.code !== undefined) updateObj.code = data.code || null;
+      if (data.description !== undefined) updateObj.description = data.description;
+      if (data.category !== undefined) updateObj.category = data.category;
+      if (data.image !== undefined) updateObj.image = data.image;
+      if (data.unit !== undefined) updateObj.unit = data.unit;
+      if (data.available !== undefined) updateObj.available = data.available;
+      if (data.prices) {
+        if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
+        if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
+        if (data.prices.biweekly !== undefined) updateObj.price_biweekly = data.prices.biweekly;
+        if (data.prices.monthly !== undefined) updateObj.price_monthly = data.prices.monthly;
+      }
 
-    const { data: updated, error } = await supabase
-      .from('equipments')
-      .update(updateObj as any)
-      .eq('id', id)
-      .select()
-      .single();
+      const { data: updated, error } = await supabase
+        .from('equipments')
+        .update(updateObj as any)
+        .eq('id', id)
+        .select()
+        .single();
 
-    if (!error && updated) {
-      const eq = rowToEquipment(updated as Record<string, unknown>);
-      setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+      if (error) throw error;
+
+      if (updated) {
+        const eq = rowToEquipment(updated as Record<string, unknown>);
+        setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+      }
+    } catch (error: any) {
+      console.error('Error updating equipment:', error);
     }
   }, []);
 
   const deleteEquipment = useCallback(async (id: string) => {
-    const { error } = await supabase.from('equipments').delete().eq('id', id);
-    if (!error) {
+    try {
+      const { error } = await supabase.from('equipments').delete().eq('id', id);
+      if (error) throw error;
       setEquipments(prev => prev.filter(e => e.id !== id));
+    } catch (error: any) {
+      console.error('Error deleting equipment:', error);
     }
   }, []);
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
-    const merged = { ...settings, ...data };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const row: Record<string, any> = {
-      store_name: merged.storeName,
-      whatsapp_number: merged.whatsappNumber,
-      currency: merged.currency,
-      message_template: merged.messageTemplate ?? null,
-      global_discount: merged.globalDiscount ?? 0,
-      logo_url: merged.logoUrl ?? null,
-      quote_template: merged.quoteTemplate ?? null,
-      theme_colors: merged.themeColors ?? null,
-      bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
-    };
+    try {
+      const merged = { ...settings, ...data };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const row: Record<string, any> = {
+        store_name: merged.storeName,
+        whatsapp_number: merged.whatsappNumber,
+        currency: merged.currency,
+        message_template: merged.messageTemplate ?? null,
+        global_discount: merged.globalDiscount ?? 0,
+        logo_url: merged.logoUrl ?? null,
+        quote_template: merged.quoteTemplate ?? null,
+        theme_colors: merged.themeColors ?? null,
+        bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
+        card_style: merged.cardStyle ?? 'modern',
+      };
 
-    if (settingsId) {
-      await supabase.from('store_settings').update(row as any).eq('id', settingsId);
-    } else {
-      const { data: inserted } = await supabase
-        .from('store_settings')
-        .insert([{ ...row, user_id: user.id }])
-        .select()
-        .single();
-      if (inserted) setSettingsId(inserted.id as string);
+      if (settingsId) {
+        const { error } = await supabase.from('store_settings').update(row as any).eq('id', settingsId);
+        if (error) throw error;
+      } else {
+        const { data: inserted, error } = await supabase
+          .from('store_settings')
+          .insert([{ ...row, user_id: user.id }])
+          .select()
+          .single();
+        if (error) throw error;
+        if (inserted) setSettingsId(inserted.id as string);
+      }
+      setSettings(merged);
+      applyThemeColors(merged.themeColors);
+    } catch (error: any) {
+      console.error('Error updating settings:', error);
     }
-    setSettings(merged);
-    applyThemeColors(merged.themeColors);
   }, [settings, settingsId, user]);
 
   const reorderEquipments = useCallback(async (orderedIds: string[]) => {
-    // Optimistically update local state
-    const idToIndex = new Map(orderedIds.map((id, i) => [id, i]));
-    setEquipments(prev => {
-      const reordered = [...prev].sort((a, b) => {
-        const ai = idToIndex.get(a.id) ?? 0;
-        const bi = idToIndex.get(b.id) ?? 0;
-        return ai - bi;
+    try {
+      // Optimistically update local state
+      const idToIndex = new Map(orderedIds.map((id, i) => [id, i]));
+      setEquipments(prev => {
+        const reordered = [...prev].sort((a, b) => {
+          const ai = idToIndex.get(a.id) ?? 0;
+          const bi = idToIndex.get(b.id) ?? 0;
+          return ai - bi;
+        });
+        return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
       });
-      return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
-    });
 
-    // Persist to DB
-    const updates = orderedIds.map((id, i) =>
-      supabase.from('equipments').update({ sort_order: i, updated_at: new Date().toISOString() }).eq('id', id)
-    );
-    await Promise.all(updates);
+      // Persist to DB
+      const updates = orderedIds.map((id, i) =>
+        supabase.from('equipments').update({ sort_order: i, updated_at: new Date().toISOString() }).eq('id', id)
+      );
+      const results = await Promise.all(updates);
+      const errors = results.filter(r => r.error).map(r => r.error);
+      if (errors.length > 0) throw errors[0];
+    } catch (error: any) {
+      console.error('Error reordering equipments:', error);
+      // Rollback or refresh could be implemented here
+    }
   }, []);
 
   const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => {
@@ -280,5 +318,6 @@ export function useEquipment() {
     bulkUpdatePrices,
     importEquipments,
     saveEquipments,
+    refreshData: load,
   };
 }
