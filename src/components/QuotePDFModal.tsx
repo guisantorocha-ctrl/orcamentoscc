@@ -48,7 +48,7 @@ async function loadImageAsDataUrl(src: string): Promise<string | null> {
       const ctx = canvas.getContext("2d");
       if (!ctx) return resolve(null);
       ctx.drawImage(img, 0, 0);
-      resolve(canvas.toDataURL("image/jpeg", 0.8));
+      resolve(canvas.toDataURL("image/png"));
     };
     img.onerror = () => resolve(null);
     img.src = src;
