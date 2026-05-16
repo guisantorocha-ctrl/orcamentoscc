@@ -229,7 +229,7 @@ export function useEquipment() {
       };
 
       if (settingsId) {
-        const { error } = await supabase.from('store_settings').update(row).eq('id', settingsId);
+        const { error } = await supabase.from('store_settings').update(row as any).eq('id', settingsId);
         if (error) throw error;
       } else {
         const { data: inserted, error } = await supabase
