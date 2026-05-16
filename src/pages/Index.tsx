@@ -10,6 +10,7 @@ import { ImportPricesModal } from '@/components/ImportPricesModal';
 import { SettingsModal } from '@/components/SettingsModal';
 import { ClientsModal } from '@/components/ClientsModal';
 import { QuoteModal } from '@/components/QuoteModal';
+import { CategorySidebar } from '@/components/CategorySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
