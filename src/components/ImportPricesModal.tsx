@@ -178,7 +178,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
             return;
           }
 
-          const headers = (raw[headerRowIdx] as string[]).map(c => String(c ?? '').trim());
+          const headers = ((raw[headerRowIdx] as any[]) || []).map(c => String(c ?? '').trim());
           const dataRows = raw.slice(headerRowIdx + 1).map(row => {
             const obj: Record<string, unknown> = {};
             headers.forEach((h, i) => { if (h) obj[h] = (row as unknown[])[i]; });
