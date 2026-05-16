@@ -178,6 +178,11 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background">
+      <CategorySidebar 
+        categories={categories}
+        selectedCategory={categoryFilter}
+        onSelectCategory={setCategoryFilter}
+      />
       {/* Header */}
       <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
