@@ -27,7 +27,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Toaster } from '@/components/ui/toaster';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import {
   DndContext,
   closestCenter,
@@ -384,7 +384,12 @@ export default function Index() {
                 items={filtered.map(e => e.id)}
                 strategy={rectSortingStrategy}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className={cn(
+                  "grid gap-6",
+                  settings.cardStyle === 'compact' 
+                    ? "grid-cols-1 md:grid-cols-2" 
+                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                )}>
                   {filtered.map(eq => (
                     <EquipmentCard
                       key={eq.id}
@@ -397,6 +402,7 @@ export default function Index() {
                       onAddToQuote={handleAddToQuote}
                       inQuote={quoteEquipmentIds.has(eq.id)}
                       isDraggable={!isDragDisabled}
+                      styleMode={settings.cardStyle || 'modern'}
                     />
                   ))}
                 </div>
