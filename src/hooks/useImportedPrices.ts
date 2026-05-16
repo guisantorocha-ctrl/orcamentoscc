@@ -31,7 +31,7 @@ export function useImportedPrices() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from('imported_price_rows').select('*').then(({ data }) => {
+    supabase.from('imported_price_rows').select('*').eq('user_id', user.id).then(({ data }) => {
       if (data) setImportedRows(data.map(r => rowToImported(r as Record<string, unknown>)));
       setIsLoaded(true);
     });
