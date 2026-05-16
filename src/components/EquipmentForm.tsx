@@ -152,12 +152,16 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     setForm(f => ({ ...f, prices: { ...f.prices, [key]: num } }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    onSave({ ...form, code: form.code?.trim() || undefined, image: form.image ?? null });
-    onClose();
-    setForm(EMPTY_FORM);
+    try {
+      await onSave({ ...form, code: form.code?.trim() || undefined, image: form.image ?? null });
+      onClose();
+      setForm(EMPTY_FORM);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
   };
 
   return (
