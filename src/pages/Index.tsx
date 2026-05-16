@@ -249,6 +249,16 @@ export default function Index() {
             >
               <Settings className="w-4 h-4" />
             </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all rounded-xl"
+              onClick={() => signOut()}
+              title="Sair"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
 
             <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
 
