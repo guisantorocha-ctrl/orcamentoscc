@@ -111,9 +111,9 @@ export function QuoteModal({
   const [showPDFModal, setShowPDFModal] = useState(false);
 
   // Sync discount with global settings when modal opens
-  useState(() => {
+  useEffect(() => {
     if (open) setDiscount(settings.globalDiscount ?? 0);
-  });
+  }, [open, settings.globalDiscount]);
 
   const d = (price: number) => price * (1 - discount / 100);
 
