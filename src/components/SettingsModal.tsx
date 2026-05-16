@@ -1,10 +1,11 @@
 import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
 import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
@@ -36,7 +37,6 @@ const QUOTE_TEMPLATE_VARS = [
 
 const SAMPLE_PRICES = { daily: 120, weekly: 650, biweekly: 1100, monthly: 1800 };
 
-// Default CSS variable values (HSL without hsl())
 const CSS_DEFAULTS: Required<ThemeColors> = {
   primary: '25 95% 53%',
   background: '220 13% 10%',
@@ -47,7 +47,6 @@ const CSS_DEFAULTS: Required<ThemeColors> = {
   priceMonthly: '25 95% 53%',
 };
 
-/** Convert HSL string "H S% L%" → hex for color input */
 function hslToHex(hsl: string): string {
   try {
     const [h, s, l] = hsl.split(' ').map(v => parseFloat(v));
@@ -65,7 +64,6 @@ function hslToHex(hsl: string): string {
   }
 }
 
-/** Convert hex "#RRGGBB" → HSL string "H S% L%" */
 function hexToHsl(hex: string): string {
   try {
     const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -99,29 +97,29 @@ interface ColorFieldProps {
 function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
   const hex = hslToHex(value || defaultValue);
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2 flex-1 min-w-0">
+    <div className="flex items-center justify-between gap-3 group">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <div
-          className="w-5 h-5 rounded border border-border flex-shrink-0"
+          className="w-6 h-6 rounded-lg border border-white/10 shadow-sm flex-shrink-0 transition-transform group-hover:scale-110"
           style={{ background: `hsl(${value || defaultValue})` }}
         />
-        <Label className="text-muted-foreground text-xs truncate">{label}</Label>
+        <Label className="text-[11px] font-bold text-muted-foreground group-hover:text-foreground transition-colors truncate uppercase tracking-tight">{label}</Label>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <input
           type="color"
           value={hex}
           onChange={e => onChange(hexToHsl(e.target.value))}
-          className="w-8 h-8 rounded cursor-pointer border border-border bg-transparent p-0.5"
+          className="w-8 h-8 rounded-lg cursor-pointer border border-white/10 bg-muted/30 p-1"
           title={label}
         />
         <button
           type="button"
           onClick={() => onChange(defaultValue)}
-          className="text-muted-foreground hover:text-foreground transition-colors"
+          className="p-1.5 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-all"
           title="Restaurar padrão"
         >
-          <RotateCcw className="w-3 h-3" />
+          <RotateCcw className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
@@ -199,7 +197,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </TabsTrigger>
             </TabsList>
 
-            {/* Aba Geral */}
             <TabsContent value="geral" className="space-y-6 mt-0">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2 space-y-1.5">
@@ -261,7 +258,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
-            {/* Aba Aparência */}
             <TabsContent value="aparencia" className="space-y-6 mt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
@@ -274,7 +270,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     <ColorField label="Cor dos Cards" value={colors.card ?? CSS_DEFAULTS.card} onChange={v => setColor('card', v)} defaultValue={CSS_DEFAULTS.card} />
                   </div>
                 </div>
-
                 <div className="space-y-4">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Tags de Precificação</p>
                   <div className="space-y-3 p-4 bg-muted/20 rounded-2xl border border-white/5">
@@ -288,7 +283,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   </div>
                 </div>
               </div>
-
               <Button
                 type="button"
                 variant="ghost"
@@ -300,7 +294,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </Button>
             </TabsContent>
 
-            {/* Aba Desconto Global */}
             <TabsContent value="desconto" className="space-y-6 mt-0">
               <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-2">
                 <p className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2">
@@ -311,7 +304,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   Aplique um desconto automático em todo o catálogo. Os preços serão recalculados e exibidos com o novo valor final para o cliente.
                 </p>
               </div>
-
               <div className="flex items-center gap-6 p-6 bg-muted/20 rounded-2xl border border-white/5">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Percentual (%)</Label>
@@ -331,7 +323,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     <span className="text-2xl font-black text-muted-foreground/40">%</span>
                   </div>
                 </div>
-                
                 <div className="flex-1 space-y-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 text-center">Simulação de Impacto</p>
                   <div className="grid grid-cols-2 gap-2">
@@ -344,7 +335,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   </div>
                 </div>
               </div>
-
               {globalDiscount > 0 && (
                 <Button
                   type="button"
@@ -358,81 +348,71 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               )}
             </TabsContent>
 
-            {/* Aba Mensagem Avulsa */}
-            <TabsContent value="mensagem" className="space-y-3 mt-4">
+            <TabsContent value="mensagem" className="space-y-4 mt-0">
               <div className="flex items-center justify-between">
-                <Label className="text-muted-foreground">Template da mensagem avulsa</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Template WhatsApp (Item Individual)</Label>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+                  className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
                   onClick={handleRestoreTemplate}
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  Restaurar padrão
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Resetar
                 </Button>
               </div>
               <Textarea
                 value={form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE}
                 onChange={e => setForm(f => ({ ...f, messageTemplate: e.target.value }))}
-                className="bg-secondary border-border font-mono text-xs min-h-[180px] resize-y leading-relaxed"
-                placeholder={DEFAULT_MESSAGE_TEMPLATE}
+                className="bg-muted/30 border-white/5 font-mono text-xs min-h-[200px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
               />
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 space-y-1.5">
-                <p className="text-xs font-semibold text-muted-foreground mb-2">Variáveis disponíveis:</p>
+              <div className="flex flex-wrap gap-2">
                 {TEMPLATE_VARS.map(v => (
-                  <div key={v.key} className="flex items-start gap-2 text-xs">
-                    <code className="text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">{v.key}</code>
-                    <span className="text-muted-foreground">{v.desc}</span>
+                  <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                    <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
+                    <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
-              </p>
             </TabsContent>
 
-            {/* Aba Template Orçamento */}
-            <TabsContent value="orcamento" className="space-y-3 mt-4">
+            <TabsContent value="orcamento" className="space-y-4 mt-0">
               <div className="flex items-center justify-between">
-                <Label className="text-muted-foreground">Template do orçamento</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Template WhatsApp (Lista de Orçamento)</Label>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+                  className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
                   onClick={handleRestoreQuoteTemplate}
                 >
-                  <RotateCcw className="w-3 h-3" />
-                  Restaurar padrão
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Resetar
                 </Button>
               </div>
               <Textarea
                 value={form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE}
                 onChange={e => setForm(f => ({ ...f, quoteTemplate: e.target.value }))}
-                className="bg-secondary border-border font-mono text-xs min-h-[180px] resize-y leading-relaxed"
-                placeholder={DEFAULT_QUOTE_TEMPLATE}
+                className="bg-muted/30 border-white/5 font-mono text-xs min-h-[200px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
               />
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 space-y-1.5">
-                <p className="text-xs font-semibold text-muted-foreground mb-2">Variáveis disponíveis:</p>
+              <div className="flex flex-wrap gap-2">
                 {QUOTE_TEMPLATE_VARS.map(v => (
-                  <div key={v.key} className="flex items-start gap-2 text-xs">
-                    <code className="text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">{v.key}</code>
-                    <span className="text-muted-foreground">{v.desc}</span>
+                  <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                    <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
+                    <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                No WhatsApp: <code className="bg-secondary px-1 rounded">*texto*</code> = negrito, <code className="bg-secondary px-1 rounded">~texto~</code> = tachado
-              </p>
             </TabsContent>
           </Tabs>
 
-          <DialogFooter className="gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" className="bg-primary text-primary-foreground font-semibold">Salvar</Button>
-          </DialogFooter>
+          <div className="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-white/5">
+            <Button type="button" variant="ghost" onClick={onClose} className="font-bold uppercase tracking-widest text-[10px]">
+              Cancelar
+            </Button>
+            <Button type="submit" className="bg-primary text-primary-foreground font-black uppercase tracking-tighter px-12 h-12 shadow-glow hover:scale-105 active:scale-95 transition-all rounded-xl">
+              Salvar Configurações
+            </Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
