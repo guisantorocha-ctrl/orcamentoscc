@@ -130,27 +130,34 @@
   }
 
   .price-tag-daily {
-    background: hsl(var(--price-daily) / 0.1);
+    background: #f2f2f7;
     color: hsl(var(--price-daily));
-    border: 1px solid hsl(var(--price-daily) / 0.2);
+    border: none;
   }
 
   .price-tag-weekly {
-    background: hsl(var(--price-weekly) / 0.1);
+    background: #f2f2f7;
     color: hsl(var(--price-weekly));
-    border: 1px solid hsl(var(--price-weekly) / 0.2);
+    border: none;
   }
 
   .price-tag-biweekly {
-    background: hsl(var(--price-biweekly) / 0.1);
+    background: #f2f2f7;
     color: hsl(var(--price-biweekly));
-    border: 1px solid hsl(var(--price-biweekly) / 0.2);
+    border: none;
   }
 
   .price-tag-monthly {
-    background: hsl(var(--price-monthly) / 0.1);
+    background: #f2f2f7;
     color: hsl(var(--price-monthly));
-    border: 1px solid hsl(var(--price-monthly) / 0.2);
+    border: none;
+  }
+
+  .dark .price-tag-daily,
+  .dark .price-tag-weekly,
+  .dark .price-tag-biweekly,
+  .dark .price-tag-monthly {
+    background: #1c1c1e;
   }
 
   .card-equipment {
