@@ -336,6 +336,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
+            <TabsContent value="aparencia" className="space-y-6 mt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Interface do Sistema</p>
@@ -363,6 +364,14 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               <Button
                 type="button"
                 variant="ghost"
+                className="w-full h-11 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all rounded-xl border border-dashed border-white/10"
+                onClick={handleResetAllColors}
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Resetar para o Design Original
+              </Button>
+            </TabsContent>
+
                 className="w-full h-11 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all rounded-xl border border-dashed border-white/10"
                 onClick={handleResetAllColors}
               >
