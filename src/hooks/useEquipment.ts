@@ -195,51 +195,65 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
-    const merged = { ...settings, ...data };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const row: Record<string, any> = {
-      store_name: merged.storeName,
-      whatsapp_number: merged.whatsappNumber,
-      currency: merged.currency,
-      message_template: merged.messageTemplate ?? null,
-      global_discount: merged.globalDiscount ?? 0,
-      logo_url: merged.logoUrl ?? null,
-      quote_template: merged.quoteTemplate ?? null,
-      theme_colors: merged.themeColors ?? null,
-      bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
-    };
+    try {
+      const merged = { ...settings, ...data };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const row: Record<string, any> = {
+        store_name: merged.storeName,
+        whatsapp_number: merged.whatsappNumber,
+        currency: merged.currency,
+        message_template: merged.messageTemplate ?? null,
+        global_discount: merged.globalDiscount ?? 0,
+        logo_url: merged.logoUrl ?? null,
+        quote_template: merged.quoteTemplate ?? null,
+        theme_colors: merged.themeColors ?? null,
+        bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
+        card_style: merged.cardStyle ?? 'modern',
+      };
 
-    if (settingsId) {
-      await supabase.from('store_settings').update(row as any).eq('id', settingsId);
-    } else {
-      const { data: inserted } = await supabase
-        .from('store_settings')
-        .insert([{ ...row, user_id: user.id }])
-        .select()
-        .single();
-      if (inserted) setSettingsId(inserted.id as string);
+      if (settingsId) {
+        const { error } = await supabase.from('store_settings').update(row as any).eq('id', settingsId);
+        if (error) throw error;
+      } else {
+        const { data: inserted, error } = await supabase
+          .from('store_settings')
+          .insert([{ ...row, user_id: user.id }])
+          .select()
+          .single();
+        if (error) throw error;
+        if (inserted) setSettingsId(inserted.id as string);
+      }
+      setSettings(merged);
+      applyThemeColors(merged.themeColors);
+    } catch (error: any) {
+      console.error('Error updating settings:', error);
     }
-    setSettings(merged);
-    applyThemeColors(merged.themeColors);
   }, [settings, settingsId, user]);
 
   const reorderEquipments = useCallback(async (orderedIds: string[]) => {
-    // Optimistically update local state
-    const idToIndex = new Map(orderedIds.map((id, i) => [id, i]));
-    setEquipments(prev => {
-      const reordered = [...prev].sort((a, b) => {
-        const ai = idToIndex.get(a.id) ?? 0;
-        const bi = idToIndex.get(b.id) ?? 0;
-        return ai - bi;
+    try {
+      // Optimistically update local state
+      const idToIndex = new Map(orderedIds.map((id, i) => [id, i]));
+      setEquipments(prev => {
+        const reordered = [...prev].sort((a, b) => {
+          const ai = idToIndex.get(a.id) ?? 0;
+          const bi = idToIndex.get(b.id) ?? 0;
+          return ai - bi;
+        });
+        return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
       });
-      return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
-    });
 
-    // Persist to DB
-    const updates = orderedIds.map((id, i) =>
-      supabase.from('equipments').update({ sort_order: i, updated_at: new Date().toISOString() }).eq('id', id)
-    );
-    await Promise.all(updates);
+      // Persist to DB
+      const updates = orderedIds.map((id, i) =>
+        supabase.from('equipments').update({ sort_order: i, updated_at: new Date().toISOString() }).eq('id', id)
+      );
+      const results = await Promise.all(updates);
+      const errors = results.filter(r => r.error).map(r => r.error);
+      if (errors.length > 0) throw errors[0];
+    } catch (error: any) {
+      console.error('Error reordering equipments:', error);
+      // Rollback or refresh could be implemented here
+    }
   }, []);
 
   const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => {
