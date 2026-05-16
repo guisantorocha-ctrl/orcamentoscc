@@ -80,55 +80,72 @@
 }
 
 @layer components {
+  .glass {
+    @apply bg-background/60 backdrop-blur-md border border-white/5;
+  }
+
+  .glass-card {
+    @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-premium;
+  }
+
   .price-tag {
-    @apply rounded-md px-3 py-2 text-center;
+    @apply rounded-lg px-3 py-2 text-center transition-all duration-300;
   }
 
   .price-tag-daily {
-    background: hsl(var(--price-daily) / 0.15);
+    background: hsl(var(--price-daily) / 0.1);
     color: hsl(var(--price-daily));
-    border: 1px solid hsl(var(--price-daily) / 0.3);
+    border: 1px solid hsl(var(--price-daily) / 0.2);
   }
 
   .price-tag-weekly {
-    background: hsl(var(--price-weekly) / 0.15);
+    background: hsl(var(--price-weekly) / 0.1);
     color: hsl(var(--price-weekly));
-    border: 1px solid hsl(var(--price-weekly) / 0.3);
+    border: 1px solid hsl(var(--price-weekly) / 0.2);
   }
 
   .price-tag-biweekly {
-    background: hsl(var(--price-biweekly) / 0.15);
+    background: hsl(var(--price-biweekly) / 0.1);
     color: hsl(var(--price-biweekly));
-    border: 1px solid hsl(var(--price-biweekly) / 0.3);
+    border: 1px solid hsl(var(--price-biweekly) / 0.2);
   }
 
   .price-tag-monthly {
-    background: hsl(var(--price-monthly) / 0.15);
+    background: hsl(var(--price-monthly) / 0.1);
     color: hsl(var(--price-monthly));
-    border: 1px solid hsl(var(--price-monthly) / 0.3);
+    border: 1px solid hsl(var(--price-monthly) / 0.2);
   }
 
   .card-equipment {
     background: var(--gradient-card);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-premium);
     border: 1px solid hsl(var(--border));
-    transition: all 0.2s ease;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .card-equipment:hover {
-    border-color: hsl(var(--primary) / 0.4);
-    box-shadow: var(--shadow-card), var(--shadow-glow);
-    transform: translateY(-2px);
+    border-color: hsl(var(--primary) / 0.5);
+    box-shadow: var(--shadow-premium), var(--shadow-glow);
+    transform: translateY(-4px) scale(1.01);
   }
 
   .btn-whatsapp {
     background: #25D366;
     color: white;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
   }
 
   .btn-whatsapp:hover {
     background: #1da750;
-    box-shadow: 0 0 16px -2px #25D36655;
+    box-shadow: 0 8px 20px -5px rgba(37, 211, 102, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
