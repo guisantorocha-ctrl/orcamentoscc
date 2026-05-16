@@ -98,7 +98,7 @@ export function QuoteModal({
   onAddClient,
 }: QuoteModalProps) {
   const { toast } = useToast();
-  const [discount, setDiscount] = useState(0);
+  const [discount, setDiscount] = useState(settings.globalDiscount ?? 0);
   const [search, setSearch] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [manualPhone, setManualPhone] = useState(settings.whatsappNumber || "");
