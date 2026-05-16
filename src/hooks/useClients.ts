@@ -19,7 +19,10 @@ export function useClients() {
   const { user } = useAuth();
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setClients([]);
+      return;
+    }
     try {
       const { data, error } = await supabase
         .from('clients')

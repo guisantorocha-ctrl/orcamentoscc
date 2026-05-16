@@ -92,7 +92,12 @@ export function useEquipment() {
   const { user } = useAuth();
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setEquipments([]);
+      setSettings(DEFAULT_SETTINGS);
+      setSettingsId(null);
+      return;
+    }
     try {
       const [{ data: eqData, error: eqError }, { data: settData, error: settError }] = await Promise.all([
         supabase.from('equipments').select('*').order('sort_order').order('created_at'),
