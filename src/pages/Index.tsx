@@ -158,8 +158,13 @@ export default function Index() {
   };
 
   const quoteTotal = useMemo(
-    () => quoteItems.reduce((sum, item) => sum + item.equipment.prices[item.period] * item.qty, 0),
-    [quoteItems],
+    () => quoteItems.reduce((sum, item) => {
+      const discount = settings.globalDiscount ?? 0;
+      const unitPrice = item.equipment.prices[item.period];
+      const discountedPrice = unitPrice * (1 - discount / 100);
+      return sum + discountedPrice * item.qty;
+    }, 0),
+    [quoteItems, settings.globalDiscount],
   );
 
   const quoteEquipmentIds = useMemo(() => new Set(quoteItems.map(i => i.equipment.id)), [quoteItems]);
