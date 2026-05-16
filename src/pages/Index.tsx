@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
+  ChevronDown, ChevronUp
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -287,36 +288,53 @@ export default function Index() {
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto scrollbar-hide pb-2 md:pb-0">
-            <Button
-              variant={!categoryFilter ? 'default' : 'secondary'}
-              size="sm"
-              onClick={() => setCategoryFilter('')}
-              className={`rounded-full px-4 h-9 font-bold transition-all ${
-                !categoryFilter ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
-              }`}
-            >
-              Todos
-            </Button>
-            {categories.map((cat, i) => (
-              <motion.div
-                key={cat}
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 + (i * 0.05) }}
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <div className={`flex items-center gap-2 transition-all duration-300 ${
+              showCategories 
+                ? 'flex-wrap' 
+                : 'overflow-x-auto scrollbar-hide pb-2 md:pb-0'
+            }`}>
+              <Button
+                variant={!categoryFilter ? 'default' : 'secondary'}
+                size="sm"
+                onClick={() => setCategoryFilter('')}
+                className={`rounded-full px-4 h-9 font-bold transition-all ${
+                  !categoryFilter ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
+                }`}
               >
-                <Button
-                  variant={categoryFilter === cat ? 'default' : 'secondary'}
-                  size="sm"
-                  onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
-                  className={`rounded-full px-4 h-9 font-bold transition-all whitespace-nowrap ${
-                    categoryFilter === cat ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
-                  }`}
+                Todos
+              </Button>
+              {categories.map((cat, i) => (
+                <motion.div
+                  key={cat}
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.1 + (i * 0.05) }}
                 >
-                  {cat}
-                </Button>
-              </motion.div>
-            ))}
+                  <Button
+                    variant={categoryFilter === cat ? 'default' : 'secondary'}
+                    size="sm"
+                    onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
+                    className={`rounded-full px-4 h-9 font-bold transition-all whitespace-nowrap ${
+                      categoryFilter === cat ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
+                    }`}
+                  >
+                    {cat}
+                  </Button>
+                </motion.div>
+              ))}
+            </div>
+            {categories.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowCategories(!showCategories)}
+                className="rounded-full h-9 w-9 p-0 flex-shrink-0 border border-white/5 bg-muted/20 hover:bg-muted/40 transition-colors"
+                title={showCategories ? "Recolher categorias" : "Expandir categorias"}
+              >
+                {showCategories ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </Button>
+            )}
           </div>
         </motion.div>
 
