@@ -230,7 +230,6 @@ export function useEquipment() {
         theme_colors: merged.themeColors ?? null,
         bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
         card_style: merged.cardStyle ?? 'modern',
-        updated_at: new Date().toISOString(),
       };
 
       if (settingsId) {
