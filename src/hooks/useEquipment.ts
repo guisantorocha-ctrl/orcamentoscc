@@ -7,7 +7,22 @@ const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Locadora de Equipamentos',
   whatsappNumber: '',
   currency: 'R$',
+  globalDiscount: 0,
+  bgRemovalMethod: 'removebg',
+  cardStyle: 'modern',
 };
+
+function defaultSettingsRow(userId: string) {
+  return {
+    user_id: userId,
+    store_name: DEFAULT_SETTINGS.storeName,
+    whatsapp_number: DEFAULT_SETTINGS.whatsappNumber,
+    currency: DEFAULT_SETTINGS.currency,
+    global_discount: DEFAULT_SETTINGS.globalDiscount ?? 0,
+    bg_removal_method: DEFAULT_SETTINGS.bgRemovalMethod ?? 'removebg',
+    card_style: DEFAULT_SETTINGS.cardStyle ?? 'modern',
+  };
+}
 
 // Map DB row → Equipment
 function rowToEquipment(row: Record<string, unknown>): Equipment {
@@ -53,12 +68,13 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
 
 // Map DB row → StoreSettings
 function rowToSettings(row: Record<string, unknown>): StoreSettings {
+  const discount = Number(row.global_discount);
   return {
     storeName: (row.store_name as string) ?? DEFAULT_SETTINGS.storeName,
     whatsappNumber: (row.whatsapp_number as string) ?? '',
     currency: (row.currency as string) ?? 'R$',
     messageTemplate: (row.message_template as string) ?? undefined,
-    globalDiscount: Number(row.global_discount) ?? 0,
+    globalDiscount: Number.isFinite(discount) ? discount : 0,
     logoUrl: (row.logo_url as string) ?? undefined,
     quoteTemplate: (row.quote_template as string) ?? undefined,
     themeColors: (row.theme_colors as ThemeColors) ?? undefined,
@@ -119,7 +135,7 @@ export function useEquipment() {
       } else if (settData && settData.length === 0) {
         const { data: inserted, error: insertError } = await supabase
           .from('store_settings')
-          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
+          .insert([defaultSettingsRow(user.id) as any])
           .select()
           .single();
         if (insertError) throw insertError;
@@ -233,8 +249,19 @@ export function useEquipment() {
       };
 
       if (settingsId) {
-        const { error } = await supabase.from('store_settings').update(row as any).eq('id', settingsId);
+        const { data: updated, error } = await supabase
+          .from('store_settings')
+          .update(row as any)
+          .eq('id', settingsId)
+          .select()
+          .single();
         if (error) throw error;
+        if (updated) {
+          const s = rowToSettings(updated as Record<string, unknown>);
+          setSettings(s);
+          setSettingsId(updated.id as string);
+          applyThemeColors(s.themeColors);
+        }
       } else {
         const { data: inserted, error } = await supabase
           .from('store_settings')
