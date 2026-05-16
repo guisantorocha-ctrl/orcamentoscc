@@ -45,6 +45,232 @@ export function EquipmentCard({
     zIndex: isDragging ? 10 : undefined,
   };
 
+  const commonImage = (
+    <div className={cn(
+      "relative bg-muted flex items-center justify-center overflow-hidden",
+      styleMode === 'compact' ? "h-32" : "h-48"
+    )}>
+      {equipment.image ? (
+        <img
+          src={equipment.image}
+          alt={equipment.name}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+      ) : (
+        <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
+          <Package className={styleMode === 'compact' ? "w-10 h-10" : "w-16 h-16"} />
+          <span className="text-[10px] font-medium uppercase tracking-tighter">Sem imagem</span>
+        </div>
+      )}
+      
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+
+      {!equipment.available && (
+        <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
+          <Badge variant="destructive" className="font-bold px-3 py-1 text-[10px] uppercase tracking-widest shadow-lg">
+            Indisponível
+          </Badge>
+        </div>
+      )}
+
+      <div className="absolute top-3 left-3 flex flex-col gap-2">
+        <Badge variant="secondary" className="glass text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-white/10">
+          {equipment.category}
+        </Badge>
+        {hasDiscount && (
+          <motion.div
+            initial={{ x: -10, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="bg-primary text-primary-foreground text-[10px] font-black rounded-md px-2 py-0.5 shadow-glow inline-flex items-center"
+          >
+            −{globalDiscount}% OFF
+          </motion.div>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {inQuote && (
+          <motion.div
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            className="absolute top-3 right-3"
+          >
+            <Badge className="bg-emerald-500 text-white border-0 px-2 py-1 shadow-lg flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3" />
+              <span className="text-[10px] font-bold uppercase tracking-tighter">No orçamento</span>
+            </Badge>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isDraggable && (
+        <div
+          {...attributes}
+          {...listeners}
+          className="absolute bottom-3 right-3 p-2 rounded-xl glass border-white/10 text-white/70 cursor-grab active:cursor-grabbing hover:text-white hover:bg-white/20 transition-all touch-none shadow-xl"
+          title="Arrastar para reordenar"
+        >
+          <GripVertical className="w-4 h-4" />
+        </div>
+      )}
+    </div>
+  );
+
+  const priceGrid = (isCompact = false) => (
+    <div className={cn("grid gap-2 mt-auto", isCompact ? "grid-cols-4" : "grid-cols-2")}>
+      {PRICE_PERIODS.map(period => {
+        const original = equipment.prices[period.key];
+        const final = discounted(original);
+        return (
+          <div key={period.key} className={cn("price-tag flex flex-col items-center justify-center", period.colorClass, isCompact && "py-1 px-1")}>
+            <span className={cn("font-bold uppercase tracking-[0.1em] opacity-70 mb-0.5", isCompact ? "text-[7px]" : "text-[9px]")}>{period.short}</span>
+            <div className="flex flex-col items-center">
+              {hasDiscount ? (
+                <>
+                  <span className={cn("line-through opacity-40 leading-none", isCompact ? "text-[8px]" : "text-[10px]")}>
+                    {formatCurrency(original, currency)}
+                  </span>
+                  <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
+                    {formatCurrency(final, currency)}
+                  </span>
+                </>
+              ) : (
+                <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
+                  {formatCurrency(original, currency)}
+                </span>
+              )}
+            </div>
+            {!isCompact && <span className="text-[9px] font-medium opacity-50 mt-0.5">/{equipment.unit}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const actions = (
+    <div className="flex gap-2 pt-3 border-t border-border/40">
+      <Button
+        size="sm"
+        className="flex-1 btn-whatsapp font-bold h-9 shadow-sm"
+        onClick={() => onWhatsApp(equipment)}
+      >
+        <MessageCircle className="w-4 h-4 mr-2" />
+        WhatsApp
+      </Button>
+      
+      <div className="flex gap-1.5">
+        <Button
+          size="icon"
+          variant={inQuote ? 'default' : 'secondary'}
+          onClick={() => onAddToQuote(equipment)}
+          className={cn(
+            "h-9 w-9 rounded-xl transition-all",
+            inQuote 
+              ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/30' 
+              : 'bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30'
+          )}
+          title={inQuote ? "Remover do orçamento" : "Adicionar ao orçamento"}
+        >
+          <ClipboardList className="w-4 h-4" />
+        </Button>
+        
+        <Button
+          size="icon"
+          variant="secondary"
+          onClick={() => onEdit(equipment)}
+          className="h-9 w-9 rounded-xl bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30 transition-all"
+        >
+          <Pencil className="w-4 h-4" />
+        </Button>
+        
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={() => onDelete(equipment.id)}
+          className="h-9 w-9 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+        >
+          <Trash2 className="w-4 h-4" />
+        </Button>
+      </div>
+    </div>
+  );
+
+  if (styleMode === 'minimal') {
+    return (
+      <motion.div
+        ref={setNodeRef}
+        style={style}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        layout
+        className="glass-card group rounded-2xl overflow-hidden flex flex-col h-full border-none shadow-premium relative"
+      >
+        {commonImage}
+        <div className="p-4 flex flex-col gap-3 flex-1">
+          <h3 className="text-lg font-bold leading-none text-foreground tracking-tight line-clamp-1">{equipment.name}</h3>
+          {priceGrid(true)}
+          <div className="flex gap-2 mt-auto">
+            <Button size="sm" variant="secondary" className="flex-1 h-8 text-[10px] font-bold" onClick={() => onWhatsApp(equipment)}>WHATSAPP</Button>
+            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => onEdit(equipment)}><Pencil className="w-3.5 h-3.5" /></Button>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (styleMode === 'compact') {
+    return (
+      <motion.div
+        ref={setNodeRef}
+        style={style}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 10 }}
+        layout
+        className="group rounded-2xl border border-white/5 bg-secondary/30 hover:bg-secondary/50 transition-colors flex flex-row h-32 overflow-hidden"
+      >
+        <div className="w-32 h-full flex-shrink-0 relative">
+          {equipment.image ? (
+            <img src={equipment.image} className="w-full h-full object-cover" alt={equipment.name} />
+          ) : (
+            <div className="w-full h-full bg-muted flex items-center justify-center"><Package className="w-8 h-8 opacity-20" /></div>
+          )}
+          {inQuote && (
+            <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+            </div>
+          )}
+        </div>
+        <div className="flex-1 p-3 flex flex-col justify-between min-w-0">
+          <div className="flex justify-between items-start gap-2">
+            <h3 className="font-bold text-sm truncate">{equipment.name}</h3>
+            <div className="flex gap-1 shrink-0">
+              <button onClick={() => onEdit(equipment)} className="p-1 hover:text-primary transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
+              <button onClick={() => onAddToQuote(equipment)} className={cn("p-1 transition-colors", inQuote ? "text-emerald-500" : "hover:text-primary")}><ClipboardList className="w-3.5 h-3.5" /></button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+            {PRICE_PERIODS.slice(0, 2).map(p => (
+              <div key={p.key} className="flex items-center justify-between text-[10px]">
+                <span className="opacity-50">{p.short}:</span>
+                <span className="font-bold">{formatCurrency(discounted(equipment.prices[p.key]), currency)}</span>
+              </div>
+            ))}
+            {PRICE_PERIODS.slice(2, 4).map(p => (
+              <div key={p.key} className="flex items-center justify-between text-[10px]">
+                <span className="opacity-50">{p.short}:</span>
+                <span className="font-bold">{formatCurrency(discounted(equipment.prices[p.key]), currency)}</span>
+              </div>
+            ))}
+          </div>
+          <Button size="sm" className="h-7 w-full text-[10px] mt-1 btn-whatsapp" onClick={() => onWhatsApp(equipment)}>WhatsApp</Button>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       ref={setNodeRef}
@@ -55,73 +281,7 @@ export function EquipmentCard({
       layout
       className="card-equipment group rounded-2xl overflow-hidden flex flex-col h-full"
     >
-      {/* Image area */}
-      <div className="relative h-48 bg-muted flex items-center justify-center overflow-hidden">
-        {equipment.image ? (
-          <img
-            src={equipment.image}
-            alt={equipment.name}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
-            <Package className="w-16 h-16" />
-            <span className="text-[10px] font-medium uppercase tracking-tighter">Sem imagem</span>
-          </div>
-        )}
-        
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-
-        {!equipment.available && (
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
-            <Badge variant="destructive" className="font-bold px-3 py-1 text-[10px] uppercase tracking-widest shadow-lg">
-              Indisponível
-            </Badge>
-          </div>
-        )}
-
-        <div className="absolute top-3 left-3 flex flex-col gap-2">
-          <Badge variant="secondary" className="glass text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-white/10">
-            {equipment.category}
-          </Badge>
-          {hasDiscount && (
-            <motion.div
-              initial={{ x: -10, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              className="bg-primary text-primary-foreground text-[10px] font-black rounded-md px-2 py-0.5 shadow-glow inline-flex items-center"
-            >
-              −{globalDiscount}% OFF
-            </motion.div>
-          )}
-        </div>
-
-        <AnimatePresence>
-          {inQuote && (
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              className="absolute top-3 right-3"
-            >
-              <Badge className="bg-emerald-500 text-white border-0 px-2 py-1 shadow-lg flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" />
-                <span className="text-[10px] font-bold uppercase tracking-tighter">No orçamento</span>
-              </Badge>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {isDraggable && (
-          <div
-            {...attributes}
-            {...listeners}
-            className="absolute bottom-3 right-3 p-2 rounded-xl glass border-white/10 text-white/70 cursor-grab active:cursor-grabbing hover:text-white hover:bg-white/20 transition-all touch-none shadow-xl"
-            title="Arrastar para reordenar"
-          >
-            <GripVertical className="w-4 h-4" />
-          </div>
-        )}
-      </div>
+      {commonImage}
 
       {/* Content */}
       <div className="p-5 flex flex-col gap-4 flex-1">
@@ -134,82 +294,10 @@ export function EquipmentCard({
           </p>
         </div>
 
-        {/* Price grid */}
-        <div className="grid grid-cols-2 gap-2 mt-auto">
-          {PRICE_PERIODS.map(period => {
-            const original = equipment.prices[period.key];
-            const final = discounted(original);
-            return (
-              <div key={period.key} className={`price-tag flex flex-col items-center justify-center ${period.colorClass}`}>
-                <span className="text-[9px] font-bold uppercase tracking-[0.1em] opacity-70 mb-1">{period.label}</span>
-                <div className="flex flex-col items-center">
-                  {hasDiscount ? (
-                    <>
-                      <span className="text-[10px] line-through opacity-40 leading-none">
-                        {formatCurrency(original, currency)}
-                      </span>
-                      <span className="text-sm font-black tracking-tight">
-                        {formatCurrency(final, currency)}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-sm font-black tracking-tight">
-                      {formatCurrency(original, currency)}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[9px] font-medium opacity-50 mt-0.5">/{equipment.unit}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2 pt-3 border-t border-border/40">
-          <Button
-            size="sm"
-            className="flex-1 btn-whatsapp font-bold h-9 shadow-sm"
-            onClick={() => onWhatsApp(equipment)}
-          >
-            <MessageCircle className="w-4 h-4 mr-2" />
-            WhatsApp
-          </Button>
-          
-          <div className="flex gap-1.5">
-            <Button
-              size="icon"
-              variant={inQuote ? 'default' : 'secondary'}
-              onClick={() => onAddToQuote(equipment)}
-              className={`h-9 w-9 rounded-xl transition-all ${
-                inQuote 
-                  ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/30' 
-                  : 'bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30'
-              }`}
-              title={inQuote ? "Remover do orçamento" : "Adicionar ao orçamento"}
-            >
-              <ClipboardList className="w-4 h-4" />
-            </Button>
-            
-            <Button
-              size="icon"
-              variant="secondary"
-              onClick={() => onEdit(equipment)}
-              className="h-9 w-9 rounded-xl bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30 transition-all"
-            >
-              <Pencil className="w-4 h-4" />
-            </Button>
-            
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => onDelete(equipment.id)}
-              className="h-9 w-9 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
+        {priceGrid()}
+        {actions}
       </div>
     </motion.div>
   );
+}
 }
