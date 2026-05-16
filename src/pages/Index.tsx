@@ -329,7 +329,24 @@ export default function Index() {
                   key={style.id}
                   variant="ghost"
                   size="icon"
-                  onClick={() => updateSettings({ cardStyle: style.id as StoreSettings['cardStyle'] })}
+                  onClick={() => {
+                    let newStyle = style.id as StoreSettings['cardStyle'];
+                    
+                    // Logic for "Increase" and "Decrease"
+                    if (style.id === 'large') {
+                      if (settings.cardStyle === 'small') newStyle = 'modern';
+                      else if (settings.cardStyle === 'modern' || settings.cardStyle === 'minimal') newStyle = 'large';
+                      else if (settings.cardStyle === 'compact') newStyle = 'modern';
+                      else return; // already large
+                    } else if (style.id === 'small') {
+                      if (settings.cardStyle === 'large') newStyle = 'modern';
+                      else if (settings.cardStyle === 'modern' || settings.cardStyle === 'minimal') newStyle = 'small';
+                      else if (settings.cardStyle === 'compact') newStyle = 'small';
+                      else return; // already small
+                    }
+                    
+                    updateSettings({ cardStyle: newStyle });
+                  }}
                   className={cn(
                     "w-12 h-full rounded-xl transition-all",
                     (settings.cardStyle || 'modern') === style.id 
