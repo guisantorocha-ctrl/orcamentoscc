@@ -205,10 +205,15 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
+    
+    // Optimistic update
+    const previousSettings = settings;
+    const merged = { ...settings, ...data };
+    setSettings(merged);
+    applyThemeColors(merged.themeColors);
+    
     setIsSaving(true);
     try {
-      const merged = { ...settings, ...data };
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const row: Record<string, any> = {
         store_name: merged.storeName,
         whatsapp_number: merged.whatsappNumber,
@@ -220,6 +225,7 @@ export function useEquipment() {
         theme_colors: merged.themeColors ?? null,
         bg_removal_method: merged.bgRemovalMethod ?? 'removebg',
         card_style: merged.cardStyle ?? 'modern',
+        updated_at: new Date().toISOString(),
       };
 
       if (settingsId) {
@@ -234,10 +240,11 @@ export function useEquipment() {
         if (error) throw error;
         if (inserted) setSettingsId(inserted.id as string);
       }
-      setSettings(merged);
-      applyThemeColors(merged.themeColors);
     } catch (error: any) {
       console.error('Error updating settings:', error);
+      // Rollback on error
+      setSettings(previousSettings);
+      applyThemeColors(previousSettings.themeColors);
       throw error;
     } finally {
       setIsSaving(false);

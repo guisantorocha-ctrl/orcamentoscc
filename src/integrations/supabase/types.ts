@@ -137,6 +137,7 @@ export type Database = {
       store_settings: {
         Row: {
           bg_removal_method: string
+          created_at: string | null
           currency: string | null
           global_discount: number | null
           id: string
@@ -145,11 +146,13 @@ export type Database = {
           quote_template: string | null
           store_name: string | null
           theme_colors: Json | null
+          updated_at: string | null
           user_id: string | null
           whatsapp_number: string | null
         }
         Insert: {
           bg_removal_method?: string
+          created_at?: string | null
           currency?: string | null
           global_discount?: number | null
           id?: string
@@ -158,11 +161,13 @@ export type Database = {
           quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
+          updated_at?: string | null
           user_id?: string | null
           whatsapp_number?: string | null
         }
         Update: {
           bg_removal_method?: string
+          created_at?: string | null
           currency?: string | null
           global_discount?: number | null
           id?: string
@@ -171,6 +176,7 @@ export type Database = {
           quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
+          updated_at?: string | null
           user_id?: string | null
           whatsapp_number?: string | null
         }
