@@ -348,6 +348,58 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               )}
             </TabsContent>
 
+            <TabsContent value="layout" className="space-y-6 mt-0">
+              <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-2">
+                <p className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2">
+                  <LayoutGrid className="w-4 h-4" />
+                  Estilo Visual dos Cards
+                </p>
+                <p className="text-[11px] font-medium text-muted-foreground/80 leading-relaxed">
+                  Escolha como os equipamentos serão exibidos no seu catálogo principal.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  { id: 'modern', label: 'Moderno', desc: 'Layout padrão, visual rico' },
+                  { id: 'compact', label: 'Compacto', desc: 'Lista horizontal otimizada' },
+                  { id: 'minimal', label: 'Minimalista', desc: 'Grid limpa sem bordas' },
+                ].map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => setForm(f => ({ ...f, cardStyle: style.id as any }))}
+                    className={`flex flex-col p-4 rounded-2xl border-2 text-left transition-all ${
+                      (form.cardStyle || 'modern') === style.id
+                        ? 'border-primary bg-primary/5 shadow-glow'
+                        : 'border-white/5 bg-muted/20 hover:border-white/20'
+                    }`}
+                  >
+                    <p className="font-black italic uppercase tracking-tighter text-sm">{style.label}</p>
+                    <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-tight opacity-60">{style.desc}</p>
+                    {(form.cardStyle || 'modern') === style.id && (
+                      <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary shadow-glow" />
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-6 border-t border-white/5 space-y-4">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">Layout do Orçamento</Label>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  className="w-full justify-start h-12 bg-muted/20 border-white/5 rounded-xl font-bold text-sm gap-3"
+                  onClick={() => {
+                    // Logic to switch to 'orcamento' content if needed, but for now we keep it integrated
+                  }}
+                >
+                  <ClipboardList className="w-5 h-5 text-primary" />
+                  Configurar Texto do Orçamento (WhatsApp)
+                </Button>
+              </div>
+            </TabsContent>
+
             <TabsContent value="mensagem" className="space-y-4 mt-0">
               <div className="flex items-center justify-between">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Template WhatsApp (Item Individual)</Label>
