@@ -293,7 +293,49 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
-            <TabsContent value="aparencia" className="space-y-6 mt-0">
+            <TabsContent value="conta" className="space-y-6 mt-0">
+              <div className="space-y-6">
+                <div className="p-4 bg-muted/20 rounded-2xl border border-white/5 space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <Mail className="w-3 h-3" /> E-mail de Acesso
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      value={userEmail}
+                      readOnly
+                      disabled
+                      className="h-11 bg-muted/10 border-white/5 font-bold opacity-60 rounded-xl cursor-not-allowed"
+                    />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 shadow-sm" title="E-mail verificado">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-muted/20 rounded-2xl border border-white/5 space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <Lock className="w-3 h-3" /> Alterar Senha
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Input
+                      type="password"
+                      placeholder="Nova senha (min. 6 caracteres)"
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      className="h-11 bg-card border-white/5 font-bold focus:ring-primary/20 rounded-xl flex-1"
+                    />
+                    <Button 
+                      onClick={handleUpdatePassword}
+                      disabled={loadingPass}
+                      className="h-11 bg-primary text-primary-foreground font-black uppercase italic px-6 rounded-xl shrink-0"
+                    >
+                      {loadingPass ? 'Atualizando...' : 'Atualizar'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Interface do Sistema</p>
