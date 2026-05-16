@@ -90,13 +90,16 @@ export function useEquipment() {
   const [isLoaded, setIsLoaded] = useState(false);
   const { user } = useAuth();
 
-  useEffect(() => {
-    async function load() {
-      if (!user) return;
-      const [{ data: eqData }, { data: settData }] = await Promise.all([
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      const [{ data: eqData, error: eqError }, { data: settData, error: settError }] = await Promise.all([
         supabase.from('equipments').select('*').order('sort_order').order('created_at'),
         supabase.from('store_settings').select('*').eq('user_id', user.id).limit(1),
       ]);
+
+      if (eqError) throw eqError;
+      if (settError) throw settError;
 
       if (eqData) {
         setEquipments(eqData.map(rowToEquipment));
@@ -108,24 +111,27 @@ export function useEquipment() {
         setSettingsId(settData[0].id as string);
         applyThemeColors(s.themeColors);
       } else if (settData && settData.length === 0) {
-        // Fallback for new users if trigger hasn't finished or manual creation needed
-      const { data: inserted, error } = await supabase
-        .from('store_settings')
-        .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
-        .select()
-        .single();
-      if (error) {
-        console.error('Error creating default settings:', error);
-      } else if (inserted) {
-        setSettings(rowToSettings(inserted as Record<string, unknown>));
-        setSettingsId(inserted.id as string);
+        const { data: inserted, error: insertError } = await supabase
+          .from('store_settings')
+          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
+          .select()
+          .single();
+        if (insertError) throw insertError;
+        if (inserted) {
+          setSettings(rowToSettings(inserted as Record<string, unknown>));
+          setSettingsId(inserted.id as string);
+        }
       }
-      }
-
+    } catch (error: any) {
+      console.error('Error loading equipment data:', error);
+    } finally {
       setIsLoaded(true);
     }
-    load();
   }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
