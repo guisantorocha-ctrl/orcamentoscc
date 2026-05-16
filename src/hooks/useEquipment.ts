@@ -113,7 +113,6 @@ export function useEquipment() {
 
       if (settData && settData.length > 0) {
         const s = rowToSettings(settData[0] as Record<string, unknown>);
-        console.log('Loaded settings:', s, 'ID:', settData[0].id);
         setSettings(s);
         setSettingsId(settData[0].id as string);
         applyThemeColors(s.themeColors);
@@ -235,11 +234,9 @@ export function useEquipment() {
       };
 
       if (settingsId) {
-        console.log('Updating settings with ID:', settingsId, 'Row:', row);
         const { error } = await supabase.from('store_settings').update(row as any).eq('id', settingsId);
         if (error) throw error;
       } else {
-        console.log('Upserting settings for user:', user.id, 'Row:', row);
         const { data: inserted, error } = await supabase
           .from('store_settings')
           .upsert([{ ...row, user_id: user.id }], { onConflict: 'user_id' })
@@ -247,7 +244,8 @@ export function useEquipment() {
           .single();
         if (error) throw error;
         if (inserted) {
-          console.log('Inserted/Upserted settings:', inserted);
+          const s = rowToSettings(inserted as Record<string, unknown>);
+          setSettings(s);
           setSettingsId(inserted.id as string);
         }
       }
