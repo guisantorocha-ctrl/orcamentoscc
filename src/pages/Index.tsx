@@ -163,8 +163,14 @@ export default function Index() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground animate-pulse">Carregando...</div>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <div className="relative">
+          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+          <div className="absolute inset-0 blur-xl bg-primary/20 rounded-full animate-pulse" />
+        </div>
+        <div className="text-muted-foreground font-medium animate-pulse tracking-wide uppercase text-[10px]">
+          Iniciando sistema...
+        </div>
       </div>
     );
   }
