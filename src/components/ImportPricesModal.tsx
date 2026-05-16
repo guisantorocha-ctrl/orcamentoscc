@@ -162,8 +162,8 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
           // Find the header row (contains CODIGO or DESCRICAO or NOME)
           let headerRowIdx = -1;
           for (let i = 0; i < Math.min(raw.length, 30); i++) {
-            const row = raw[i] as string[];
-            const normalized = row.map(c => normalizeHeader(String(c ?? '')));
+            const row = raw[i] as any[];
+            const normalized = (row || []).map(c => normalizeHeader(String(c ?? '')));
             if (
               normalized.some(c => CODE_ALIASES.includes(c)) ||
               normalized.some(c => NAME_ALIASES.includes(c))
