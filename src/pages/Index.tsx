@@ -191,26 +191,26 @@ export default function Index() {
         onSelectCategory={setCategoryFilter}
       />
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full glass">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             className="flex items-center gap-4 min-w-0"
           >
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg overflow-hidden relative group"
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: 'var(--gradient-brand)' }}>
-              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <Package className="w-6 h-6 text-white relative z-10" />
+              <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Package className="w-6 h-6 text-primary-foreground relative z-10" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold leading-none tracking-tight text-foreground">
+              <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">
                 {settings.storeName || "EquipLoca"}
               </h1>
-              <div className="flex items-center gap-1.5 mt-1.5">
-                <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-[0.05em]">
-                  Sistema Ativo
+              <div className="flex items-center gap-1.5 mt-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  Painel Administrativo
                 </p>
               </div>
             </div>
@@ -224,23 +224,23 @@ export default function Index() {
             <Button
               variant="secondary"
               size="sm"
-              className="gap-2 hidden sm:flex bg-secondary/50 border border-border/40 hover:bg-secondary transition-all font-semibold rounded-full px-4"
+              className="gap-2 hidden sm:flex bg-muted/50 border border-border/50 hover:border-primary/40 transition-all font-bold"
               onClick={() => setShowImport(true)}
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              <span>Importar</span>
+              <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+              <span className="hidden md:inline">Planilha</span>
             </Button>
             
             <Button
               variant="ghost"
               size="sm"
-              className="gap-2 text-muted-foreground hover:text-foreground relative group font-semibold rounded-full px-4"
+              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold"
               onClick={() => setShowClients(true)}
             >
-              <Users className="w-4 h-4" />
-              <span>Clientes</span>
+              <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
+              <span className="hidden sm:inline">Clientes</span>
               {clients.length > 0 && (
-                <span className="ml-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full px-1.5 py-0.5">
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
                   {clients.length}
                 </span>
               )}
@@ -269,11 +269,11 @@ export default function Index() {
 
             <Button
               size="sm"
-              className="gap-2 font-bold bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all rounded-full px-6"
+              className="gap-2 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
               onClick={() => { setEditEquipment(null); setShowForm(true); }}
             >
               <Plus className="w-4 h-4 stroke-[3px]" />
-              <span>Novo Item</span>
+              <span className="hidden sm:inline">Novo Item</span>
             </Button>
           </motion.div>
         </div>
@@ -287,14 +287,14 @@ export default function Index() {
           transition={{ delay: 0.1 }}
           className="flex flex-col items-center gap-4"
         >
-          <div className="flex w-full max-w-3xl gap-3">
+          <div className="flex w-full max-w-2xl gap-2">
             <div className="relative flex-1 group">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/50 transition-colors group-focus-within:text-primary" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
               <Input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Busque equipamentos..."
-                className="pl-14 h-16 bg-secondary/40 border-transparent focus-visible:bg-white focus-visible:border-primary/20 focus-visible:ring-0 transition-all rounded-2xl text-lg font-medium"
+                placeholder="Pesquisar por nome, código ou categoria..."
+                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-lg"
               />
               <AnimatePresence>
                 {search && (
@@ -311,7 +311,7 @@ export default function Index() {
               </AnimatePresence>
             </div>
 
-            <div className="flex bg-secondary/50 p-1.5 rounded-2xl border border-border/40 shrink-0 h-16 items-center">
+            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14">
               {[
                 { id: 'modern', icon: Grid3X3, label: 'Moderno' },
                 { id: 'compact', icon: List, label: 'Compacto' },
@@ -323,7 +323,7 @@ export default function Index() {
                   size="icon"
                   onClick={() => updateSettings({ cardStyle: style.id as any })}
                   className={cn(
-                    "w-12 h-12 rounded-xl transition-all",
+                    "w-12 h-full rounded-xl transition-all",
                     (settings.cardStyle || 'modern') === style.id 
                       ? "bg-primary text-primary-foreground shadow-glow" 
                       : "text-muted-foreground hover:bg-white/5"
