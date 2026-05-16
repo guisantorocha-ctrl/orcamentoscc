@@ -55,7 +55,6 @@ export default function Index() {
   const { importedRows, saveImportedRows } = useImportedPrices();
 
   const [search, setSearch] = useState('');
-  const [showCategories, setShowCategories] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editEquipment, setEditEquipment] = useState<Equipment | null>(null);
