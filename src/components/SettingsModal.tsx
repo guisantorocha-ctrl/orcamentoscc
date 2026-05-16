@@ -200,57 +200,61 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
             </TabsList>
 
             {/* Aba Geral */}
-            <TabsContent value="geral" className="space-y-4 mt-4">
-              <div>
-                <Label className="text-muted-foreground">Nome da Loja</Label>
-                <Input
-                  value={form.storeName}
-                  onChange={e => setForm(f => ({ ...f, storeName: e.target.value }))}
-                  placeholder="Ex: Locadora ABC"
-                  className="mt-1 bg-secondary border-border"
-                />
-              </div>
-              <div>
-                <Label className="text-muted-foreground">WhatsApp da Loja</Label>
-                <Input
-                  value={form.whatsappNumber}
-                  onChange={e => setForm(f => ({ ...f, whatsappNumber: e.target.value }))}
-                  placeholder="5511999999999"
-                  className="mt-1 bg-secondary border-border font-mono"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Código do país + DDD + número (sem espaços)</p>
-              </div>
-              <div>
-                <Label className="text-muted-foreground">Símbolo da Moeda</Label>
-                <Input
-                  value={form.currency}
-                  onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}
-                  placeholder="R$"
-                  className="mt-1 bg-secondary border-border w-24"
-                  maxLength={4}
-                />
+            <TabsContent value="geral" className="space-y-6 mt-0">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2 space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Nome da Empresa</Label>
+                  <Input
+                    value={form.storeName}
+                    onChange={e => setForm(f => ({ ...f, storeName: e.target.value }))}
+                    placeholder="Ex: Locadora Prime"
+                    className="h-11 bg-muted/30 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">WhatsApp Oficial</Label>
+                  <Input
+                    value={form.whatsappNumber}
+                    onChange={e => setForm(f => ({ ...f, whatsappNumber: e.target.value }))}
+                    placeholder="5511999999999"
+                    className="h-11 bg-muted/30 border-white/5 font-mono focus:ring-primary/20 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Símbolo Monetário</Label>
+                  <Input
+                    value={form.currency}
+                    onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}
+                    placeholder="R$"
+                    className="h-11 bg-muted/30 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                    maxLength={4}
+                  />
+                </div>
               </div>
 
-              <div className="pt-2 border-t border-border/50">
-                <Label className="text-muted-foreground mb-2 block">Serviço de remoção de fundo</Label>
-                <div className="flex gap-3">
+              <div className="space-y-3 pt-6 border-t border-white/5">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">Processamento de Imagem (IA)</Label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {([
-                    { value: 'removebg' as BgRemovalMethod, label: 'Remove.bg', desc: 'API profissional (requer créditos)' },
-                    { value: 'gemini' as BgRemovalMethod, label: 'Gemini Pro', desc: 'Alta qualidade, mais lento' },
-                    { value: 'gemini-flash' as BgRemovalMethod, label: 'Gemini Flash', desc: 'Mais rápido, boa qualidade' },
+                    { value: 'removebg' as BgRemovalMethod, label: 'Remove.bg', desc: 'API Dedicada' },
+                    { value: 'gemini' as BgRemovalMethod, label: 'Gemini Pro', desc: 'Máxima Qualidade' },
+                    { value: 'gemini-flash' as BgRemovalMethod, label: 'Gemini Flash', desc: 'Máxima Velocidade' },
                   ]).map(opt => (
                     <button
                       key={opt.value}
                       type="button"
                       onClick={() => setForm(f => ({ ...f, bgRemovalMethod: opt.value }))}
-                      className={`flex-1 p-3 rounded-lg border-2 text-left transition-all ${
+                      className={`relative flex flex-col p-4 rounded-2xl border-2 text-left transition-all ${
                         (form.bgRemovalMethod ?? 'removebg') === opt.value
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border bg-secondary hover:border-primary/50'
+                          ? 'border-primary bg-primary/5 shadow-glow'
+                          : 'border-white/5 bg-muted/20 hover:border-white/20'
                       }`}
                     >
-                      <p className="font-semibold text-sm text-foreground">{opt.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{opt.desc}</p>
+                      <p className="font-black italic uppercase tracking-tighter text-sm">{opt.label}</p>
+                      <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-tight opacity-60">{opt.desc}</p>
+                      {(form.bgRemovalMethod ?? 'removebg') === opt.value && (
+                        <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary shadow-glow" />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -258,41 +262,41 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
             </TabsContent>
 
             {/* Aba Aparência */}
-            <TabsContent value="aparencia" className="space-y-4 mt-4">
-              <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
-                <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
-                  <Palette className="w-3.5 h-3.5" />
-                  Personalização de cores
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Clique nas cores para alterá-las. As mudanças são aplicadas em tempo real ao salvar.
-                </p>
-              </div>
+            <TabsContent value="aparencia" className="space-y-6 mt-0">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Interface do Sistema</p>
+                  <div className="space-y-3 p-4 bg-muted/20 rounded-2xl border border-white/5">
+                    <ColorField label="Cor Identidade" value={colors.primary ?? CSS_DEFAULTS.primary} onChange={v => setColor('primary', v)} defaultValue={CSS_DEFAULTS.primary} />
+                    <div className="h-px bg-white/5 my-1" />
+                    <ColorField label="Cor de Fundo" value={colors.background ?? CSS_DEFAULTS.background} onChange={v => setColor('background', v)} defaultValue={CSS_DEFAULTS.background} />
+                    <div className="h-px bg-white/5 my-1" />
+                    <ColorField label="Cor dos Cards" value={colors.card ?? CSS_DEFAULTS.card} onChange={v => setColor('card', v)} defaultValue={CSS_DEFAULTS.card} />
+                  </div>
+                </div>
 
-              <div className="space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Interface</p>
-                <ColorField label="Cor Principal" value={colors.primary ?? CSS_DEFAULTS.primary} onChange={v => setColor('primary', v)} defaultValue={CSS_DEFAULTS.primary} />
-                <ColorField label="Cor de Fundo" value={colors.background ?? CSS_DEFAULTS.background} onChange={v => setColor('background', v)} defaultValue={CSS_DEFAULTS.background} />
-                <ColorField label="Cor dos Cards" value={colors.card ?? CSS_DEFAULTS.card} onChange={v => setColor('card', v)} defaultValue={CSS_DEFAULTS.card} />
-              </div>
-
-              <div className="space-y-3 pt-2 border-t border-border/50">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tags de Preço</p>
-                <ColorField label="Diária" value={colors.priceDaily ?? CSS_DEFAULTS.priceDaily} onChange={v => setColor('priceDaily', v)} defaultValue={CSS_DEFAULTS.priceDaily} />
-                <ColorField label="Semana" value={colors.priceWeekly ?? CSS_DEFAULTS.priceWeekly} onChange={v => setColor('priceWeekly', v)} defaultValue={CSS_DEFAULTS.priceWeekly} />
-                <ColorField label="Quinzena" value={colors.priceBiweekly ?? CSS_DEFAULTS.priceBiweekly} onChange={v => setColor('priceBiweekly', v)} defaultValue={CSS_DEFAULTS.priceBiweekly} />
-                <ColorField label="Mensal" value={colors.priceMonthly ?? CSS_DEFAULTS.priceMonthly} onChange={v => setColor('priceMonthly', v)} defaultValue={CSS_DEFAULTS.priceMonthly} />
+                <div className="space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Tags de Precificação</p>
+                  <div className="space-y-3 p-4 bg-muted/20 rounded-2xl border border-white/5">
+                    <ColorField label="Período: Dia" value={colors.priceDaily ?? CSS_DEFAULTS.priceDaily} onChange={v => setColor('priceDaily', v)} defaultValue={CSS_DEFAULTS.priceDaily} />
+                    <div className="h-px bg-white/5 my-1" />
+                    <ColorField label="Período: Semana" value={colors.priceWeekly ?? CSS_DEFAULTS.priceWeekly} onChange={v => setColor('priceWeekly', v)} defaultValue={CSS_DEFAULTS.priceWeekly} />
+                    <div className="h-px bg-white/5 my-1" />
+                    <ColorField label="Período: Quinzena" value={colors.priceBiweekly ?? CSS_DEFAULTS.priceBiweekly} onChange={v => setColor('priceBiweekly', v)} defaultValue={CSS_DEFAULTS.priceBiweekly} />
+                    <div className="h-px bg-white/5 my-1" />
+                    <ColorField label="Período: Mensal" value={colors.priceMonthly ?? CSS_DEFAULTS.priceMonthly} onChange={v => setColor('priceMonthly', v)} defaultValue={CSS_DEFAULTS.priceMonthly} />
+                  </div>
+                </div>
               </div>
 
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
-                className="w-full text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                className="w-full h-11 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all rounded-xl border border-dashed border-white/10"
                 onClick={handleResetAllColors}
               >
-                <RotateCcw className="w-3 h-3" />
-                Restaurar todas as cores padrão
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Resetar para o Design Original
               </Button>
             </TabsContent>
 
