@@ -23,6 +23,7 @@ interface EquipmentCardProps {
 export function EquipmentCard({
   equipment, currency, globalDiscount = 0,
   onEdit, onDelete, onWhatsApp, onAddToQuote, inQuote, isDraggable = false,
+  styleMode = 'modern',
 }: EquipmentCardProps) {
   const discounted = (price: number) => price * (1 - globalDiscount / 100);
   const hasDiscount = globalDiscount > 0;
