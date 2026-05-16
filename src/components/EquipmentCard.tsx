@@ -286,7 +286,7 @@ export function EquipmentCard({
       {/* Content */}
       <div className="p-5 flex flex-col gap-4 flex-1">
         <div className="space-y-1.5">
-          <h3 className="text-xl font-bold leading-none text-foreground tracking-tight group-hover:text-primary transition-colors">
+          <h3 className="text-xl font-bold leading-tight text-foreground tracking-tight">
             {equipment.name}
           </h3>
           <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2 min-h-[32px]">
