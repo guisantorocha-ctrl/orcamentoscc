@@ -125,56 +125,71 @@ export function useEquipment() {
   }, [user]);
 
   const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    // Assign next sort_order
-    const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
-    const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
-    const { data, error } = await supabase
-      .from('equipments')
-      .insert([row])
-      .select()
-      .single();
+    try {
+      // Assign next sort_order
+      const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
+      const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
+      const { data, error } = await supabase
+        .from('equipments')
+        .insert([row])
+        .select()
+        .single();
 
-    if (!error && data) {
-      const newEq = rowToEquipment(data as Record<string, unknown>);
-      setEquipments(prev => [...prev, newEq]);
-      return newEq;
+      if (error) throw error;
+
+      if (data) {
+        const newEq = rowToEquipment(data as Record<string, unknown>);
+        setEquipments(prev => [...prev, newEq]);
+        return newEq;
+      }
+    } catch (error: any) {
+      console.error('Error adding equipment:', error);
     }
     return null;
   }, [equipments]);
 
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
-    const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (data.name !== undefined) updateObj.name = data.name;
-    if (data.code !== undefined) updateObj.code = data.code || null;
-    if (data.description !== undefined) updateObj.description = data.description;
-    if (data.category !== undefined) updateObj.category = data.category;
-    if (data.image !== undefined) updateObj.image = data.image;
-    if (data.unit !== undefined) updateObj.unit = data.unit;
-    if (data.available !== undefined) updateObj.available = data.available;
-    if (data.prices) {
-      if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
-      if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
-      if (data.prices.biweekly !== undefined) updateObj.price_biweekly = data.prices.biweekly;
-      if (data.prices.monthly !== undefined) updateObj.price_monthly = data.prices.monthly;
-    }
+    try {
+      const updateObj: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (data.name !== undefined) updateObj.name = data.name;
+      if (data.code !== undefined) updateObj.code = data.code || null;
+      if (data.description !== undefined) updateObj.description = data.description;
+      if (data.category !== undefined) updateObj.category = data.category;
+      if (data.image !== undefined) updateObj.image = data.image;
+      if (data.unit !== undefined) updateObj.unit = data.unit;
+      if (data.available !== undefined) updateObj.available = data.available;
+      if (data.prices) {
+        if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
+        if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
+        if (data.prices.biweekly !== undefined) updateObj.price_biweekly = data.prices.biweekly;
+        if (data.prices.monthly !== undefined) updateObj.price_monthly = data.prices.monthly;
+      }
 
-    const { data: updated, error } = await supabase
-      .from('equipments')
-      .update(updateObj as any)
-      .eq('id', id)
-      .select()
-      .single();
+      const { data: updated, error } = await supabase
+        .from('equipments')
+        .update(updateObj as any)
+        .eq('id', id)
+        .select()
+        .single();
 
-    if (!error && updated) {
-      const eq = rowToEquipment(updated as Record<string, unknown>);
-      setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+      if (error) throw error;
+
+      if (updated) {
+        const eq = rowToEquipment(updated as Record<string, unknown>);
+        setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+      }
+    } catch (error: any) {
+      console.error('Error updating equipment:', error);
     }
   }, []);
 
   const deleteEquipment = useCallback(async (id: string) => {
-    const { error } = await supabase.from('equipments').delete().eq('id', id);
-    if (!error) {
+    try {
+      const { error } = await supabase.from('equipments').delete().eq('id', id);
+      if (error) throw error;
       setEquipments(prev => prev.filter(e => e.id !== id));
+    } catch (error: any) {
+      console.error('Error deleting equipment:', error);
     }
   }, []);
 
