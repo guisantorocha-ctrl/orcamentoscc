@@ -137,6 +137,7 @@ export type Database = {
       store_settings: {
         Row: {
           bg_removal_method: string
+          card_style: string
           created_at: string | null
           currency: string | null
           global_discount: number | null
@@ -152,6 +153,7 @@ export type Database = {
         }
         Insert: {
           bg_removal_method?: string
+          card_style?: string
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
@@ -167,6 +169,7 @@ export type Database = {
         }
         Update: {
           bg_removal_method?: string
+          card_style?: string
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
