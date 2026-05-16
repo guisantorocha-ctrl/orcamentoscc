@@ -21,6 +21,7 @@ export type Database = {
           id: string
           name: string
           phone: string | null
+          user_id: string | null
         }
         Insert: {
           company?: string | null
@@ -28,6 +29,7 @@ export type Database = {
           id?: string
           name: string
           phone?: string | null
+          user_id?: string | null
         }
         Update: {
           company?: string | null
@@ -35,6 +37,7 @@ export type Database = {
           id?: string
           name?: string
           phone?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -102,6 +105,7 @@ export type Database = {
           price_daily: number | null
           price_monthly: number | null
           price_weekly: number | null
+          user_id: string | null
         }
         Insert: {
           code?: string | null
@@ -112,6 +116,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          user_id?: string | null
         }
         Update: {
           code?: string | null
@@ -122,6 +127,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -136,6 +142,7 @@ export type Database = {
           quote_template: string | null
           store_name: string | null
           theme_colors: Json | null
+          user_id: string | null
           whatsapp_number: string | null
         }
         Insert: {
@@ -148,6 +155,7 @@ export type Database = {
           quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
+          user_id?: string | null
           whatsapp_number?: string | null
         }
         Update: {
@@ -160,6 +168,7 @@ export type Database = {
           quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
+          user_id?: string | null
           whatsapp_number?: string | null
         }
         Relationships: []

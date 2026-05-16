@@ -155,7 +155,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
-    onSave({ ...form, code: form.code.trim() || undefined, image: form.image ?? null });
+    onSave({ ...form, code: form.code?.trim() || undefined, image: form.image ?? null });
     onClose();
     setForm(EMPTY_FORM);
   };

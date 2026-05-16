@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Client } from '@/types/equipment';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
 
 function rowToClient(row: Record<string, unknown>): Client {
   return {
@@ -15,20 +16,28 @@ function rowToClient(row: Record<string, unknown>): Client {
 export function useClients() {
   const [clients, setClients] = useState<Client[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     async function load() {
+      if (!user) return;
       const { data } = await supabase.from('clients').select('*').order('created_at');
       if (data) setClients(data.map(row => rowToClient(row as Record<string, unknown>)));
       setIsLoaded(true);
     }
     load();
-  }, []);
+  }, [user]);
 
   const addClient = async (data: Omit<Client, 'id' | 'createdAt'>) => {
+    if (!user) return null;
     const { data: inserted, error } = await supabase
       .from('clients')
-      .insert([{ name: data.name, phone: data.phone, company: data.company ?? null }])
+      .insert([{ 
+        name: data.name, 
+        phone: data.phone, 
+        company: data.company ?? null,
+        user_id: user.id
+      }])
       .select()
       .single();
 

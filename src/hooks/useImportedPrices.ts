@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
 
 export interface ImportedPriceRow {
   id: string;
@@ -26,17 +27,20 @@ function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
 export function useImportedPrices() {
   const [importedRows, setImportedRows] = useState<ImportedPriceRow[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
+    if (!user) return;
     supabase.from('imported_price_rows').select('*').then(({ data }) => {
       if (data) setImportedRows(data.map(r => rowToImported(r as Record<string, unknown>)));
       setIsLoaded(true);
     });
-  }, []);
+  }, [user]);
 
   const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => {
-    // Clear old data
-    await supabase.from('imported_price_rows').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    if (!user) return;
+    // Clear old data (RLS handles only user's rows)
+    await supabase.from('imported_price_rows').delete().eq('user_id', user.id);
     
     if (!rows.length) {
       setImportedRows([]);
@@ -50,11 +54,12 @@ export function useImportedPrices() {
       price_weekly: r.weekly ?? 0,
       price_biweekly: r.biweekly ?? 0,
       price_monthly: r.monthly ?? 0,
+      user_id: user.id
     }));
 
     const { data } = await supabase.from('imported_price_rows').insert(dbRows).select();
     if (data) setImportedRows(data.map(r => rowToImported(r as Record<string, unknown>)));
-  }, []);
+  }, [user]);
 
   const findByName = useCallback((query: string): ImportedPriceRow[] => {
     if (!query.trim()) return [];

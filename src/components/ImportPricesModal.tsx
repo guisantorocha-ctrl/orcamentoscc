@@ -37,7 +37,7 @@ const NAME_ALIASES = ['nome', 'equipamento', 'produto', 'item', 'descrição', '
 const CODE_ALIASES = ['codigo', 'código', 'cod', 'code', 'ref', 'referencia', 'referência'];
 
 function normalizeHeader(h: string): string {
-  return h.toLowerCase().trim()
+  return String(h ?? '').toLowerCase().trim()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // remove accents
     .replace(/[^\w\s]/g, '').trim();
 }
@@ -162,8 +162,8 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
           // Find the header row (contains CODIGO or DESCRICAO or NOME)
           let headerRowIdx = -1;
           for (let i = 0; i < Math.min(raw.length, 30); i++) {
-            const row = raw[i] as string[];
-            const normalized = row.map(c => normalizeHeader(String(c ?? '')));
+            const row = raw[i] as any[];
+            const normalized = (row || []).map(c => normalizeHeader(String(c ?? '')));
             if (
               normalized.some(c => CODE_ALIASES.includes(c)) ||
               normalized.some(c => NAME_ALIASES.includes(c))
@@ -178,7 +178,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
             return;
           }
 
-          const headers = (raw[headerRowIdx] as string[]).map(c => String(c ?? '').trim());
+          const headers = ((raw[headerRowIdx] as any[]) || []).map(c => String(c ?? '').trim());
           const dataRows = raw.slice(headerRowIdx + 1).map(row => {
             const obj: Record<string, unknown> = {};
             headers.forEach((h, i) => { if (h) obj[h] = (row as unknown[])[i]; });

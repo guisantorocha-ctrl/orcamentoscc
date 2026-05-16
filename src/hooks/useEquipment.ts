@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Equipment, StoreSettings, ThemeColors } from '@/types/equipment';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
 
 const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Locadora de Equipamentos',
@@ -86,12 +87,14 @@ export function useEquipment() {
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     async function load() {
+      if (!user) return;
       const [{ data: eqData }, { data: settData }] = await Promise.all([
         supabase.from('equipments').select('*').order('sort_order').order('created_at'),
-        supabase.from('store_settings').select('*').limit(1),
+        supabase.from('store_settings').select('*').eq('user_id', user.id).limit(1),
       ]);
 
       if (eqData) {
@@ -103,12 +106,23 @@ export function useEquipment() {
         setSettings(s);
         setSettingsId(settData[0].id as string);
         applyThemeColors(s.themeColors);
+      } else if (settData && settData.length === 0) {
+        // Fallback for new users if trigger hasn't finished or manual creation needed
+        const { data: inserted } = await supabase
+          .from('store_settings')
+          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS }])
+          .select()
+          .single();
+        if (inserted) {
+          setSettings(rowToSettings(inserted as Record<string, unknown>));
+          setSettingsId(inserted.id as string);
+        }
       }
 
       setIsLoaded(true);
     }
     load();
-  }, []);
+  }, [user]);
 
   const addEquipment = useCallback(async (eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
     // Assign next sort_order
@@ -165,6 +179,7 @@ export function useEquipment() {
   }, []);
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
+    if (!user) return;
     const merged = { ...settings, ...data };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const row: Record<string, any> = {
@@ -182,12 +197,16 @@ export function useEquipment() {
     if (settingsId) {
       await supabase.from('store_settings').update(row as any).eq('id', settingsId);
     } else {
-      const { data: inserted } = await supabase.from('store_settings').insert([row]).select().single();
+      const { data: inserted } = await supabase
+        .from('store_settings')
+        .insert([{ ...row, user_id: user.id }])
+        .select()
+        .single();
       if (inserted) setSettingsId(inserted.id as string);
     }
     setSettings(merged);
     applyThemeColors(merged.themeColors);
-  }, [settings, settingsId]);
+  }, [settings, settingsId, user]);
 
   const reorderEquipments = useCallback(async (orderedIds: string[]) => {
     // Optimistically update local state

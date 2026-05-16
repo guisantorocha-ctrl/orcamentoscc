@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
+import { useAuth } from '@/hooks/useAuth';
 import { Equipment, QuoteItem } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3
+  LayoutGrid, List, Grid3X3, LogOut
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -45,6 +46,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Index() {
+  const { signOut } = useAuth();
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
@@ -246,6 +248,16 @@ export default function Index() {
               className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
             >
               <Settings className="w-4 h-4" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all rounded-xl"
+              onClick={() => signOut()}
+              title="Sair"
+            >
+              <LogOut className="w-4 h-4" />
             </Button>
 
             <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
