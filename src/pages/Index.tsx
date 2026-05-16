@@ -461,7 +461,7 @@ export default function Index() {
                       styleMode={
                         settings.cardStyle === 'large' ? 'modern' : 
                         settings.cardStyle === 'small' ? 'minimal' : 
-                        (settings.cardStyle || 'modern') as any
+                        (settings.cardStyle || 'modern') as StoreSettings['cardStyle']
                       }
                     />
                   ))}
