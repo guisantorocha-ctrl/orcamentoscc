@@ -42,7 +42,7 @@ export interface StoreSettings {
   quoteTemplate?: string;
   themeColors?: ThemeColors;
   bgRemovalMethod?: BgRemovalMethod;
-  cardStyle?: 'modern' | 'compact' | 'minimal';
+  cardStyle?: 'modern' | 'compact' | 'minimal' | 'large' | 'small';
 }
 
 export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*

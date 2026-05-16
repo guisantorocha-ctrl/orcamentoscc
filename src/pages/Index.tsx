@@ -3,7 +3,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
-import { Equipment, QuoteItem } from '@/types/equipment';
+import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
 import { WhatsAppModal } from '@/components/WhatsAppModal';
@@ -321,13 +321,15 @@ export default function Index() {
               {[
                 { id: 'modern', icon: Grid3X3, label: 'Moderno' },
                 { id: 'compact', icon: List, label: 'Compacto' },
-                { id: 'minimal', icon: LayoutGrid, label: 'Mínimo' }
+                { id: 'minimal', icon: LayoutGrid, label: 'Mínimo' },
+                { id: 'large', icon: Plus, label: 'Aumentar' },
+                { id: 'small', icon: Search, label: 'Diminuir' }
               ].map((style) => (
                 <Button
                   key={style.id}
                   variant="ghost"
                   size="icon"
-                  onClick={() => updateSettings({ cardStyle: style.id as any })}
+                  onClick={() => updateSettings({ cardStyle: style.id as StoreSettings['cardStyle'] })}
                   className={cn(
                     "w-12 h-full rounded-xl transition-all",
                     (settings.cardStyle || 'modern') === style.id 
@@ -438,6 +440,10 @@ export default function Index() {
                   "grid gap-6",
                   settings.cardStyle === 'compact' 
                     ? "grid-cols-1 md:grid-cols-2" 
+                    : settings.cardStyle === 'large'
+                    ? "grid-cols-1 md:grid-cols-2"
+                    : settings.cardStyle === 'small'
+                    ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
                     : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 )}>
                   {filtered.map(eq => (
@@ -452,7 +458,11 @@ export default function Index() {
                       onAddToQuote={handleAddToQuote}
                       inQuote={quoteEquipmentIds.has(eq.id)}
                       isDraggable={!isDragDisabled}
-                      styleMode={settings.cardStyle || 'modern'}
+                      styleMode={
+                        settings.cardStyle === 'large' ? 'modern' : 
+                        settings.cardStyle === 'small' ? 'minimal' : 
+                        (settings.cardStyle || 'modern') as StoreSettings['cardStyle']
+                      }
                     />
                   ))}
                 </div>
