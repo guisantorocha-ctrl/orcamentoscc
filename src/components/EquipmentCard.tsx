@@ -118,7 +118,7 @@ export function EquipmentCard({
   );
 
   const priceGrid = (isCompact = false) => (
-    <div className={cn("grid gap-2 mt-auto", isCompact ? "grid-cols-4" : "grid-cols-2")}>
+    <div className={cn("grid gap-2 mt-auto", isCompact ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-2")}>
       {PRICE_PERIODS.map(period => {
         const original = equipment.prices[period.key];
         const final = discounted(original);

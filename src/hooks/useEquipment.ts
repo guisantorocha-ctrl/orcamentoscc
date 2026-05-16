@@ -88,6 +88,7 @@ export function useEquipment() {
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { user } = useAuth();
 
   const load = useCallback(async () => {
@@ -137,7 +138,7 @@ export function useEquipment() {
     try {
       // Assign next sort_order
       const maxOrder = equipments.reduce((m, e) => Math.max(m, e.sortOrder ?? 0), 0);
-      const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1 };
+      const row = { ...equipmentToRow(eq), sort_order: maxOrder + 1, user_id: user.id };
       const { data, error } = await supabase
         .from('equipments')
         .insert([row])
@@ -204,6 +205,7 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
+    setIsSaving(true);
     try {
       const merged = { ...settings, ...data };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -226,7 +228,7 @@ export function useEquipment() {
       } else {
         const { data: inserted, error } = await supabase
           .from('store_settings')
-          .insert([{ ...row, user_id: user.id }])
+          .upsert([{ ...row, user_id: user.id }], { onConflict: 'user_id' })
           .select()
           .single();
         if (error) throw error;
@@ -236,6 +238,9 @@ export function useEquipment() {
       applyThemeColors(merged.themeColors);
     } catch (error: any) {
       console.error('Error updating settings:', error);
+      throw error;
+    } finally {
+      setIsSaving(false);
     }
   }, [settings, settingsId, user]);
 
@@ -290,7 +295,7 @@ export function useEquipment() {
 
   const importEquipments = useCallback(async (newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
     await supabase.from('equipments').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    const rows = newEquipments.map((eq, i) => ({ ...equipmentToRow(eq), sort_order: i }));
+    const rows = newEquipments.map((eq, i) => ({ ...equipmentToRow(eq), sort_order: i, user_id: user.id }));
     const { data } = await supabase.from('equipments').insert(rows).select();
     if (data) setEquipments(data.map(rowToEquipment));
   }, []);
@@ -301,6 +306,7 @@ export function useEquipment() {
       ...equipmentToRow(eq),
       sort_order: i,
       created_at: eq.createdAt,
+      user_id: user.id,
     }));
     const { data } = await supabase.from('equipments').insert(rows).select();
     if (data) setEquipments(data.map(rowToEquipment));
@@ -319,5 +325,6 @@ export function useEquipment() {
     importEquipments,
     saveEquipments,
     refreshData: load,
+    isSaving,
   };
 }

@@ -119,13 +119,17 @@ export default function Index() {
     setShowForm(true);
   };
 
-  const handleSave = (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    if (editEquipment) {
-      updateEquipment(editEquipment.id, data);
-    } else {
-      addEquipment(data);
+  const handleSave = async (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      if (editEquipment) {
+        await updateEquipment(editEquipment.id, data);
+      } else {
+        await addEquipment(data);
+      }
+      setEditEquipment(null);
+    } catch (error) {
+      console.error("Error saving equipment:", error);
     }
-    setEditEquipment(null);
   };
 
   const handleCloseForm = () => {
@@ -319,30 +323,32 @@ export default function Index() {
 
             <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14">
               {[
+                { id: 'large', icon: Plus, label: 'Aumentar' },
+                { id: 'small', icon: Search, label: 'Diminuir' },
                 { id: 'modern', icon: Grid3X3, label: 'Moderno' },
                 { id: 'compact', icon: List, label: 'Compacto' },
                 { id: 'minimal', icon: LayoutGrid, label: 'Mínimo' },
-                { id: 'large', icon: Plus, label: 'Aumentar' },
-                { id: 'small', icon: Search, label: 'Diminuir' }
               ].map((style) => (
                 <Button
                   key={style.id}
                   variant="ghost"
                   size="icon"
                   onClick={() => {
-                    let newStyle = style.id as StoreSettings['cardStyle'];
+                    const currentStyle = settings.cardStyle || 'modern';
+                    let newStyle: StoreSettings['cardStyle'] = currentStyle;
                     
-                    // Logic for "Increase" and "Decrease"
                     if (style.id === 'large') {
-                      if (settings.cardStyle === 'small') newStyle = 'modern';
-                      else if (settings.cardStyle === 'modern' || settings.cardStyle === 'minimal') newStyle = 'large';
-                      else if (settings.cardStyle === 'compact') newStyle = 'modern';
-                      else return; // already large
+                      if (currentStyle === 'small') newStyle = 'minimal';
+                      else if (currentStyle === 'minimal') newStyle = 'modern';
+                      else if (currentStyle === 'modern') newStyle = 'compact';
+                      else if (currentStyle === 'compact') newStyle = 'large';
                     } else if (style.id === 'small') {
-                      if (settings.cardStyle === 'large') newStyle = 'modern';
-                      else if (settings.cardStyle === 'modern' || settings.cardStyle === 'minimal') newStyle = 'small';
-                      else if (settings.cardStyle === 'compact') newStyle = 'small';
-                      else return; // already small
+                      if (currentStyle === 'large') newStyle = 'compact';
+                      else if (currentStyle === 'compact') newStyle = 'modern';
+                      else if (currentStyle === 'modern') newStyle = 'minimal';
+                      else if (currentStyle === 'minimal') newStyle = 'small';
+                    } else {
+                      newStyle = style.id as StoreSettings['cardStyle'];
                     }
                     
                     updateSettings({ cardStyle: newStyle });
@@ -454,13 +460,15 @@ export default function Index() {
                 strategy={rectSortingStrategy}
               >
                 <div className={cn(
-                  "grid gap-6",
-                  settings.cardStyle === 'compact' 
+                  "grid gap-6 transition-all duration-500",
+                  settings.cardStyle === 'large'
+                    ? "grid-cols-1"
+                    : settings.cardStyle === 'compact' 
                     ? "grid-cols-1 md:grid-cols-2" 
-                    : settings.cardStyle === 'large'
-                    ? "grid-cols-1 md:grid-cols-2"
                     : settings.cardStyle === 'small'
                     ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+                    : settings.cardStyle === 'minimal'
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                     : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 )}>
                   {filtered.map(eq => (
@@ -478,6 +486,7 @@ export default function Index() {
                       styleMode={
                         settings.cardStyle === 'large' ? 'modern' : 
                         settings.cardStyle === 'small' ? 'minimal' : 
+                        settings.cardStyle === 'minimal' ? 'minimal' :
                         (settings.cardStyle || 'modern') as StoreSettings['cardStyle']
                       }
                     />

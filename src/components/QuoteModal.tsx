@@ -77,10 +77,12 @@ function base64ToFile(base64: string, filename: string): File | null {
     const mimeMatch = header.match(/:(.*?);/);
     if (!mimeMatch || !data) return null;
     const mime = mimeMatch[1];
+    const extension = mime.split("/")[1] || "jpg";
+    const finalFilename = filename.includes(".") ? filename : `${filename}.${extension}`;
     const byteStr = atob(data);
     const arr = new Uint8Array(byteStr.length);
     for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
-    return new File([arr], filename, { type: mime });
+    return new File([arr], finalFilename, { type: mime });
   } catch {
     return null;
   }
@@ -160,7 +162,7 @@ export function QuoteModal({
     const files: File[] = [];
     for (const item of itemsWithImages) {
       const img = item.equipment.image!;
-      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, "_")}.jpg`);
+      const file = base64ToFile(img, `${item.equipment.name.replace(/\s+/g, "_")}`);
       if (file) files.push(file);
     }
     if (files.length === 0) {
@@ -191,7 +193,9 @@ export function QuoteModal({
       const img = item.equipment.image!;
       const a = document.createElement("a");
       a.href = img;
-      a.download = `${item.equipment.name.replace(/\s+/g, "_")}.jpg`;
+      const mime = img.split(";")[0].split(":")[1] || "image/jpeg";
+      const ext = mime.split("/")[1] || "jpg";
+      a.download = `${item.equipment.name.replace(/\s+/g, "_")}.${ext}`;
       a.click();
       count++;
     }
