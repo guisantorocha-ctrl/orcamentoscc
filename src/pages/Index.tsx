@@ -178,64 +178,81 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+      <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <motion.div 
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="flex items-center gap-4 min-w-0"
+          >
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: 'var(--gradient-brand)' }}>
-              <Package className="w-5 h-5 text-[hsl(var(--primary-foreground))]" />
+              <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Package className="w-6 h-6 text-primary-foreground relative z-10" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-extrabold leading-none truncate">
-                {settings.storeName}
+              <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">
+                {settings.storeName || "EquipLoca"}
               </h1>
-              <p className="text-[11px] text-muted-foreground leading-none mt-0.5 hidden sm:block">
-                Sistema de Preços
-              </p>
+              <div className="flex items-center gap-1.5 mt-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  Painel Administrativo
+                </p>
+              </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <motion.div 
+            initial={{ x: 20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="flex items-center gap-2 flex-shrink-0"
+          >
             <Button
               variant="secondary"
               size="sm"
-              className="gap-2 hidden sm:flex"
+              className="gap-2 hidden sm:flex bg-muted/50 border border-border/50 hover:border-primary/40 transition-all font-bold"
               onClick={() => setShowImport(true)}
             >
-              <FileSpreadsheet className="w-4 h-4" />
-              <span className="hidden md:inline">Importar Planilha</span>
+              <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+              <span className="hidden md:inline">Planilha</span>
             </Button>
+            
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 text-muted-foreground hover:text-foreground"
+              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold"
               onClick={() => setShowClients(true)}
             >
-              <Users className="w-4 h-4" />
+              <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
               <span className="hidden sm:inline">Clientes</span>
               {clients.length > 0 && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
                   {clients.length}
                 </span>
               )}
             </Button>
+
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShowSettings(true)}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
             >
               <Settings className="w-4 h-4" />
             </Button>
+
+            <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
+
             <Button
               size="sm"
-              className="gap-2 font-semibold bg-primary text-primary-foreground"
+              className="gap-2 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
               onClick={() => { setEditEquipment(null); setShowForm(true); }}
             >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Novo Equipamento</span>
+              <Plus className="w-4 h-4 stroke-[3px]" />
+              <span className="hidden sm:inline">Novo Item</span>
             </Button>
-          </div>
+          </motion.div>
         </div>
       </header>
 
