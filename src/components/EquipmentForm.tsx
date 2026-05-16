@@ -262,104 +262,112 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                 />
               {/* Autocomplete suggestions */}
               {showSuggestions && hasSuggestions && (
-                <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-64 overflow-y-auto">
+                <div className="absolute z-50 top-full left-0 right-0 mt-2 bg-card border border-white/5 rounded-2xl shadow-2xl overflow-hidden max-h-72 overflow-y-auto backdrop-blur-xl">
                   {/* Tab buttons */}
-                  <div className="flex border-b border-border bg-secondary">
+                  <div className="flex border-b border-white/5 bg-muted/50 p-1 gap-1">
                     {spreadsheetSuggestions.length > 0 && (
                       <button
                         type="button"
-                        className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors ${
-                          suggestionTab === 'spreadsheet' ? 'text-primary border-b-2 border-primary bg-card' : 'text-muted-foreground hover:text-foreground'
+                        className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-all rounded-lg ${
+                          suggestionTab === 'spreadsheet' ? 'text-primary bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground'
                         }`}
                         onClick={() => setSuggestionTab('spreadsheet')}
                       >
-                        <FileSpreadsheet className="w-3 h-3" />
-                        Planilha ({spreadsheetSuggestions.length})
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        Planilha
                       </button>
                     )}
                     {catalogSuggestions.length > 0 && (
                       <button
                         type="button"
-                        className={`flex-1 flex items-center justify-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors ${
-                          suggestionTab === 'catalog' ? 'text-primary border-b-2 border-primary bg-card' : 'text-muted-foreground hover:text-foreground'
+                        className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-all rounded-lg ${
+                          suggestionTab === 'catalog' ? 'text-primary bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground'
                         }`}
                         onClick={() => setSuggestionTab('catalog')}
                       >
-                        <Package className="w-3 h-3" />
-                        Cadastrados ({catalogSuggestions.length})
+                        <Package className="w-3.5 h-3.5" />
+                        Catálogo
                       </button>
                     )}
                   </div>
 
-                  {/* Spreadsheet suggestions */}
-                  {suggestionTab === 'spreadsheet' && spreadsheetSuggestions.map((row, i) => (
-                    <button
-                      key={`sp-${row.id || i}`}
-                      type="button"
-                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors border-t border-border/30 flex items-center justify-between gap-2"
-                      onClick={() => applySuggestion(row)}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{row.name}</p>
-                        {row.code && (
-                          <p className="text-[10px] text-muted-foreground font-mono">{row.code}</p>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">
-                        R$ {row.priceDailyVal.toFixed(2)}/dia
-                      </div>
-                    </button>
-                  ))}
+                  <div className="p-1">
+                    {/* Spreadsheet suggestions */}
+                    {suggestionTab === 'spreadsheet' && spreadsheetSuggestions.map((row, i) => (
+                      <button
+                        key={`sp-${row.id || i}`}
+                        type="button"
+                        className="w-full text-left p-3 hover:bg-muted/50 transition-all rounded-xl flex items-center justify-between gap-3 group"
+                        onClick={() => applySuggestion(row)}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold truncate group-hover:text-primary transition-colors">{row.name}</p>
+                          {row.code && (
+                            <p className="text-[10px] text-muted-foreground font-mono mt-0.5 tracking-tighter opacity-60 italic">{row.code}</p>
+                          )}
+                        </div>
+                        <div className="text-[10px] font-black text-primary bg-primary/5 px-2 py-1 rounded-md border border-primary/10 whitespace-nowrap">
+                          R$ {row.priceDailyVal.toFixed(2)}
+                        </div>
+                      </button>
+                    ))}
 
-                  {/* Catalog suggestions */}
-                  {suggestionTab === 'catalog' && catalogSuggestions.map((eq) => (
-                    <button
-                      key={`cat-${eq.id}`}
-                      type="button"
-                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 transition-colors border-t border-border/30 flex items-center justify-between gap-2"
-                      onClick={() => applyCatalogSuggestion(eq)}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">{eq.name}</p>
-                        {eq.code && (
-                          <p className="text-[10px] text-muted-foreground font-mono">{eq.code}</p>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">
-                        R$ {eq.prices.daily.toFixed(2)}/dia
-                      </div>
-                    </button>
-                  ))}
+                    {/* Catalog suggestions */}
+                    {suggestionTab === 'catalog' && catalogSuggestions.map((eq) => (
+                      <button
+                        key={`cat-${eq.id}`}
+                        type="button"
+                        className="w-full text-left p-3 hover:bg-muted/50 transition-all rounded-xl flex items-center justify-between gap-3 group"
+                        onClick={() => applyCatalogSuggestion(eq)}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold truncate group-hover:text-primary transition-colors">{eq.name}</p>
+                          {eq.code && (
+                            <p className="text-[10px] text-muted-foreground font-mono mt-0.5 tracking-tighter opacity-60 italic">{eq.code}</p>
+                          )}
+                        </div>
+                        <div className="text-[10px] font-black text-primary bg-primary/5 px-2 py-1 rounded-md border border-primary/10 whitespace-nowrap">
+                          R$ {eq.prices.daily.toFixed(2)}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
-            <div>
-              <Label className="text-muted-foreground">Código</Label>
-              <Input
-                value={form.code}
-                onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
-                placeholder="Ex: 20.01.34.03.02"
-                className="mt-1 bg-secondary border-border font-mono text-sm"
-              />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Código</Label>
+                <Input
+                  value={form.code}
+                  onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
+                  placeholder="20.01..."
+                  className="h-10 bg-muted/40 border-white/5 font-mono text-xs focus:ring-primary/20 rounded-xl"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Unidade</Label>
+                <Input
+                  value={form.unit}
+                  onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                  placeholder="un, m2..."
+                  className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                />
+              </div>
             </div>
-            <div>
-              <Label className="text-muted-foreground">Categoria</Label>
+
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Categoria</Label>
               <Input
                 value={form.category}
                 onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
                 placeholder="Ex: Andaimes"
-                className="mt-1 bg-secondary border-border"
+                className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
               />
             </div>
-            <div>
-              <Label className="text-muted-foreground">Unidade</Label>
-              <Input
-                value={form.unit}
-                onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
-                placeholder="un, módulo, m²..."
-                className="mt-1 bg-secondary border-border"
-              />
-            </div>
+          </div>
+        </div>
             <div className="col-span-2">
               <Label className="text-muted-foreground">Descrição</Label>
               <Textarea
