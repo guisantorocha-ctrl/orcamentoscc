@@ -109,15 +109,17 @@ export function useEquipment() {
         applyThemeColors(s.themeColors);
       } else if (settData && settData.length === 0) {
         // Fallback for new users if trigger hasn't finished or manual creation needed
-        const { data: inserted } = await supabase
-          .from('store_settings')
-          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS }])
-          .select()
-          .single();
-        if (inserted) {
-          setSettings(rowToSettings(inserted as Record<string, unknown>));
-          setSettingsId(inserted.id as string);
-        }
+      const { data: inserted, error } = await supabase
+        .from('store_settings')
+        .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
+        .select()
+        .single();
+      if (error) {
+        console.error('Error creating default settings:', error);
+      } else if (inserted) {
+        setSettings(rowToSettings(inserted as Record<string, unknown>));
+        setSettingsId(inserted.id as string);
+      }
       }
 
       setIsLoaded(true);
