@@ -368,27 +368,28 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
             </div>
           </div>
         </div>
-            <div className="col-span-2">
-              <Label className="text-muted-foreground">Descrição</Label>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descrição</Label>
               <Textarea
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                placeholder="Descreva o equipamento, capacidade, características..."
-                className="mt-1 bg-secondary border-border resize-none"
+                placeholder="Capacidade, características, etc..."
+                className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
                 rows={3}
               />
             </div>
           </div>
 
-          {/* Prices */}
-          <div>
-            <Label className="text-muted-foreground block mb-2">Valores de Locação (R$)</Label>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-4 pt-4 border-t border-white/5">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
+              Tabela de Preços (R$)
+            </Label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {PRICE_PERIODS.map(period => (
-                <div key={period.key}>
-                  <Label className={`text-xs font-semibold price-tag ${period.colorClass} px-2 py-0.5 rounded mb-1 inline-block`}>
+                <div key={period.key} className="space-y-1.5">
+                  <div className={`text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md ${period.colorClass}`}>
                     {period.label}
-                  </Label>
+                  </div>
                   <Input
                     type="number"
                     min="0"
@@ -396,27 +397,32 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                     value={form.prices[period.key] || ''}
                     onChange={e => handlePrice(period.key, e.target.value)}
                     placeholder="0,00"
-                    className="bg-secondary border-border"
+                    className="h-10 bg-muted/40 border-white/5 font-black focus:ring-primary/20 rounded-xl text-center"
                   />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Switch
-              checked={form.available}
-              onCheckedChange={v => setForm(f => ({ ...f, available: v }))}
-            />
-            <Label className="text-muted-foreground">Disponível para locação</Label>
-          </div>
+          <div className="flex items-center justify-between pt-4 border-t border-white/5">
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={form.available}
+                onCheckedChange={v => setForm(f => ({ ...f, available: v }))}
+                className="data-[state=checked]:bg-primary"
+              />
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Disponível para locação</Label>
+            </div>
 
-          <DialogFooter className="gap-2">
-            <Button type="button" variant="secondary" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" className="bg-primary text-primary-foreground font-semibold">
-              {isEdit ? 'Salvar Alterações' : 'Cadastrar Equipamento'}
-            </Button>
-          </DialogFooter>
+            <div className="flex gap-3">
+              <Button type="button" variant="ghost" onClick={onClose} className="font-bold uppercase tracking-widest text-[10px]">
+                Cancelar
+              </Button>
+              <Button type="submit" className="bg-primary text-primary-foreground font-black uppercase tracking-tighter px-8 shadow-glow hover:scale-105 active:scale-95 transition-all rounded-xl">
+                {isEdit ? 'Salvar Alterações' : 'Criar Equipamento'}
+              </Button>
+            </div>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
