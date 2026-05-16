@@ -42,6 +42,7 @@ export interface StoreSettings {
   quoteTemplate?: string;
   themeColors?: ThemeColors;
   bgRemovalMethod?: BgRemovalMethod;
+  cardStyle?: 'modern' | 'compact' | 'minimal';
 }
 
 export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*
