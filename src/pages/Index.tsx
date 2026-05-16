@@ -119,13 +119,17 @@ export default function Index() {
     setShowForm(true);
   };
 
-  const handleSave = (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
-    if (editEquipment) {
-      updateEquipment(editEquipment.id, data);
-    } else {
-      addEquipment(data);
+  const handleSave = async (data: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      if (editEquipment) {
+        await updateEquipment(editEquipment.id, data);
+      } else {
+        await addEquipment(data);
+      }
+      setEditEquipment(null);
+    } catch (error) {
+      console.error("Error saving equipment:", error);
     }
-    setEditEquipment(null);
   };
 
   const handleCloseForm = () => {
