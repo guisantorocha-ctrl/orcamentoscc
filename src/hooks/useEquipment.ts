@@ -318,5 +318,6 @@ export function useEquipment() {
     bulkUpdatePrices,
     importEquipments,
     saveEquipments,
+    refreshData: load,
   };
 }
