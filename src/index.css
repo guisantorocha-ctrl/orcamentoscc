@@ -85,7 +85,8 @@
   }
 
   .glass-card {
-    @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-premium;
+    @apply bg-card/40 backdrop-blur-xl border border-white/10;
+    box-shadow: var(--shadow-premium);
   }
 
   .price-tag {
@@ -148,4 +149,12 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+}
+
+/* Hide Lovable badge */
+#lovable-badge,
+#lovable-badge-v2,
+[id^="lovable-badge"],
+a[href*="lovable.dev"][target="_blank"] {
+  display: none !important;
 }
