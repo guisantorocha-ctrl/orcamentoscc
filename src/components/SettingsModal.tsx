@@ -178,10 +178,14 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
     e.target.value = '';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(form);
-    onClose();
+    try {
+      await onSave(form);
+      onClose();
+    } catch (error) {
+      console.error("Error saving settings:", error);
+    }
   };
 
   const handleRestoreTemplate = () => {
