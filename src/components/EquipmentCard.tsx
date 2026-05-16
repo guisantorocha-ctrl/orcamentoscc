@@ -1,5 +1,5 @@
 import { Equipment, PRICE_PERIODS } from '@/types/equipment';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical, CheckCircle2 } from 'lucide-react';
