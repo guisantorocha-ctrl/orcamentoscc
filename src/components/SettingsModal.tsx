@@ -370,15 +370,6 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Resetar para o Design Original
               </Button>
-            </TabsContent>
-
-                className="w-full h-11 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all rounded-xl border border-dashed border-white/10"
-                onClick={handleResetAllColors}
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Resetar para o Design Original
-              </Button>
-            </TabsContent>
 
             <TabsContent value="desconto" className="space-y-6 mt-0">
               <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-2">
