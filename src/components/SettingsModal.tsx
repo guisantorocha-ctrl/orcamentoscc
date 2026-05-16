@@ -130,10 +130,39 @@ function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
 
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
+  const [newPassword, setNewPassword] = useState('');
+  const [loadingPass, setLoadingPass] = useState(false);
+  const { toast } = useToast();
+  const [userEmail, setUserEmail] = useState('');
+
+  const loadUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.email) setUserEmail(user.email);
+  };
 
   const handleOpen = (isOpen: boolean) => {
-    if (isOpen) setForm(settings);
+    if (isOpen) {
+      setForm(settings);
+      loadUser();
+    }
     else onClose();
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 6) {
+      toast({ variant: 'destructive', title: 'Senha muito curta', description: 'A senha deve ter pelo menos 6 caracteres.' });
+      return;
+    }
+    setLoadingPass(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setLoadingPass(false);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Erro ao atualizar', description: error.message });
+    } else {
+      toast({ title: 'Senha atualizada!', description: 'Sua senha de acesso foi alterada com sucesso.' });
+      setNewPassword('');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
