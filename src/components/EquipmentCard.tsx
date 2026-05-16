@@ -2,9 +2,10 @@ import { Equipment, PRICE_PERIODS } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical } from 'lucide-react';
+import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical, CheckCircle2 } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface EquipmentCardProps {
   equipment: Equipment;
