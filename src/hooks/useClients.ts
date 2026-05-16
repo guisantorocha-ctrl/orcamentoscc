@@ -28,7 +28,7 @@ export function useClients() {
     load();
   }, [user]);
 
-  const addClient = async (data: Omit<Client, 'id' | 'createdAt'>) => {
+  const addClient = useCallback(async (data: Omit<Client, 'id' | 'createdAt'>) => {
     if (!user) return null;
     try {
       const { data: inserted, error } = await supabase
@@ -53,28 +53,37 @@ export function useClients() {
       console.error('Error adding client:', error);
     }
     return null;
-  };
+  }, [user]);
 
-  const updateClient = async (id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>) => {
-    const { data: updated, error } = await supabase
-      .from('clients')
-      .update({ name: data.name, phone: data.phone, company: data.company ?? null })
-      .eq('id', id)
-      .select()
-      .single();
+  const updateClient = useCallback(async (id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>) => {
+    try {
+      const { data: updated, error } = await supabase
+        .from('clients')
+        .update({ name: data.name, phone: data.phone, company: data.company ?? null })
+        .eq('id', id)
+        .select()
+        .single();
 
-    if (!error && updated) {
-      const client = rowToClient(updated as Record<string, unknown>);
-      setClients(prev => prev.map(c => c.id === id ? client : c));
+      if (error) throw error;
+
+      if (updated) {
+        const client = rowToClient(updated as Record<string, unknown>);
+        setClients(prev => prev.map(c => c.id === id ? client : c));
+      }
+    } catch (error: any) {
+      console.error('Error updating client:', error);
     }
-  };
+  }, []);
 
-  const deleteClient = async (id: string) => {
-    const { error } = await supabase.from('clients').delete().eq('id', id);
-    if (!error) {
+  const deleteClient = useCallback(async (id: string) => {
+    try {
+      const { error } = await supabase.from('clients').delete().eq('id', id);
+      if (error) throw error;
       setClients(prev => prev.filter(c => c.id !== id));
+    } catch (error: any) {
+      console.error('Error deleting client:', error);
     }
-  };
+  }, []);
 
   return { clients, isLoaded, addClient, updateClient, deleteClient };
 }
