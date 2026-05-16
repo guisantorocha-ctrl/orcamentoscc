@@ -210,6 +210,10 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <Settings className="w-3.5 h-3.5" />
                 Geral
               </TabsTrigger>
+              <TabsTrigger value="conta" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+                <User className="w-3.5 h-3.5" />
+                Conta
+              </TabsTrigger>
               <TabsTrigger value="layout" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <LayoutGrid className="w-3.5 h-3.5" />
                 Cards
