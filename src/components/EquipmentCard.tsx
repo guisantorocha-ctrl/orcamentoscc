@@ -17,6 +17,7 @@ interface EquipmentCardProps {
   onAddToQuote: (eq: Equipment) => void;
   inQuote?: boolean;
   isDraggable?: boolean;
+  styleMode?: 'modern' | 'compact' | 'minimal';
 }
 
 export function EquipmentCard({
