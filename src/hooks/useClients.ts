@@ -18,15 +18,26 @@ export function useClients() {
   const [isLoaded, setIsLoaded] = useState(false);
   const { user } = useAuth();
 
-  useEffect(() => {
-    async function load() {
-      if (!user) return;
-      const { data } = await supabase.from('clients').select('*').order('created_at');
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase
+        .from('clients')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
       if (data) setClients(data.map(row => rowToClient(row as Record<string, unknown>)));
+    } catch (error: any) {
+      console.error('Error loading clients:', error);
+    } finally {
       setIsLoaded(true);
     }
-    load();
   }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const addClient = useCallback(async (data: Omit<Client, 'id' | 'createdAt'>) => {
     if (!user) return null;
@@ -46,7 +57,7 @@ export function useClients() {
 
       if (inserted) {
         const newClient = rowToClient(inserted as Record<string, unknown>);
-        setClients(prev => [...prev, newClient]);
+        setClients(prev => [newClient, ...prev]);
         return newClient;
       }
     } catch (error: any) {
@@ -85,5 +96,5 @@ export function useClients() {
     }
   }, []);
 
-  return { clients, isLoaded, addClient, updateClient, deleteClient };
+  return { clients, isLoaded, addClient, updateClient, deleteClient, refreshClients: load };
 }
