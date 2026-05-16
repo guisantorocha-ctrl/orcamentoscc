@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette, LayoutGrid } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 
