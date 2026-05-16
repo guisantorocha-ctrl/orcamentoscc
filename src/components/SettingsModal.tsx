@@ -301,73 +301,61 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
             </TabsContent>
 
             {/* Aba Desconto Global */}
-            <TabsContent value="desconto" className="space-y-4 mt-4">
-              <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 space-y-1">
-                <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5" />
-                  Desconto fixo para todos os equipamentos
+            <TabsContent value="desconto" className="space-y-6 mt-0">
+              <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-2">
+                <p className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2">
+                  <Tag className="w-4 h-4" />
+                  Regra de Desconto Global
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Quando ativo, os preços exibidos nos cards e nos modais de envio já refletem o desconto — sem precisar configurar por equipamento.
+                <p className="text-[11px] font-medium text-muted-foreground/80 leading-relaxed">
+                  Aplique um desconto automático em todo o catálogo. Os preços serão recalculados e exibidos com o novo valor final para o cliente.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-muted-foreground">Percentual de desconto global</Label>
-                <div className="flex items-center gap-3">
-                  <Input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={globalDiscount === 0 ? '' : globalDiscount}
-                    onChange={e => {
-                      const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
-                      setForm(f => ({ ...f, globalDiscount: v }));
-                    }}
-                    placeholder="0"
-                    className="bg-secondary border-border w-24 text-center font-mono text-lg font-bold"
-                  />
-                  <span className="text-xl font-bold text-muted-foreground">%</span>
-                  {globalDiscount > 0 && (
-                    <span className="text-sm text-primary font-semibold">Desconto ativo</span>
-                  )}
-                </div>
-                {globalDiscount > 0 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1"
-                    onClick={() => setForm(f => ({ ...f, globalDiscount: 0 }))}
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Remover desconto
-                  </Button>
-                )}
-              </div>
-
-              {/* Preview */}
-              <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
-                <p className="text-xs font-semibold text-muted-foreground mb-1">Prévia dos preços (exemplo)</p>
-                {PRICE_PERIODS.map(p => (
-                  <div key={p.key} className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">{p.label}:</span>
-                    <span className="flex items-center gap-2">
-                      {globalDiscount > 0 && (
-                        <span className="line-through text-muted-foreground">
-                          {formatCurrency(SAMPLE_PRICES[p.key], form.currency)}
-                        </span>
-                      )}
-                      <span className="font-bold text-foreground">
-                        {formatCurrency(discounted(SAMPLE_PRICES[p.key]), form.currency)}
-                      </span>
-                      {globalDiscount > 0 && (
-                        <span className="text-primary text-[10px] font-semibold">−{globalDiscount}%</span>
-                      )}
-                    </span>
+              <div className="flex items-center gap-6 p-6 bg-muted/20 rounded-2xl border border-white/5">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Percentual (%)</Label>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={globalDiscount === 0 ? '' : globalDiscount}
+                      onChange={e => {
+                        const v = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+                        setForm(f => ({ ...f, globalDiscount: v }));
+                      }}
+                      placeholder="0"
+                      className="h-14 bg-card border-white/10 w-28 text-center font-black text-2xl focus:ring-primary/20 rounded-xl"
+                    />
+                    <span className="text-2xl font-black text-muted-foreground/40">%</span>
                   </div>
-                ))}
+                </div>
+                
+                <div className="flex-1 space-y-3">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 text-center">Simulação de Impacto</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {PRICE_PERIODS.slice(0, 2).map(p => (
+                      <div key={p.key} className="p-2 bg-card/40 rounded-xl border border-white/5 text-center">
+                        <p className="text-[9px] font-bold text-muted-foreground uppercase">{p.label}</p>
+                        <p className="text-xs font-black text-primary">{formatCurrency(discounted(SAMPLE_PRICES[p.key]), form.currency)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {globalDiscount > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full h-10 font-bold text-[10px] uppercase tracking-widest text-destructive hover:text-destructive hover:bg-destructive/5 gap-2"
+                  onClick={() => setForm(f => ({ ...f, globalDiscount: 0 }))}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Zerar Desconto Global
+                </Button>
+              )}
             </TabsContent>
 
             {/* Aba Mensagem Avulsa */}
