@@ -88,6 +88,7 @@ export function useEquipment() {
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { user } = useAuth();
 
   const load = useCallback(async () => {
@@ -204,6 +205,7 @@ export function useEquipment() {
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
+    setIsSaving(true);
     try {
       const merged = { ...settings, ...data };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -236,6 +238,9 @@ export function useEquipment() {
       applyThemeColors(merged.themeColors);
     } catch (error: any) {
       console.error('Error updating settings:', error);
+      throw error;
+    } finally {
+      setIsSaving(false);
     }
   }, [settings, settingsId, user]);
 
@@ -319,5 +324,6 @@ export function useEquipment() {
     importEquipments,
     saveEquipments,
     refreshData: load,
+    isSaving,
   };
 }
