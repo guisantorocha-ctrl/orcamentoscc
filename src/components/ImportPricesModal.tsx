@@ -37,7 +37,7 @@ const NAME_ALIASES = ['nome', 'equipamento', 'produto', 'item', 'descrição', '
 const CODE_ALIASES = ['codigo', 'código', 'cod', 'code', 'ref', 'referencia', 'referência'];
 
 function normalizeHeader(h: string): string {
-  return h.toLowerCase().trim()
+  return String(h ?? '').toLowerCase().trim()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // remove accents
     .replace(/[^\w\s]/g, '').trim();
 }
