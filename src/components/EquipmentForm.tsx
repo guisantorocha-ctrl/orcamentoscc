@@ -174,77 +174,92 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       />
     )}
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg bg-card border-border max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
+      <DialogContent className="max-w-2xl bg-card border-white/5 rounded-3xl p-0 overflow-hidden shadow-2xl">
+        <DialogHeader className="p-6 pb-2">
+          <DialogTitle className="text-2xl font-black italic uppercase tracking-tight text-foreground flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <Package className="w-6 h-6" />
+            </div>
             {isEdit ? 'Editar Equipamento' : 'Novo Equipamento'}
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Image upload */}
-          <div>
-            <Label className="text-muted-foreground mb-2 block">Foto do Equipamento</Label>
-            <div
-              className="relative h-36 rounded-lg border-2 border-dashed border-border bg-secondary flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors overflow-hidden"
-              onClick={() => !form.image && fileRef.current?.click()}
-            >
-              {form.image ? (
-                <>
-                  <img src={form.image} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
+        <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {/* Image upload */}
+            <div className="md:col-span-5 space-y-3">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                Visual do Item
+              </Label>
+              <div
+                className="group relative h-56 rounded-2xl border-2 border-dashed border-white/5 bg-muted/30 flex items-center justify-center cursor-pointer hover:border-primary/40 hover:bg-muted/50 transition-all overflow-hidden"
+                onClick={() => !form.image && fileRef.current?.click()}
+              >
+                {form.image ? (
+                  <>
+                    <img src={form.image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-sm">
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="bg-primary font-bold rounded-full h-8"
+                        onClick={e => { e.stopPropagation(); handleEditExisting(); }}
+                      >
+                        <Pencil className="w-3.5 h-3.5 mr-1.5" /> Editar
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="font-bold rounded-full h-8"
+                        onClick={e => { e.stopPropagation(); fileRef.current?.click(); }}
+                      >
+                        <ImagePlus className="w-3.5 h-3.5 mr-1.5" /> Trocar
+                      </Button>
+                    </div>
                     <button
                       type="button"
-                      className="flex items-center gap-1 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
-                      onClick={e => { e.stopPropagation(); handleEditExisting(); }}
+                      className="absolute top-3 right-3 bg-destructive/90 hover:bg-destructive rounded-full p-1.5 text-white shadow-lg transition-transform hover:rotate-90"
+                      onClick={e => { e.stopPropagation(); setForm(f => ({ ...f, image: null })); }}
                     >
-                      <Pencil className="w-3 h-3" /> Editar
+                      <X className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 bg-secondary text-secondary-foreground text-xs font-semibold px-3 py-1.5 rounded-full"
-                      onClick={e => { e.stopPropagation(); fileRef.current?.click(); }}
-                    >
-                      <ImagePlus className="w-3 h-3" /> Trocar
-                    </button>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-3 text-muted-foreground/40 group-hover:text-primary/60 transition-colors">
+                    <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center border border-white/5 group-hover:border-primary/20 shadow-inner">
+                      <ImagePlus className="w-8 h-8" />
+                    </div>
+                    <div className="text-center">
+                      <span className="text-[11px] font-black uppercase tracking-widest block">Adicionar Foto</span>
+                      <span className="text-[9px] font-bold opacity-60 block mt-1">IA Remove Fundo</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="absolute top-2 right-2 bg-destructive rounded-full p-1 text-destructive-foreground"
-                    onClick={e => { e.stopPropagation(); setForm(f => ({ ...f, image: null })); }}
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </>
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <ImagePlus className="w-8 h-8" />
-                  <span className="text-sm">Clique para adicionar foto</span>
-                  <span className="text-xs opacity-60">Fundo removido automaticamente</span>
-                </div>
-              )}
+                )}
+              </div>
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
             </div>
-            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2 relative" ref={suggestionsRef}>
-              <Label className="text-muted-foreground">Nome do Equipamento *</Label>
-              <Input
-                value={form.name}
-                onChange={e => {
-                  setForm(f => ({ ...f, name: e.target.value }));
-                  if (!isEdit && e.target.value.trim().length >= 2) setShowSuggestions(true);
-                  else setShowSuggestions(false);
-                }}
-                onFocus={() => {
-                  if (!isEdit && form.name.trim().length >= 2 && hasSuggestions) setShowSuggestions(true);
-                }}
-                placeholder="Ex: Andaime Tubular"
-                className="mt-1 bg-secondary border-border"
-                required
-                autoComplete="off"
-              />
+            <div className="md:col-span-7 space-y-4">
+              <div className="relative" ref={suggestionsRef}>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                  Identificação *
+                </Label>
+                <Input
+                  value={form.name}
+                  onChange={e => {
+                    setForm(f => ({ ...f, name: e.target.value }));
+                    if (!isEdit && e.target.value.trim().length >= 2) setShowSuggestions(true);
+                    else setShowSuggestions(false);
+                  }}
+                  onFocus={() => {
+                    if (!isEdit && form.name.trim().length >= 2 && hasSuggestions) setShowSuggestions(true);
+                  }}
+                  placeholder="Ex: Andaime Tubular 1.0m"
+                  className="mt-1 h-11 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                  required
+                  autoComplete="off"
+                />
               {/* Autocomplete suggestions */}
               {showSuggestions && hasSuggestions && (
                 <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-lg shadow-lg overflow-hidden max-h-64 overflow-y-auto">
