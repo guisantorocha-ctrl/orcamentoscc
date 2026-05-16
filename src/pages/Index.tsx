@@ -329,7 +329,7 @@ export default function Index() {
                   key={style.id}
                   variant="ghost"
                   size="icon"
-                  onClick={() => updateSettings({ cardStyle: style.id as any })}
+                  onClick={() => updateSettings({ cardStyle: style.id as StoreSettings['cardStyle'] })}
                   className={cn(
                     "w-12 h-full rounded-xl transition-all",
                     (settings.cardStyle || 'modern') === style.id 
