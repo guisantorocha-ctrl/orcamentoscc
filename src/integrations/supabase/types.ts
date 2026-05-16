@@ -58,6 +58,7 @@ export type Database = {
           sort_order: number | null
           unit: string | null
           updated_at: string | null
+          user_id: string | null
         }
         Insert: {
           available?: boolean | null
@@ -75,6 +76,7 @@ export type Database = {
           sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
+          user_id?: string | null
         }
         Update: {
           available?: boolean | null
@@ -92,6 +94,7 @@ export type Database = {
           sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
