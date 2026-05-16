@@ -63,7 +63,7 @@ export function EquipmentCard({
         </div>
       )}
       
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
       {!equipment.available && (
         <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
@@ -74,7 +74,7 @@ export function EquipmentCard({
       )}
 
       <div className="absolute top-3 left-3 flex flex-col gap-2">
-        <Badge variant="secondary" className="glass text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-white/10">
+        <Badge variant="secondary" className="bg-white/80 dark:bg-black/60 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-none shadow-sm">
           {equipment.category}
         </Badge>
         {hasDiscount && (
