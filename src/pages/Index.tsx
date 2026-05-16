@@ -14,7 +14,8 @@ import { CategorySidebar } from '@/components/CategorySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles
+  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
+  LayoutGrid, List, Grid3X3
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -267,29 +268,55 @@ export default function Index() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
-          className="flex flex-col items-center"
+          className="flex flex-col items-center gap-4"
         >
-          <div className="relative w-full max-w-2xl group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
-            <Input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Pesquisar por nome, código ou categoria..."
-              className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-lg"
-            />
-            <AnimatePresence>
-              {search && (
-                <motion.button
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  onClick={() => setSearch('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          <div className="flex w-full max-w-2xl gap-2">
+            <div className="relative flex-1 group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+              <Input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Pesquisar por nome, código ou categoria..."
+                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-lg"
+              />
+              <AnimatePresence>
+                {search && (
+                  <motion.button
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    onClick={() => setSearch('')}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <Plus className="w-5 h-5 rotate-45" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14">
+              {[
+                { id: 'modern', icon: Grid3X3, label: 'Moderno' },
+                { id: 'compact', icon: List, label: 'Compacto' },
+                { id: 'minimal', icon: LayoutGrid, label: 'Mínimo' }
+              ].map((style) => (
+                <Button
+                  key={style.id}
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => updateSettings({ cardStyle: style.id as any })}
+                  className={cn(
+                    "w-12 h-full rounded-xl transition-all",
+                    (settings.cardStyle || 'modern') === style.id 
+                      ? "bg-primary text-primary-foreground shadow-glow" 
+                      : "text-muted-foreground hover:bg-white/5"
+                  )}
+                  title={style.label}
                 >
-                  <Plus className="w-5 h-5 rotate-45" />
-                </motion.button>
-              )}
-            </AnimatePresence>
+                  <style.icon className="w-5 h-5" />
+                </Button>
+              ))}
+            </div>
           </div>
 
           {categoryFilter && (
