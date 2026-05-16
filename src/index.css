@@ -85,7 +85,8 @@
   }
 
   .glass-card {
-    @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-premium;
+    @apply bg-card/40 backdrop-blur-xl border border-white/10;
+    box-shadow: var(--shadow-premium);
   }
 
   .price-tag {
