@@ -7,7 +7,22 @@ const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Locadora de Equipamentos',
   whatsappNumber: '',
   currency: 'R$',
+  globalDiscount: 0,
+  bgRemovalMethod: 'removebg',
+  cardStyle: 'modern',
 };
+
+function defaultSettingsRow(userId: string) {
+  return {
+    user_id: userId,
+    store_name: DEFAULT_SETTINGS.storeName,
+    whatsapp_number: DEFAULT_SETTINGS.whatsappNumber,
+    currency: DEFAULT_SETTINGS.currency,
+    global_discount: DEFAULT_SETTINGS.globalDiscount ?? 0,
+    bg_removal_method: DEFAULT_SETTINGS.bgRemovalMethod ?? 'removebg',
+    card_style: DEFAULT_SETTINGS.cardStyle ?? 'modern',
+  };
+}
 
 // Map DB row → Equipment
 function rowToEquipment(row: Record<string, unknown>): Equipment {
@@ -119,7 +134,7 @@ export function useEquipment() {
       } else if (settData && settData.length === 0) {
         const { data: inserted, error: insertError } = await supabase
           .from('store_settings')
-          .insert([{ user_id: user.id, ...DEFAULT_SETTINGS, card_style: 'modern' }])
+          .insert([defaultSettingsRow(user.id) as any])
           .select()
           .single();
         if (insertError) throw insertError;
