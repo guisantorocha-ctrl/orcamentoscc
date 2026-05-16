@@ -397,6 +397,7 @@ export default function Index() {
                       onAddToQuote={handleAddToQuote}
                       inQuote={quoteEquipmentIds.has(eq.id)}
                       isDraggable={!isDragDisabled}
+                      styleMode={settings.cardStyle || 'modern'}
                     />
                   ))}
                 </div>
