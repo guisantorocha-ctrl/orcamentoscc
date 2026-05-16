@@ -14,7 +14,8 @@ import { CategorySidebar } from '@/components/CategorySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles
+  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
+  LayoutGrid, List, Grid3X3
 } from 'lucide-react';
 import {
   AlertDialog,
