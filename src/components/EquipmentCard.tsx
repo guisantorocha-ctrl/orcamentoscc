@@ -2,9 +2,10 @@ import { Equipment, PRICE_PERIODS } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical } from 'lucide-react';
+import { Pencil, Trash2, MessageCircle, Package, ClipboardList, GripVertical, CheckCircle2 } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface EquipmentCardProps {
   equipment: Equipment;
@@ -43,53 +44,76 @@ export function EquipmentCard({
   };
 
   return (
-    <div
+    <motion.div
       ref={setNodeRef}
       style={style}
-      className="card-equipment rounded-xl overflow-hidden flex flex-col"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      layout
+      className="card-equipment group rounded-2xl overflow-hidden flex flex-col h-full"
     >
       {/* Image area */}
-      <div className="relative h-44 bg-secondary flex items-center justify-center overflow-hidden">
+      <div className="relative h-48 bg-muted flex items-center justify-center overflow-hidden">
         {equipment.image ? (
           <img
             src={equipment.image}
             alt={equipment.name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <Package className="w-12 h-12 opacity-30" />
-            <span className="text-xs opacity-50">Sem imagem</span>
+          <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
+            <Package className="w-16 h-16" />
+            <span className="text-[10px] font-medium uppercase tracking-tighter">Sem imagem</span>
           </div>
         )}
+        
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+
         {!equipment.available && (
-          <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
-            <span className="text-destructive font-bold text-sm uppercase tracking-widest">Indisponível</span>
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
+            <Badge variant="destructive" className="font-bold px-3 py-1 text-[10px] uppercase tracking-widest shadow-lg">
+              Indisponível
+            </Badge>
           </div>
         )}
-        <div className="absolute top-2 left-2 flex items-center gap-1">
-          <Badge variant="secondary" className="text-xs bg-background/80 border border-border/50 text-muted-foreground">
+
+        <div className="absolute top-3 left-3 flex flex-col gap-2">
+          <Badge variant="secondary" className="glass text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-white/10">
             {equipment.category}
           </Badge>
           {hasDiscount && (
-            <Badge className="text-[10px] bg-primary text-primary-foreground border-0 px-1.5 py-0.5">
-              −{globalDiscount}%
-            </Badge>
+            <motion.div
+              initial={{ x: -10, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              className="bg-primary text-primary-foreground text-[10px] font-black rounded-md px-2 py-0.5 shadow-glow inline-flex items-center"
+            >
+              −{globalDiscount}% OFF
+            </motion.div>
           )}
         </div>
-        {inQuote && (
-          <div className="absolute top-2 right-2">
-            <Badge className="text-[10px] bg-primary text-primary-foreground border-0 px-1.5 py-0.5">
-              No orçamento
-            </Badge>
-          </div>
-        )}
-        {/* Drag handle — only shown when drag is enabled */}
+
+        <AnimatePresence>
+          {inQuote && (
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+              className="absolute top-3 right-3"
+            >
+              <Badge className="bg-emerald-500 text-white border-0 px-2 py-1 shadow-lg flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" />
+                <span className="text-[10px] font-bold uppercase tracking-tighter">No orçamento</span>
+              </Badge>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {isDraggable && (
           <div
             {...attributes}
             {...listeners}
-            className="absolute bottom-2 right-2 p-1.5 rounded-md bg-background/70 border border-border/50 text-muted-foreground cursor-grab active:cursor-grabbing hover:text-foreground transition-colors touch-none"
+            className="absolute bottom-3 right-3 p-2 rounded-xl glass border-white/10 text-white/70 cursor-grab active:cursor-grabbing hover:text-white hover:bg-white/20 transition-all touch-none shadow-xl"
             title="Arrastar para reordenar"
           >
             <GripVertical className="w-4 h-4" />
@@ -98,10 +122,14 @@ export function EquipmentCard({
       </div>
 
       {/* Content */}
-      <div className="p-4 flex flex-col gap-3 flex-1">
-        <div>
-          <h3 className="text-lg font-bold leading-tight text-foreground">{equipment.name}</h3>
-          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{equipment.description}</p>
+      <div className="p-5 flex flex-col gap-4 flex-1">
+        <div className="space-y-1.5">
+          <h3 className="text-xl font-bold leading-none text-foreground tracking-tight group-hover:text-primary transition-colors">
+            {equipment.name}
+          </h3>
+          <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2 min-h-[32px]">
+            {equipment.description || "Nenhuma descrição informada."}
+          </p>
         </div>
 
         {/* Price grid */}
@@ -110,65 +138,76 @@ export function EquipmentCard({
             const original = equipment.prices[period.key];
             const final = discounted(original);
             return (
-              <div key={period.key} className={`price-tag ${period.colorClass}`}>
-                <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{period.label}</div>
-                {hasDiscount ? (
-                  <>
-                    <div className="text-[10px] line-through opacity-50 leading-none mt-0.5">
+              <div key={period.key} className={`price-tag flex flex-col items-center justify-center ${period.colorClass}`}>
+                <span className="text-[9px] font-bold uppercase tracking-[0.1em] opacity-70 mb-1">{period.label}</span>
+                <div className="flex flex-col items-center">
+                  {hasDiscount ? (
+                    <>
+                      <span className="text-[10px] line-through opacity-40 leading-none">
+                        {formatCurrency(original, currency)}
+                      </span>
+                      <span className="text-sm font-black tracking-tight">
+                        {formatCurrency(final, currency)}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-sm font-black tracking-tight">
                       {formatCurrency(original, currency)}
-                    </div>
-                    <div className="text-sm font-bold">
-                      {formatCurrency(final, currency)}
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-sm font-bold mt-0.5">
-                    {formatCurrency(original, currency)}
-                  </div>
-                )}
-                <div className="text-[10px] opacity-60">/{equipment.unit}</div>
+                    </span>
+                  )}
+                </div>
+                <span className="text-[9px] font-medium opacity-50 mt-0.5">/{equipment.unit}</span>
               </div>
             );
           })}
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 pt-1 border-t border-border/50">
+        <div className="flex gap-2 pt-3 border-t border-border/40">
           <Button
             size="sm"
-            className="flex-1 btn-whatsapp font-semibold"
+            className="flex-1 btn-whatsapp font-bold h-9 shadow-sm"
             onClick={() => onWhatsApp(equipment)}
           >
-            <MessageCircle className="w-4 h-4 mr-1.5" />
+            <MessageCircle className="w-4 h-4 mr-2" />
             WhatsApp
           </Button>
-          <Button
-            size="sm"
-            variant={inQuote ? 'default' : 'secondary'}
-            onClick={() => onAddToQuote(equipment)}
-            className={`px-3 ${inQuote ? 'bg-primary/20 text-primary border border-primary/40 hover:bg-primary/30' : ''}`}
-            title="Adicionar ao orçamento"
-          >
-            <ClipboardList className="w-4 h-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => onEdit(equipment)}
-            className="px-3"
-          >
-            <Pencil className="w-4 h-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => onDelete(equipment.id)}
-            className="px-3"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
+          
+          <div className="flex gap-1.5">
+            <Button
+              size="icon"
+              variant={inQuote ? 'default' : 'secondary'}
+              onClick={() => onAddToQuote(equipment)}
+              className={`h-9 w-9 rounded-xl transition-all ${
+                inQuote 
+                  ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/30' 
+                  : 'bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30'
+              }`}
+              title={inQuote ? "Remover do orçamento" : "Adicionar ao orçamento"}
+            >
+              <ClipboardList className="w-4 h-4" />
+            </Button>
+            
+            <Button
+              size="icon"
+              variant="secondary"
+              onClick={() => onEdit(equipment)}
+              className="h-9 w-9 rounded-xl bg-muted/50 border border-border/50 hover:bg-muted hover:border-primary/30 transition-all"
+            >
+              <Pencil className="w-4 h-4" />
+            </Button>
+            
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => onDelete(equipment.id)}
+              className="h-9 w-9 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

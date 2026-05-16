@@ -13,7 +13,7 @@ import { QuoteModal } from '@/components/QuoteModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter,
+  Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -40,6 +40,7 @@ import {
   SortableContext,
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Index() {
   const {
@@ -162,8 +163,14 @@ export default function Index() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-muted-foreground animate-pulse">Carregando...</div>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
+        <div className="relative">
+          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+          <div className="absolute inset-0 blur-xl bg-primary/20 rounded-full animate-pulse" />
+        </div>
+        <div className="text-muted-foreground font-medium animate-pulse tracking-wide uppercase text-[10px]">
+          Iniciando sistema...
+        </div>
       </div>
     );
   }
@@ -171,235 +178,291 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+      <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <motion.div 
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="flex items-center gap-4 min-w-0"
+          >
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: 'var(--gradient-brand)' }}>
-              <Package className="w-5 h-5 text-[hsl(var(--primary-foreground))]" />
+              <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Package className="w-6 h-6 text-primary-foreground relative z-10" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-extrabold leading-none truncate">
-                {settings.storeName}
+              <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">
+                {settings.storeName || "EquipLoca"}
               </h1>
-              <p className="text-[11px] text-muted-foreground leading-none mt-0.5 hidden sm:block">
-                Sistema de Preços
-              </p>
+              <div className="flex items-center gap-1.5 mt-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  Painel Administrativo
+                </p>
+              </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <motion.div 
+            initial={{ x: 20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            className="flex items-center gap-2 flex-shrink-0"
+          >
             <Button
               variant="secondary"
               size="sm"
-              className="gap-2 hidden sm:flex"
+              className="gap-2 hidden sm:flex bg-muted/50 border border-border/50 hover:border-primary/40 transition-all font-bold"
               onClick={() => setShowImport(true)}
             >
-              <FileSpreadsheet className="w-4 h-4" />
-              <span className="hidden md:inline">Importar Planilha</span>
+              <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+              <span className="hidden md:inline">Planilha</span>
             </Button>
+            
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 text-muted-foreground hover:text-foreground"
+              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold"
               onClick={() => setShowClients(true)}
             >
-              <Users className="w-4 h-4" />
+              <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
               <span className="hidden sm:inline">Clientes</span>
               {clients.length > 0 && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
                   {clients.length}
                 </span>
               )}
             </Button>
+
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShowSettings(true)}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
             >
               <Settings className="w-4 h-4" />
             </Button>
+
+            <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
+
             <Button
               size="sm"
-              className="gap-2 font-semibold bg-primary text-primary-foreground"
+              className="gap-2 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
               onClick={() => { setEditEquipment(null); setShowForm(true); }}
             >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Novo Equipamento</span>
+              <Plus className="w-4 h-4 stroke-[3px]" />
+              <span className="hidden sm:inline">Novo Item</span>
             </Button>
-          </div>
+          </motion.div>
         </div>
       </header>
 
       {/* Toolbar */}
-      <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
-        <div className="flex gap-2 items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+        <motion.div 
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between"
+        >
+          <div className="relative w-full md:max-w-md group">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar equipamentos..."
-              className="pl-9 bg-secondary border-border"
+              placeholder="Pesquisar por nome, código ou categoria..."
+              className="pl-10 h-11 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-xl shadow-inner"
             />
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="gap-1 sm:hidden"
-            onClick={() => setShowImport(true)}
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Category filters */}
-        {categories.length > 0 && (
-          <div className="space-y-2">
-            <button
-              onClick={() => setShowCategories(prev => !prev)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary text-muted-foreground hover:text-foreground transition-all"
-            >
-              <Filter className="w-4 h-4" />
-              Categorias
-              {categoryFilter && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
-                  {categoryFilter}
-                </span>
+            <AnimatePresence>
+              {search && (
+                <motion.button
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <Plus className="w-4 h-4 rotate-45" />
+                </motion.button>
               )}
-            </button>
-            {showCategories && (
-              <div className="flex gap-2 flex-wrap">
-                <button
-                  onClick={() => setCategoryFilter('')}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                    !categoryFilter
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground'
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto scrollbar-hide pb-2 md:pb-0">
+            <Button
+              variant={!categoryFilter ? 'default' : 'secondary'}
+              size="sm"
+              onClick={() => setCategoryFilter('')}
+              className={`rounded-full px-4 h-9 font-bold transition-all ${
+                !categoryFilter ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
+              }`}
+            >
+              Todos
+            </Button>
+            {categories.map((cat, i) => (
+              <motion.div
+                key={cat}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + (i * 0.05) }}
+              >
+                <Button
+                  variant={categoryFilter === cat ? 'default' : 'secondary'}
+                  size="sm"
+                  onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
+                  className={`rounded-full px-4 h-9 font-bold transition-all whitespace-nowrap ${
+                    categoryFilter === cat ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
                   }`}
                 >
-                  Todos ({equipments.length})
-                </button>
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                      categoryFilter === cat
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {cat} ({equipments.filter(e => e.category === cat).length})
-                  </button>
-                ))}
+                  {cat}
+                </Button>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Drag hint */}
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-3">
+            {!isDragDisabled && equipments.length > 1 && (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+                Arraste para reordenar
+              </motion.div>
+            )}
+            {isDragDisabled && equipments.length > 1 && (
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest">
+                <Search className="w-3.5 h-3.5" />
+                Busca ativa (reordenar desativado)
               </div>
             )}
           </div>
-        )}
-
-        {/* Drag hint */}
-        {!isDragDisabled && equipments.length > 1 && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
-            <GripVertical className="w-3.5 h-3.5" />
-            Arraste pelo ícone nos cards para reordenar
-          </div>
-        )}
-        {isDragDisabled && equipments.length > 1 && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
-            <GripVertical className="w-3.5 h-3.5" />
-            Limpe a busca para poder reordenar
-          </div>
-        )}
+          
+          {filtered.length > 0 && (
+            <div className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+              Mostrando {filtered.length} de {equipments.length} itens
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-4 pb-28">
-        {filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <Package className="w-16 h-16 mx-auto text-muted-foreground opacity-20 mb-4" />
-            <p className="text-muted-foreground text-lg font-semibold">
-              {search || categoryFilter ? 'Nenhum equipamento encontrado' : 'Nenhum equipamento cadastrado'}
-            </p>
-            {!search && !categoryFilter && (
-              <Button
-                className="mt-4 bg-primary text-primary-foreground gap-2 font-semibold"
-                onClick={() => setShowForm(true)}
-              >
-                <Plus className="w-4 h-4" />
-                Cadastrar primeiro equipamento
-              </Button>
-            )}
-          </div>
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={filtered.map(e => e.id)}
-              strategy={rectSortingStrategy}
+      <main className="max-w-7xl mx-auto px-4 pb-32">
+        <AnimatePresence mode="popLayout">
+          {filtered.length === 0 ? (
+            <motion.div 
+              key="empty"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="text-center py-24 flex flex-col items-center justify-center"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {filtered.map(eq => (
-                  <EquipmentCard
-                    key={eq.id}
-                    equipment={eq}
-                    currency={settings.currency}
-                    globalDiscount={settings.globalDiscount ?? 0}
-                    onEdit={handleEdit}
-                    onDelete={id => setDeleteId(id)}
-                    onWhatsApp={setWhatsAppEq}
-                    onAddToQuote={handleAddToQuote}
-                    inQuote={quoteEquipmentIds.has(eq.id)}
-                    isDraggable={!isDragDisabled}
-                  />
-                ))}
+              <div className="relative mb-6">
+                <Package className="w-24 h-24 text-muted-foreground/10" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Sparkles className="w-8 h-8 text-primary/40 animate-pulse" />
+                </div>
               </div>
-            </SortableContext>
-          </DndContext>
-        )}
+              <h3 className="text-xl font-black text-foreground uppercase italic tracking-tight mb-2">
+                {search || categoryFilter ? 'Nenhum resultado' : 'Catálogo Vazio'}
+              </h3>
+              <p className="text-muted-foreground text-sm max-w-xs mx-auto mb-8 font-medium">
+                {search || categoryFilter 
+                  ? 'Não encontramos itens que correspondam aos filtros aplicados.' 
+                  : 'Comece adicionando itens ao seu catálogo para gerenciar preços e orçamentos.'}
+              </p>
+              {!search && !categoryFilter && (
+                <Button
+                  className="bg-primary text-primary-foreground gap-2 font-black uppercase tracking-tighter px-8 h-12 shadow-glow rounded-xl hover:scale-105 active:scale-95 transition-all"
+                  onClick={() => setShowForm(true)}
+                >
+                  <Plus className="w-5 h-5 stroke-[3px]" />
+                  Criar Primeiro Item
+                </Button>
+              )}
+            </motion.div>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={filtered.map(e => e.id)}
+                strategy={rectSortingStrategy}
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {filtered.map(eq => (
+                    <EquipmentCard
+                      key={eq.id}
+                      equipment={eq}
+                      currency={settings.currency}
+                      globalDiscount={settings.globalDiscount ?? 0}
+                      onEdit={handleEdit}
+                      onDelete={id => setDeleteId(id)}
+                      onWhatsApp={setWhatsAppEq}
+                      onAddToQuote={handleAddToQuote}
+                      inQuote={quoteEquipmentIds.has(eq.id)}
+                      isDraggable={!isDragDisabled}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Floating quote bar */}
-      {quoteItems.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 pointer-events-none">
-          <div
-            className="max-w-lg mx-auto bg-card border border-primary/40 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 pointer-events-auto"
-            style={{ boxShadow: 'var(--shadow-glow), var(--shadow-card)' }}
+      <AnimatePresence>
+        {quoteItems.length > 0 && (
+          <motion.div 
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pointer-events-none"
           >
-            <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0">
-              <ClipboardList className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold leading-none">
-                {quoteItems.length} {quoteItems.length === 1 ? 'item' : 'itens'} no orçamento
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Total: <span className="font-semibold text-foreground">{formatCurrency(quoteTotal, settings.currency)}</span>
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="flex-shrink-0 text-muted-foreground"
-              onClick={() => setQuoteItems([])}
+            <div
+              className="max-w-2xl mx-auto glass-card rounded-2xl p-2.5 flex items-center gap-4 pointer-events-auto border-primary/20"
             >
-              Limpar
-            </Button>
-            <Button
-              size="sm"
-              className="flex-shrink-0 bg-primary text-primary-foreground font-semibold gap-2"
-              onClick={() => setShowQuote(true)}
-            >
-              <ClipboardList className="w-4 h-4" />
-              Ver Orçamento
-            </Button>
-          </div>
-        </div>
-      )}
+              <div className="flex items-center gap-3 flex-1 pl-2">
+                <div className="w-11 h-11 rounded-xl bg-primary shadow-glow flex items-center justify-center flex-shrink-0">
+                  <ClipboardList className="w-6 h-6 text-primary-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-black italic uppercase tracking-tighter text-foreground leading-none">
+                    {quoteItems.length} {quoteItems.length === 1 ? 'item selecionado' : 'itens selecionados'}
+                  </p>
+                  <p className="text-[11px] font-bold text-muted-foreground mt-1 uppercase tracking-widest">
+                    Subtotal: <span className="text-primary">{formatCurrency(quoteTotal, settings.currency)}</span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-11 px-4 font-bold text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+                  onClick={() => setQuoteItems([])}
+                >
+                  Limpar
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-11 px-6 bg-primary text-primary-foreground font-black uppercase tracking-tighter shadow-glow hover:scale-105 active:scale-95 transition-all rounded-xl gap-2"
+                  onClick={() => setShowQuote(true)}
+                >
+                  Ver Orçamento
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modals */}
       <EquipmentForm
