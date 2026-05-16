@@ -21,7 +21,7 @@ export type Database = {
           id: string
           name: string
           phone: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           company?: string | null
@@ -29,7 +29,7 @@ export type Database = {
           id?: string
           name: string
           phone?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Update: {
           company?: string | null
@@ -37,7 +37,7 @@ export type Database = {
           id?: string
           name?: string
           phone?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -108,7 +108,7 @@ export type Database = {
           price_daily: number | null
           price_monthly: number | null
           price_weekly: number | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           code?: string | null
@@ -119,7 +119,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
-          user_id?: string | null
+          user_id?: string
         }
         Update: {
           code?: string | null
@@ -130,7 +130,7 @@ export type Database = {
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -147,7 +147,7 @@ export type Database = {
           store_name: string | null
           theme_colors: Json | null
           updated_at: string | null
-          user_id: string | null
+          user_id: string
           whatsapp_number: string | null
         }
         Insert: {
@@ -162,7 +162,7 @@ export type Database = {
           store_name?: string | null
           theme_colors?: Json | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id?: string
           whatsapp_number?: string | null
         }
         Update: {
@@ -177,7 +177,7 @@ export type Database = {
           store_name?: string | null
           theme_colors?: Json | null
           updated_at?: string | null
-          user_id?: string | null
+          user_id?: string
           whatsapp_number?: string | null
         }
         Relationships: []
