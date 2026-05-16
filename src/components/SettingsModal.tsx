@@ -7,7 +7,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
-import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette, LayoutGrid } from 'lucide-react';
+import { Settings, MessageCircle, RotateCcw, Tag, ClipboardList, Palette, LayoutGrid, User, Mail, Lock, ShieldCheck } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 
@@ -128,10 +130,39 @@ function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
 
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
+  const [newPassword, setNewPassword] = useState('');
+  const [loadingPass, setLoadingPass] = useState(false);
+  const { toast } = useToast();
+  const [userEmail, setUserEmail] = useState('');
+
+  const loadUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.email) setUserEmail(user.email);
+  };
 
   const handleOpen = (isOpen: boolean) => {
-    if (isOpen) setForm(settings);
+    if (isOpen) {
+      setForm(settings);
+      loadUser();
+    }
     else onClose();
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 6) {
+      toast({ variant: 'destructive', title: 'Senha muito curta', description: 'A senha deve ter pelo menos 6 caracteres.' });
+      return;
+    }
+    setLoadingPass(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setLoadingPass(false);
+    if (error) {
+      toast({ variant: 'destructive', title: 'Erro ao atualizar', description: error.message });
+    } else {
+      toast({ title: 'Senha atualizada!', description: 'Sua senha de acesso foi alterada com sucesso.' });
+      setNewPassword('');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -178,6 +209,10 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Settings className="w-3.5 h-3.5" />
                 Geral
+              </TabsTrigger>
+              <TabsTrigger value="conta" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+                <User className="w-3.5 h-3.5" />
+                Conta
               </TabsTrigger>
               <TabsTrigger value="layout" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -254,6 +289,49 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                       )}
                     </button>
                   ))}
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="conta" className="space-y-6 mt-0">
+              <div className="space-y-6">
+                <div className="p-4 bg-muted/20 rounded-2xl border border-white/5 space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <Mail className="w-3 h-3" /> E-mail de Acesso
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      value={userEmail}
+                      readOnly
+                      disabled
+                      className="h-11 bg-muted/10 border-white/5 font-bold opacity-60 rounded-xl cursor-not-allowed"
+                    />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 shadow-sm" title="E-mail verificado">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-muted/20 rounded-2xl border border-white/5 space-y-4">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                    <Lock className="w-3 h-3" /> Alterar Senha
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Input
+                      type="password"
+                      placeholder="Nova senha (min. 6 caracteres)"
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      className="h-11 bg-card border-white/5 font-bold focus:ring-primary/20 rounded-xl flex-1"
+                    />
+                    <Button 
+                      onClick={handleUpdatePassword}
+                      disabled={loadingPass}
+                      className="h-11 bg-primary text-primary-foreground font-black uppercase italic px-6 rounded-xl shrink-0"
+                    >
+                      {loadingPass ? 'Atualizando...' : 'Atualizar'}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </TabsContent>
