@@ -3,7 +3,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
-import { Equipment, QuoteItem } from '@/types/equipment';
+import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { EquipmentForm } from '@/components/EquipmentForm';
 import { WhatsAppModal } from '@/components/WhatsAppModal';
