@@ -46,6 +46,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Index() {
+  const { signOut } = useAuth();
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
