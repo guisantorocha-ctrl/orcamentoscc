@@ -350,91 +350,119 @@ export default function Index() {
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-4 pb-28">
-        {filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <Package className="w-16 h-16 mx-auto text-muted-foreground opacity-20 mb-4" />
-            <p className="text-muted-foreground text-lg font-semibold">
-              {search || categoryFilter ? 'Nenhum equipamento encontrado' : 'Nenhum equipamento cadastrado'}
-            </p>
-            {!search && !categoryFilter && (
-              <Button
-                className="mt-4 bg-primary text-primary-foreground gap-2 font-semibold"
-                onClick={() => setShowForm(true)}
-              >
-                <Plus className="w-4 h-4" />
-                Cadastrar primeiro equipamento
-              </Button>
-            )}
-          </div>
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={filtered.map(e => e.id)}
-              strategy={rectSortingStrategy}
+      <main className="max-w-7xl mx-auto px-4 pb-32">
+        <AnimatePresence mode="popLayout">
+          {filtered.length === 0 ? (
+            <motion.div 
+              key="empty"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="text-center py-24 flex flex-col items-center justify-center"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {filtered.map(eq => (
-                  <EquipmentCard
-                    key={eq.id}
-                    equipment={eq}
-                    currency={settings.currency}
-                    globalDiscount={settings.globalDiscount ?? 0}
-                    onEdit={handleEdit}
-                    onDelete={id => setDeleteId(id)}
-                    onWhatsApp={setWhatsAppEq}
-                    onAddToQuote={handleAddToQuote}
-                    inQuote={quoteEquipmentIds.has(eq.id)}
-                    isDraggable={!isDragDisabled}
-                  />
-                ))}
+              <div className="relative mb-6">
+                <Package className="w-24 h-24 text-muted-foreground/10" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Sparkles className="w-8 h-8 text-primary/40 animate-pulse" />
+                </div>
               </div>
-            </SortableContext>
-          </DndContext>
-        )}
+              <h3 className="text-xl font-black text-foreground uppercase italic tracking-tight mb-2">
+                {search || categoryFilter ? 'Nenhum resultado' : 'Catálogo Vazio'}
+              </h3>
+              <p className="text-muted-foreground text-sm max-w-xs mx-auto mb-8 font-medium">
+                {search || categoryFilter 
+                  ? 'Não encontramos itens que correspondam aos filtros aplicados.' 
+                  : 'Comece adicionando itens ao seu catálogo para gerenciar preços e orçamentos.'}
+              </p>
+              {!search && !categoryFilter && (
+                <Button
+                  className="bg-primary text-primary-foreground gap-2 font-black uppercase tracking-tighter px-8 h-12 shadow-glow rounded-xl hover:scale-105 active:scale-95 transition-all"
+                  onClick={() => setShowForm(true)}
+                >
+                  <Plus className="w-5 h-5 stroke-[3px]" />
+                  Criar Primeiro Item
+                </Button>
+              )}
+            </motion.div>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={filtered.map(e => e.id)}
+                strategy={rectSortingStrategy}
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {filtered.map(eq => (
+                    <EquipmentCard
+                      key={eq.id}
+                      equipment={eq}
+                      currency={settings.currency}
+                      globalDiscount={settings.globalDiscount ?? 0}
+                      onEdit={handleEdit}
+                      onDelete={id => setDeleteId(id)}
+                      onWhatsApp={setWhatsAppEq}
+                      onAddToQuote={handleAddToQuote}
+                      inQuote={quoteEquipmentIds.has(eq.id)}
+                      isDraggable={!isDragDisabled}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Floating quote bar */}
-      {quoteItems.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 pointer-events-none">
-          <div
-            className="max-w-lg mx-auto bg-card border border-primary/40 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3 pointer-events-auto"
-            style={{ boxShadow: 'var(--shadow-glow), var(--shadow-card)' }}
+      <AnimatePresence>
+        {quoteItems.length > 0 && (
+          <motion.div 
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pointer-events-none"
           >
-            <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center flex-shrink-0">
-              <ClipboardList className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold leading-none">
-                {quoteItems.length} {quoteItems.length === 1 ? 'item' : 'itens'} no orçamento
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Total: <span className="font-semibold text-foreground">{formatCurrency(quoteTotal, settings.currency)}</span>
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="flex-shrink-0 text-muted-foreground"
-              onClick={() => setQuoteItems([])}
+            <div
+              className="max-w-2xl mx-auto glass-card rounded-2xl p-2.5 flex items-center gap-4 pointer-events-auto border-primary/20"
             >
-              Limpar
-            </Button>
-            <Button
-              size="sm"
-              className="flex-shrink-0 bg-primary text-primary-foreground font-semibold gap-2"
-              onClick={() => setShowQuote(true)}
-            >
-              <ClipboardList className="w-4 h-4" />
-              Ver Orçamento
-            </Button>
-          </div>
-        </div>
-      )}
+              <div className="flex items-center gap-3 flex-1 pl-2">
+                <div className="w-11 h-11 rounded-xl bg-primary shadow-glow flex items-center justify-center flex-shrink-0">
+                  <ClipboardList className="w-6 h-6 text-primary-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-black italic uppercase tracking-tighter text-foreground leading-none">
+                    {quoteItems.length} {quoteItems.length === 1 ? 'item selecionado' : 'itens selecionados'}
+                  </p>
+                  <p className="text-[11px] font-bold text-muted-foreground mt-1 uppercase tracking-widest">
+                    Subtotal: <span className="text-primary">{formatCurrency(quoteTotal, settings.currency)}</span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-11 px-4 font-bold text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+                  onClick={() => setQuoteItems([])}
+                >
+                  Limpar
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-11 px-6 bg-primary text-primary-foreground font-black uppercase tracking-tighter shadow-glow hover:scale-105 active:scale-95 transition-all rounded-xl gap-2"
+                  onClick={() => setShowQuote(true)}
+                >
+                  Ver Orçamento
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modals */}
       <EquipmentForm
