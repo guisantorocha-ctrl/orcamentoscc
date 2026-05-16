@@ -63,6 +63,7 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     quoteTemplate: (row.quote_template as string) ?? undefined,
     themeColors: (row.theme_colors as ThemeColors) ?? undefined,
     bgRemovalMethod: (row.bg_removal_method as string as StoreSettings['bgRemovalMethod']) ?? 'removebg',
+    cardStyle: (row.card_style as string as StoreSettings['cardStyle']) ?? 'modern',
   };
 }
 
