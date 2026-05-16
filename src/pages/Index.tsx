@@ -257,85 +257,96 @@ export default function Index() {
       </header>
 
       {/* Toolbar */}
-      <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
-        <div className="flex gap-2 items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+        <motion.div 
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.1 }}
+          className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between"
+        >
+          <div className="relative w-full md:max-w-md group">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground transition-colors group-focus-within:text-primary" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Buscar equipamentos..."
-              className="pl-9 bg-secondary border-border"
+              placeholder="Pesquisar por nome, código ou categoria..."
+              className="pl-10 h-11 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-xl shadow-inner"
             />
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="gap-1 sm:hidden"
-            onClick={() => setShowImport(true)}
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-          </Button>
-        </div>
-
-        {/* Category filters */}
-        {categories.length > 0 && (
-          <div className="space-y-2">
-            <button
-              onClick={() => setShowCategories(prev => !prev)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary text-muted-foreground hover:text-foreground transition-all"
-            >
-              <Filter className="w-4 h-4" />
-              Categorias
-              {categoryFilter && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 leading-none">
-                  {categoryFilter}
-                </span>
+            <AnimatePresence>
+              {search && (
+                <motion.button
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <Plus className="w-4 h-4 rotate-45" />
+                </motion.button>
               )}
-            </button>
-            {showCategories && (
-              <div className="flex gap-2 flex-wrap">
-                <button
-                  onClick={() => setCategoryFilter('')}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                    !categoryFilter
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground'
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto scrollbar-hide pb-2 md:pb-0">
+            <Button
+              variant={!categoryFilter ? 'default' : 'secondary'}
+              size="sm"
+              onClick={() => setCategoryFilter('')}
+              className={`rounded-full px-4 h-9 font-bold transition-all ${
+                !categoryFilter ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
+              }`}
+            >
+              Todos
+            </Button>
+            {categories.map((cat, i) => (
+              <motion.div
+                key={cat}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + (i * 0.05) }}
+              >
+                <Button
+                  variant={categoryFilter === cat ? 'default' : 'secondary'}
+                  size="sm"
+                  onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
+                  className={`rounded-full px-4 h-9 font-bold transition-all whitespace-nowrap ${
+                    categoryFilter === cat ? 'shadow-glow scale-105' : 'bg-muted/50 border-white/5 text-muted-foreground'
                   }`}
                 >
-                  Todos ({equipments.length})
-                </button>
-                {categories.map(cat => (
-                  <button
-                    key={cat}
-                    onClick={() => setCategoryFilter(cat === categoryFilter ? '' : cat)}
-                    className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                      categoryFilter === cat
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {cat} ({equipments.filter(e => e.category === cat).length})
-                  </button>
-                ))}
+                  {cat}
+                </Button>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Drag hint */}
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-3">
+            {!isDragDisabled && equipments.length > 1 && (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+                Arraste para reordenar
+              </motion.div>
+            )}
+            {isDragDisabled && equipments.length > 1 && (
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest">
+                <Search className="w-3.5 h-3.5" />
+                Busca ativa (reordenar desativado)
               </div>
             )}
           </div>
-        )}
-
-        {/* Drag hint */}
-        {!isDragDisabled && equipments.length > 1 && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
-            <GripVertical className="w-3.5 h-3.5" />
-            Arraste pelo ícone nos cards para reordenar
-          </div>
-        )}
-        {isDragDisabled && equipments.length > 1 && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
-            <GripVertical className="w-3.5 h-3.5" />
-            Limpe a busca para poder reordenar
-          </div>
-        )}
+          
+          {filtered.length > 0 && (
+            <div className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
+              Mostrando {filtered.length} de {equipments.length} itens
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Grid */}
