@@ -110,6 +110,11 @@ export function QuoteModal({
   const [newCompany, setNewCompany] = useState("");
   const [showPDFModal, setShowPDFModal] = useState(false);
 
+  // Sync discount with global settings when modal opens
+  useState(() => {
+    if (open) setDiscount(settings.globalDiscount ?? 0);
+  });
+
   const d = (price: number) => price * (1 - discount / 100);
 
   const total = useMemo(
