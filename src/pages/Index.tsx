@@ -293,7 +293,7 @@ export default function Index() {
       </header>
 
       {/* Toolbar */}
-      <div className="max-w-7xl mx-auto px-4 pt-8 pb-4 space-y-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-6 sm:pt-8 pb-4 space-y-6">
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
