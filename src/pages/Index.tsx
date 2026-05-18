@@ -300,7 +300,7 @@ export default function Index() {
           transition={{ delay: 0.1 }}
           className="flex flex-col items-center gap-4"
         >
-          <div className="flex w-full max-w-2xl gap-2">
+          <div className="flex flex-col sm:flex-row w-full max-w-3xl gap-2 mx-auto">
             <div className="relative flex-1 group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
               <Input
