@@ -1,16 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
 import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
-import { EquipmentForm } from '@/components/EquipmentForm';
-import { WhatsAppModal } from '@/components/WhatsAppModal';
-import { ImportPricesModal } from '@/components/ImportPricesModal';
-import { SettingsModal } from '@/components/SettingsModal';
-import { ClientsModal } from '@/components/ClientsModal';
-import { QuoteModal } from '@/components/QuoteModal';
 import { CategorySidebar } from '@/components/CategorySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +38,14 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { motion, AnimatePresence } from 'framer-motion';
+
+// Lazy-loaded modals → menor bundle inicial e boot mais rápido
+const EquipmentForm = lazy(() => import('@/components/EquipmentForm').then(m => ({ default: m.EquipmentForm })));
+const WhatsAppModal = lazy(() => import('@/components/WhatsAppModal').then(m => ({ default: m.WhatsAppModal })));
+const ImportPricesModal = lazy(() => import('@/components/ImportPricesModal').then(m => ({ default: m.ImportPricesModal })));
+const SettingsModal = lazy(() => import('@/components/SettingsModal').then(m => ({ default: m.SettingsModal })));
+const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({ default: m.ClientsModal })));
+const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
 
 export default function Index() {
   const { signOut } = useAuth();
@@ -197,7 +199,7 @@ export default function Index() {
       />
       {/* Header */}
       <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <motion.div 
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -215,12 +217,12 @@ export default function Index() {
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">
+              <h1 className="text-base sm:text-xl font-black leading-none tracking-tight text-foreground uppercase italic truncate">
                 {settings.storeName || "EquipLoca"}
               </h1>
               <div className="flex items-center gap-1.5 mt-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hidden sm:block">
                   Painel Administrativo
                 </p>
               </div>
@@ -230,7 +232,7 @@ export default function Index() {
           <motion.div 
             initial={{ x: 20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            className="flex items-center gap-2 flex-shrink-0"
+            className="flex items-center gap-1 sm:gap-2 flex-shrink-0"
           >
             <Button
               variant="secondary"
@@ -245,11 +247,11 @@ export default function Index() {
             <Button
               variant="ghost"
               size="sm"
-              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold"
+              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
               onClick={() => setShowClients(true)}
             >
               <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
-              <span className="hidden sm:inline">Clientes</span>
+              <span className="hidden md:inline">Clientes</span>
               {clients.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
                   {clients.length}
@@ -291,21 +293,21 @@ export default function Index() {
       </header>
 
       {/* Toolbar */}
-      <div className="max-w-7xl mx-auto px-4 pt-8 pb-4 space-y-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-6 sm:pt-8 pb-4 space-y-6">
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
           className="flex flex-col items-center gap-4"
         >
-          <div className="flex w-full max-w-2xl gap-2">
+          <div className="flex flex-col sm:flex-row w-full max-w-3xl gap-2 mx-auto">
             <div className="relative flex-1 group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
               <Input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Pesquisar por nome, código ou categoria..."
-                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-lg"
+                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-base sm:text-lg"
               />
               <AnimatePresence>
                 {search && (
@@ -322,7 +324,7 @@ export default function Index() {
               </AnimatePresence>
             </div>
 
-            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14">
+            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14 self-center sm:self-auto max-w-full overflow-x-auto scrollbar-hide">
               {[
                 { id: 'large', icon: Plus, label: 'Aumentar' },
                 { id: 'small', icon: Search, label: 'Diminuir' },
@@ -416,7 +418,7 @@ export default function Index() {
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-4 pb-32">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pb-32">
         <AnimatePresence mode="popLayout">
           {filtered.length === 0 ? (
             <motion.div 
@@ -547,61 +549,75 @@ export default function Index() {
         )}
       </AnimatePresence>
 
-      {/* Modals */}
-      <EquipmentForm
-        open={showForm}
-        equipment={editEquipment}
-        onClose={handleCloseForm}
-        onSave={handleSave}
-        importedPrices={importedRows}
-        existingEquipments={equipments}
-        bgRemovalMethod={settings.bgRemovalMethod}
-      />
+      {/* Modals (lazy carregados sob demanda) */}
+      <Suspense fallback={null}>
+        {showForm && (
+          <EquipmentForm
+            open={showForm}
+            equipment={editEquipment}
+            onClose={handleCloseForm}
+            onSave={handleSave}
+            importedPrices={importedRows}
+            existingEquipments={equipments}
+            bgRemovalMethod={settings.bgRemovalMethod}
+          />
+        )}
 
-      <WhatsAppModal
-        open={!!whatsAppEq}
-        equipment={whatsAppEq}
-        settings={settings}
-        clients={clients}
-        onAddClient={addClient}
-        onClose={() => setWhatsAppEq(null)}
-      />
+        {whatsAppEq && (
+          <WhatsAppModal
+            open={!!whatsAppEq}
+            equipment={whatsAppEq}
+            settings={settings}
+            clients={clients}
+            onAddClient={addClient}
+            onClose={() => setWhatsAppEq(null)}
+          />
+        )}
 
-      <QuoteModal
-        open={showQuote}
-        items={quoteItems}
-        settings={settings}
-        clients={clients}
-        onClose={() => setShowQuote(false)}
-        onRemoveItem={handleRemoveQuoteItem}
-        onUpdateItem={handleUpdateQuoteItem}
-        onClear={() => setQuoteItems([])}
-        onAddClient={addClient}
-      />
+        {showQuote && (
+          <QuoteModal
+            open={showQuote}
+            items={quoteItems}
+            settings={settings}
+            clients={clients}
+            onClose={() => setShowQuote(false)}
+            onRemoveItem={handleRemoveQuoteItem}
+            onUpdateItem={handleUpdateQuoteItem}
+            onClear={() => setQuoteItems([])}
+            onAddClient={addClient}
+          />
+        )}
 
-      <ImportPricesModal
-        open={showImport}
-        equipments={equipments}
-        onClose={() => setShowImport(false)}
-        onImport={bulkUpdatePrices}
-        onSaveRows={saveImportedRows}
-      />
+        {showImport && (
+          <ImportPricesModal
+            open={showImport}
+            equipments={equipments}
+            onClose={() => setShowImport(false)}
+            onImport={bulkUpdatePrices}
+            onSaveRows={saveImportedRows}
+          />
+        )}
 
-      <SettingsModal
-        open={showSettings}
-        settings={settings}
-        onClose={() => setShowSettings(false)}
-        onSave={updateSettings}
-      />
+        {showSettings && (
+          <SettingsModal
+            open={showSettings}
+            settings={settings}
+            onClose={() => setShowSettings(false)}
+            onSave={updateSettings}
+          />
+        )}
 
-      <ClientsModal
-        open={showClients}
-        clients={clients}
-        onClose={() => setShowClients(false)}
-        onAdd={addClient}
-        onUpdate={updateClient}
-        onDelete={deleteClient}
-      />
+        {showClients && (
+          <ClientsModal
+            open={showClients}
+            clients={clients}
+            onClose={() => setShowClients(false)}
+            onAdd={addClient}
+            onUpdate={updateClient}
+            onDelete={deleteClient}
+          />
+        )}
+      </Suspense>
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent className="bg-card border-border">

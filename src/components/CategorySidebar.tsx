@@ -15,11 +15,27 @@ export function CategorySidebar({ categories, selectedCategory, onSelectCategory
 
   return (
     <>
-      {/* Hover trigger area - a vertical strip on the left */}
-      <div 
-        className="fixed left-0 top-0 bottom-0 w-6 z-[60]"
+      {/* Hover/tap trigger area - vertical strip on the left */}
+      <button
+        type="button"
+        aria-label="Abrir categorias"
+        className="fixed left-0 top-0 bottom-0 w-6 z-[60] bg-transparent"
         onMouseEnter={() => setIsHovered(true)}
+        onClick={() => setIsHovered(true)}
       />
+
+      {/* Mobile backdrop */}
+      <AnimatePresence>
+        {isHovered && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsHovered(false)}
+            className="fixed inset-0 bg-background/40 backdrop-blur-sm z-[60] md:hidden"
+          />
+        )}
+      </AnimatePresence>
 
       <motion.aside
         initial={{ x: '-100%' }}
@@ -27,7 +43,7 @@ export function CategorySidebar({ categories, selectedCategory, onSelectCategory
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="fixed left-0 top-0 bottom-0 w-72 bg-background/80 backdrop-blur-2xl border-r border-white/5 z-[61] shadow-2xl flex flex-col"
+        className="fixed left-0 top-0 bottom-0 w-[85vw] max-w-xs sm:w-72 bg-background/90 backdrop-blur-2xl border-r border-white/5 z-[61] shadow-2xl flex flex-col"
       >
         <div className="p-6 flex flex-col h-full">
           <div className="flex items-center gap-3 mb-8">
