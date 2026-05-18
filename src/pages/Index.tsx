@@ -1,16 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
 import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
-import { EquipmentForm } from '@/components/EquipmentForm';
-import { WhatsAppModal } from '@/components/WhatsAppModal';
-import { ImportPricesModal } from '@/components/ImportPricesModal';
-import { SettingsModal } from '@/components/SettingsModal';
-import { ClientsModal } from '@/components/ClientsModal';
-import { QuoteModal } from '@/components/QuoteModal';
 import { CategorySidebar } from '@/components/CategorySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +38,14 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { motion, AnimatePresence } from 'framer-motion';
+
+// Lazy-loaded modals → menor bundle inicial e boot mais rápido
+const EquipmentForm = lazy(() => import('@/components/EquipmentForm').then(m => ({ default: m.EquipmentForm })));
+const WhatsAppModal = lazy(() => import('@/components/WhatsAppModal').then(m => ({ default: m.WhatsAppModal })));
+const ImportPricesModal = lazy(() => import('@/components/ImportPricesModal').then(m => ({ default: m.ImportPricesModal })));
+const SettingsModal = lazy(() => import('@/components/SettingsModal').then(m => ({ default: m.SettingsModal })));
+const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({ default: m.ClientsModal })));
+const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
 
 export default function Index() {
   const { signOut } = useAuth();
