@@ -217,12 +217,12 @@ export default function Index() {
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-black leading-none tracking-tight text-foreground uppercase italic">
+              <h1 className="text-base sm:text-xl font-black leading-none tracking-tight text-foreground uppercase italic truncate">
                 {settings.storeName || "EquipLoca"}
               </h1>
               <div className="flex items-center gap-1.5 mt-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hidden sm:block">
                   Painel Administrativo
                 </p>
               </div>
