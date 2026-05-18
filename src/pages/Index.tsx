@@ -324,7 +324,7 @@ export default function Index() {
               </AnimatePresence>
             </div>
 
-            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14">
+            <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner shrink-0 h-14 self-center sm:self-auto max-w-full overflow-x-auto scrollbar-hide">
               {[
                 { id: 'large', icon: Plus, label: 'Aumentar' },
                 { id: 'small', icon: Search, label: 'Diminuir' },
