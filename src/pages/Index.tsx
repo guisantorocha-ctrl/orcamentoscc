@@ -307,7 +307,7 @@ export default function Index() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Pesquisar por nome, código ou categoria..."
-                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-lg"
+                className="pl-12 h-14 bg-muted/40 border-white/5 focus-visible:ring-primary/30 transition-all rounded-2xl shadow-inner text-base sm:text-lg"
               />
               <AnimatePresence>
                 {search && (
