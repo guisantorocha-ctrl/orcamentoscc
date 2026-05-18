@@ -549,61 +549,75 @@ export default function Index() {
         )}
       </AnimatePresence>
 
-      {/* Modals */}
-      <EquipmentForm
-        open={showForm}
-        equipment={editEquipment}
-        onClose={handleCloseForm}
-        onSave={handleSave}
-        importedPrices={importedRows}
-        existingEquipments={equipments}
-        bgRemovalMethod={settings.bgRemovalMethod}
-      />
+      {/* Modals (lazy carregados sob demanda) */}
+      <Suspense fallback={null}>
+        {showForm && (
+          <EquipmentForm
+            open={showForm}
+            equipment={editEquipment}
+            onClose={handleCloseForm}
+            onSave={handleSave}
+            importedPrices={importedRows}
+            existingEquipments={equipments}
+            bgRemovalMethod={settings.bgRemovalMethod}
+          />
+        )}
 
-      <WhatsAppModal
-        open={!!whatsAppEq}
-        equipment={whatsAppEq}
-        settings={settings}
-        clients={clients}
-        onAddClient={addClient}
-        onClose={() => setWhatsAppEq(null)}
-      />
+        {whatsAppEq && (
+          <WhatsAppModal
+            open={!!whatsAppEq}
+            equipment={whatsAppEq}
+            settings={settings}
+            clients={clients}
+            onAddClient={addClient}
+            onClose={() => setWhatsAppEq(null)}
+          />
+        )}
 
-      <QuoteModal
-        open={showQuote}
-        items={quoteItems}
-        settings={settings}
-        clients={clients}
-        onClose={() => setShowQuote(false)}
-        onRemoveItem={handleRemoveQuoteItem}
-        onUpdateItem={handleUpdateQuoteItem}
-        onClear={() => setQuoteItems([])}
-        onAddClient={addClient}
-      />
+        {showQuote && (
+          <QuoteModal
+            open={showQuote}
+            items={quoteItems}
+            settings={settings}
+            clients={clients}
+            onClose={() => setShowQuote(false)}
+            onRemoveItem={handleRemoveQuoteItem}
+            onUpdateItem={handleUpdateQuoteItem}
+            onClear={() => setQuoteItems([])}
+            onAddClient={addClient}
+          />
+        )}
 
-      <ImportPricesModal
-        open={showImport}
-        equipments={equipments}
-        onClose={() => setShowImport(false)}
-        onImport={bulkUpdatePrices}
-        onSaveRows={saveImportedRows}
-      />
+        {showImport && (
+          <ImportPricesModal
+            open={showImport}
+            equipments={equipments}
+            onClose={() => setShowImport(false)}
+            onImport={bulkUpdatePrices}
+            onSaveRows={saveImportedRows}
+          />
+        )}
 
-      <SettingsModal
-        open={showSettings}
-        settings={settings}
-        onClose={() => setShowSettings(false)}
-        onSave={updateSettings}
-      />
+        {showSettings && (
+          <SettingsModal
+            open={showSettings}
+            settings={settings}
+            onClose={() => setShowSettings(false)}
+            onSave={updateSettings}
+          />
+        )}
 
-      <ClientsModal
-        open={showClients}
-        clients={clients}
-        onClose={() => setShowClients(false)}
-        onAdd={addClient}
-        onUpdate={updateClient}
-        onDelete={deleteClient}
-      />
+        {showClients && (
+          <ClientsModal
+            open={showClients}
+            clients={clients}
+            onClose={() => setShowClients(false)}
+            onAdd={addClient}
+            onUpdate={updateClient}
+            onDelete={deleteClient}
+          />
+        )}
+      </Suspense>
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent className="bg-card border-border">
