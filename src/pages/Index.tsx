@@ -418,7 +418,7 @@ export default function Index() {
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-4 pb-32">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pb-32">
         <AnimatePresence mode="popLayout">
           {filtered.length === 0 ? (
             <motion.div 
