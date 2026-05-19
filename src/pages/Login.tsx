@@ -33,6 +33,7 @@ export default function Login() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
+          options: { emailRedirectTo: `${window.location.origin}/` },
         });
         if (error) throw error;
         toast({
@@ -51,6 +52,36 @@ export default function Login() {
         variant: "destructive",
         title: "Erro na autenticação",
         description: error.message || "Ocorreu um erro ao tentar entrar.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Informe seu e-mail",
+        description: "Digite o e-mail cadastrado no campo acima para receber o link de recuperação.",
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/login`,
+      });
+      if (error) throw error;
+      toast({
+        title: "E-mail enviado",
+        description: "Se este e-mail estiver cadastrado, você receberá um link para redefinir sua senha.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Erro ao enviar e-mail",
+        description: error.message || "Não foi possível enviar o link de recuperação.",
       });
     } finally {
       setLoading(false);
@@ -99,7 +130,21 @@ export default function Login() {
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isSignUp ? 'Cadastrar' : 'Entrar'}
             </Button>
-            <div className="text-center pt-4">
+
+            {!isSignUp && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="text-xs text-muted-foreground hover:text-primary transition-colors underline disabled:opacity-50"
+                >
+                  Esqueceu a senha?
+                </button>
+              </div>
+            )}
+
+            <div className="text-center pt-2">
               <button
                 type="button"
                 onClick={() => setIsSignUp(!isSignUp)}

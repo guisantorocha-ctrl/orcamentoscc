@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Package } from 'lucide-react';
+import { Package, Sparkles, Loader2 } from 'lucide-react';
 import { Equipment, BgRemovalMethod } from '@/types/equipment';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
@@ -11,6 +11,10 @@ import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ImagePlus, X, Pencil, FileSpreadsheet } from 'lucide-react';
 import { ImageEditorModal } from '@/components/ImageEditorModal';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+type AiSize = 'small' | 'medium' | 'large';
 
 interface EquipmentFormProps {
   open: boolean;
@@ -46,8 +50,11 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestionTab, setSuggestionTab] = useState<SuggestionTab>('spreadsheet');
+  const [aiSize, setAiSize] = useState<AiSize>('medium');
+  const [aiLoading, setAiLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (open) {
@@ -150,6 +157,45 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const handlePrice = (key: keyof typeof form.prices, value: string) => {
     const num = parseFloat(value.replace(',', '.')) || 0;
     setForm(f => ({ ...f, prices: { ...f.prices, [key]: num } }));
+  };
+
+  const generateDescription = async () => {
+    if (!form.name.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Informe o nome',
+        description: 'Preencha o nome do equipamento antes de gerar a descrição com IA.',
+      });
+      return;
+    }
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-description', {
+        body: {
+          name: form.name.trim(),
+          category: form.category.trim(),
+          size: aiSize,
+          context: form.description.trim(),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const description = String(data?.description || '').trim();
+      if (!description) throw new Error('A IA não retornou texto.');
+      setForm(f => ({ ...f, description }));
+      toast({
+        title: 'Descrição gerada',
+        description: 'Você pode editar o texto antes de salvar.',
+      });
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao gerar descrição',
+        description: err?.message || 'Tente novamente em instantes.',
+      });
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -371,13 +417,48 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descrição</Label>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descrição</Label>
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex bg-muted/40 border border-white/5 rounded-lg p-0.5">
+                      {([
+                        { id: 'small', label: 'Curta' },
+                        { id: 'medium', label: 'Média' },
+                        { id: 'large', label: 'Longa' },
+                      ] as { id: AiSize; label: string }[]).map(opt => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAiSize(opt.id)}
+                          className={`px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded-md transition-all ${
+                            aiSize === opt.id
+                              ? 'bg-primary text-primary-foreground shadow-sm'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={generateDescription}
+                      disabled={aiLoading || !form.name.trim()}
+                      className="h-7 gap-1.5 px-2.5 text-[10px] font-black uppercase tracking-widest bg-primary/15 text-primary border border-primary/30 hover:bg-primary hover:text-primary-foreground rounded-lg"
+                      title="Gerar descrição com IA"
+                    >
+                      {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                      {aiLoading ? 'Gerando' : 'IA'}
+                    </Button>
+                  </div>
+                </div>
                 <Textarea
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  placeholder="Características técnicas..."
+                  placeholder="Características técnicas... ou clique em IA para gerar automaticamente"
                   className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
-                  rows={2}
+                  rows={aiSize === 'large' ? 4 : aiSize === 'medium' ? 3 : 2}
                 />
               </div>
             </div>
