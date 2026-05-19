@@ -52,6 +52,10 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [suggestionTab, setSuggestionTab] = useState<SuggestionTab>('spreadsheet');
   const [aiSize, setAiSize] = useState<AiSize>('medium');
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const [aiManufacturer, setAiManufacturer] = useState('');
+  const [aiModel, setAiModel] = useState('');
+  const [aiTechSpecs, setAiTechSpecs] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
