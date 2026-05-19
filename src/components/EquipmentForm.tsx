@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Package } from 'lucide-react';
+import { Package, Sparkles, Loader2 } from 'lucide-react';
 import { Equipment, BgRemovalMethod } from '@/types/equipment';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
@@ -11,6 +11,10 @@ import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ImagePlus, X, Pencil, FileSpreadsheet } from 'lucide-react';
 import { ImageEditorModal } from '@/components/ImageEditorModal';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+
+type AiSize = 'small' | 'medium' | 'large';
 
 interface EquipmentFormProps {
   open: boolean;
