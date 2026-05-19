@@ -159,6 +159,45 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     setForm(f => ({ ...f, prices: { ...f.prices, [key]: num } }));
   };
 
+  const generateDescription = async () => {
+    if (!form.name.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Informe o nome',
+        description: 'Preencha o nome do equipamento antes de gerar a descrição com IA.',
+      });
+      return;
+    }
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-description', {
+        body: {
+          name: form.name.trim(),
+          category: form.category.trim(),
+          size: aiSize,
+          context: form.description.trim(),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const description = String(data?.description || '').trim();
+      if (!description) throw new Error('A IA não retornou texto.');
+      setForm(f => ({ ...f, description }));
+      toast({
+        title: 'Descrição gerada',
+        description: 'Você pode editar o texto antes de salvar.',
+      });
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao gerar descrição',
+        description: err?.message || 'Tente novamente em instantes.',
+      });
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
