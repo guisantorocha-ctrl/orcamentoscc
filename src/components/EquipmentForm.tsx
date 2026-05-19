@@ -52,6 +52,10 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [suggestionTab, setSuggestionTab] = useState<SuggestionTab>('spreadsheet');
   const [aiSize, setAiSize] = useState<AiSize>('medium');
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const [aiManufacturer, setAiManufacturer] = useState('');
+  const [aiModel, setAiModel] = useState('');
+  const [aiTechSpecs, setAiTechSpecs] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -175,7 +179,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           name: form.name.trim(),
           category: form.category.trim(),
           size: aiSize,
-          context: form.description.trim(),
+          manufacturer: aiManufacturer.trim(),
+          model: aiModel.trim(),
+          technicalSpecs: aiTechSpecs.trim(),
         },
       });
       if (error) throw error;
@@ -453,10 +459,61 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                     </Button>
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <p className="text-[9px] text-muted-foreground/60 italic">
+                    A IA usa apenas especificações técnicas do fabricante.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAiPanelOpen(o => !o)}
+                    className="text-[9px] font-black uppercase tracking-widest text-primary/80 hover:text-primary transition-colors"
+                  >
+                    {aiPanelOpen ? '− Fechar specs' : '+ Specs do fabricante'}
+                  </button>
+                </div>
+
+                {aiPanelOpen && (
+                  <div className="space-y-2 p-2.5 bg-muted/30 border border-primary/20 rounded-xl">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">Fabricante</Label>
+                        <Input
+                          value={aiManufacturer}
+                          onChange={e => setAiManufacturer(e.target.value)}
+                          placeholder="Ex: Bosch, Makita, CSM..."
+                          className="h-8 bg-background/50 border-white/5 text-xs rounded-lg"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">Modelo</Label>
+                        <Input
+                          value={aiModel}
+                          onChange={e => setAiModel(e.target.value)}
+                          placeholder="Ex: GSH 27 VC"
+                          className="h-8 bg-background/50 border-white/5 text-xs rounded-lg"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">
+                        Especificações técnicas (cole do datasheet/manual do fabricante)
+                      </Label>
+                      <Textarea
+                        value={aiTechSpecs}
+                        onChange={e => setAiTechSpecs(e.target.value)}
+                        placeholder="Ex: Potência 2000W, energia de impacto 65J, peso 30kg, aplicações em concreto e asfalto..."
+                        rows={3}
+                        className="bg-background/50 border-white/5 text-xs rounded-lg resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <Textarea
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  placeholder="Características técnicas... ou clique em IA para gerar automaticamente"
+                  placeholder="Características técnicas... ou clique em IA para gerar com base nas specs do fabricante"
                   className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
                   rows={aiSize === 'large' ? 4 : aiSize === 'medium' ? 3 : 2}
                 />
