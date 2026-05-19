@@ -417,13 +417,48 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descrição</Label>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Descrição</Label>
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex bg-muted/40 border border-white/5 rounded-lg p-0.5">
+                      {([
+                        { id: 'small', label: 'Curta' },
+                        { id: 'medium', label: 'Média' },
+                        { id: 'large', label: 'Longa' },
+                      ] as { id: AiSize; label: string }[]).map(opt => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAiSize(opt.id)}
+                          className={`px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded-md transition-all ${
+                            aiSize === opt.id
+                              ? 'bg-primary text-primary-foreground shadow-sm'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={generateDescription}
+                      disabled={aiLoading || !form.name.trim()}
+                      className="h-7 gap-1.5 px-2.5 text-[10px] font-black uppercase tracking-widest bg-primary/15 text-primary border border-primary/30 hover:bg-primary hover:text-primary-foreground rounded-lg"
+                      title="Gerar descrição com IA"
+                    >
+                      {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                      {aiLoading ? 'Gerando' : 'IA'}
+                    </Button>
+                  </div>
+                </div>
                 <Textarea
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  placeholder="Características técnicas..."
+                  placeholder="Características técnicas... ou clique em IA para gerar automaticamente"
                   className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
-                  rows={2}
+                  rows={aiSize === 'large' ? 4 : aiSize === 'medium' ? 3 : 2}
                 />
               </div>
             </div>
