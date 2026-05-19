@@ -179,7 +179,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           name: form.name.trim(),
           category: form.category.trim(),
           size: aiSize,
-          context: form.description.trim(),
+          manufacturer: aiManufacturer.trim(),
+          model: aiModel.trim(),
+          technicalSpecs: aiTechSpecs.trim(),
         },
       });
       if (error) throw error;
