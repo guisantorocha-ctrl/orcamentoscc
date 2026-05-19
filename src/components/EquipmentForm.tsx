@@ -50,8 +50,11 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestionTab, setSuggestionTab] = useState<SuggestionTab>('spreadsheet');
+  const [aiSize, setAiSize] = useState<AiSize>('medium');
+  const [aiLoading, setAiLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (open) {
