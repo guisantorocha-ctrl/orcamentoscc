@@ -130,7 +130,21 @@ export default function Login() {
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isSignUp ? 'Cadastrar' : 'Entrar'}
             </Button>
-            <div className="text-center pt-4">
+
+            {!isSignUp && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="text-xs text-muted-foreground hover:text-primary transition-colors underline disabled:opacity-50"
+                >
+                  Esqueceu a senha?
+                </button>
+              </div>
+            )}
+
+            <div className="text-center pt-2">
               <button
                 type="button"
                 onClick={() => setIsSignUp(!isSignUp)}
