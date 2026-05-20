@@ -56,6 +56,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [aiManufacturer, setAiManufacturer] = useState('');
   const [aiModel, setAiModel] = useState('');
   const [aiTechSpecs, setAiTechSpecs] = useState('');
+  const [aiProductUrl, setAiProductUrl] = useState('');
+  const [aiSourceUrl, setAiSourceUrl] = useState<string | null>(null);
+  const [aiWarnings, setAiWarnings] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
