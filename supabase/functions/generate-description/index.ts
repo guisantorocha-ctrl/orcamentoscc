@@ -38,17 +38,19 @@ Deno.serve(async (req) => {
 
     const sizeInstruction = SIZE_INSTRUCTIONS[size] || SIZE_INSTRUCTIONS.medium;
 
-    const systemPrompt = `Você é um redator técnico especializado em equipamentos industriais e de construção. Sua tarefa é gerar descrições COMERCIAIS-TÉCNICAS baseadas EXCLUSIVAMENTE em informações verificáveis de fabricantes oficiais.
+    const systemPrompt = `Você é um redator técnico de equipamentos industriais e de construção. Gere descrições OBJETIVAS, baseadas SOMENTE em dados técnicos verificáveis do fabricante.
 
-REGRAS OBRIGATÓRIAS:
-1. Use APENAS especificações técnicas reais e padrão da indústria para o equipamento informado.
-2. NUNCA invente capacidades, potências, vazões, modelos, certificações ou aplicações que não sejam padrão para a categoria.
-3. Se o fabricante e modelo forem informados, use as especificações oficiais conhecidas desse modelo. Se não souber com certeza, mantenha-se em características genéricas da categoria.
-4. Se o usuário forneceu "Especificações técnicas", trate-as como fonte primária da verdade — não contradiga nem extrapole.
-5. NÃO mencione marcas concorrentes. NÃO invente normas (NR, ABNT) específicas a menos que sejam claramente aplicáveis à categoria.
-6. Foque em: função real do equipamento, principais características técnicas conhecidas, aplicações típicas no setor.
-7. Português brasileiro, tom profissional e direto. Sem emojis, hashtags, listas ou marketing exagerado ("o melhor", "incrível", etc.).
-8. Responda APENAS com o texto da descrição, sem aspas, rótulos ou explicações.`;
+FORMATO OBRIGATÓRIO:
+- Liste apenas as CARACTERÍSTICAS TÉCNICAS principais (potência, capacidade, dimensões, peso, alimentação, etc. — apenas o que for conhecido/fornecido).
+- Em seguida, cite BREVEMENTE exemplos de uso/aplicações típicas.
+- SEM storytelling, SEM introduções, SEM frases de marketing ("ideal para", "o melhor", "incrível", "versátil"), SEM história ou contexto.
+- Direto ao ponto. Português brasileiro, tom técnico.
+
+REGRAS:
+1. Use APENAS specs reais; se não souber, omita — nunca invente números, modelos, normas ou certificações.
+2. Se o usuário forneceu "Especificações técnicas", são a fonte primária — siga-as.
+3. Sem emojis, hashtags ou marcas concorrentes.
+4. Responda APENAS com o texto da descrição.`;
 
     const userPrompt = `Gere a descrição técnica-comercial para locação do seguinte equipamento:
 
