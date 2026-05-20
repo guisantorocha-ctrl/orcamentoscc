@@ -176,6 +176,8 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       return;
     }
     setAiLoading(true);
+    setAiSourceUrl(null);
+    setAiWarnings([]);
     try {
       const { data, error } = await supabase.functions.invoke('generate-description', {
         body: {
@@ -185,6 +187,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           manufacturer: aiManufacturer.trim(),
           model: aiModel.trim(),
           technicalSpecs: aiTechSpecs.trim(),
+          productUrl: aiProductUrl.trim(),
         },
       });
       if (error) throw error;
@@ -192,9 +195,11 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       const description = String(data?.description || '').trim();
       if (!description) throw new Error('A IA não retornou texto.');
       setForm(f => ({ ...f, description }));
+      setAiSourceUrl(data?.sourceUrl ?? null);
+      setAiWarnings(Array.isArray(data?.warnings) ? data.warnings : []);
       toast({
         title: 'Descrição gerada',
-        description: 'Você pode editar o texto antes de salvar.',
+        description: data?.sourceUrl ? 'Baseada na página oficial do fabricante.' : 'Revise — sem fonte oficial encontrada.',
       });
     } catch (err: any) {
       toast({
