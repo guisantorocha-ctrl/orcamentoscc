@@ -505,6 +505,18 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                     </div>
                     <div className="space-y-1">
                       <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">
+                        URL do produto no site do fabricante (opcional, máxima precisão)
+                      </Label>
+                      <Input
+                        type="url"
+                        value={aiProductUrl}
+                        onChange={e => setAiProductUrl(e.target.value)}
+                        placeholder="https://www.bosch.com.br/produtos/..."
+                        className="h-8 bg-background/50 border-white/5 text-xs rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">
                         Especificações técnicas (cole do datasheet/manual do fabricante)
                       </Label>
                       <Textarea
@@ -525,6 +537,22 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
                   rows={aiSize === 'large' ? 4 : aiSize === 'medium' ? 3 : 2}
                 />
+
+                {(aiSourceUrl || aiWarnings.length > 0) && (
+                  <div className="mt-1.5 space-y-1">
+                    {aiSourceUrl && (
+                      <p className="text-[9px] text-muted-foreground/80">
+                        Fonte usada:{' '}
+                        <a href={aiSourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">
+                          {aiSourceUrl}
+                        </a>
+                      </p>
+                    )}
+                    {aiWarnings.map((w, i) => (
+                      <p key={i} className="text-[9px] text-amber-400/90 font-medium">⚠ {w}</p>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
