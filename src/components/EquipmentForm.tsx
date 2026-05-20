@@ -56,6 +56,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const [aiManufacturer, setAiManufacturer] = useState('');
   const [aiModel, setAiModel] = useState('');
   const [aiTechSpecs, setAiTechSpecs] = useState('');
+  const [aiProductUrl, setAiProductUrl] = useState('');
+  const [aiSourceUrl, setAiSourceUrl] = useState<string | null>(null);
+  const [aiWarnings, setAiWarnings] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -173,6 +176,8 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       return;
     }
     setAiLoading(true);
+    setAiSourceUrl(null);
+    setAiWarnings([]);
     try {
       const { data, error } = await supabase.functions.invoke('generate-description', {
         body: {
@@ -182,6 +187,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           manufacturer: aiManufacturer.trim(),
           model: aiModel.trim(),
           technicalSpecs: aiTechSpecs.trim(),
+          productUrl: aiProductUrl.trim(),
         },
       });
       if (error) throw error;
@@ -189,9 +195,11 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       const description = String(data?.description || '').trim();
       if (!description) throw new Error('A IA não retornou texto.');
       setForm(f => ({ ...f, description }));
+      setAiSourceUrl(data?.sourceUrl ?? null);
+      setAiWarnings(Array.isArray(data?.warnings) ? data.warnings : []);
       toast({
         title: 'Descrição gerada',
-        description: 'Você pode editar o texto antes de salvar.',
+        description: data?.sourceUrl ? 'Baseada na página oficial do fabricante.' : 'Revise — sem fonte oficial encontrada.',
       });
     } catch (err: any) {
       toast({
@@ -497,6 +505,18 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                     </div>
                     <div className="space-y-1">
                       <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">
+                        URL do produto no site do fabricante (opcional, máxima precisão)
+                      </Label>
+                      <Input
+                        type="url"
+                        value={aiProductUrl}
+                        onChange={e => setAiProductUrl(e.target.value)}
+                        placeholder="https://www.bosch.com.br/produtos/..."
+                        className="h-8 bg-background/50 border-white/5 text-xs rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/70">
                         Especificações técnicas (cole do datasheet/manual do fabricante)
                       </Label>
                       <Textarea
@@ -517,6 +537,22 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   className="mt-1 bg-muted/40 border-white/5 font-medium focus:ring-primary/20 rounded-xl resize-none"
                   rows={aiSize === 'large' ? 4 : aiSize === 'medium' ? 3 : 2}
                 />
+
+                {(aiSourceUrl || aiWarnings.length > 0) && (
+                  <div className="mt-1.5 space-y-1">
+                    {aiSourceUrl && (
+                      <p className="text-[9px] text-muted-foreground/80">
+                        Fonte usada:{' '}
+                        <a href={aiSourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">
+                          {aiSourceUrl}
+                        </a>
+                      </p>
+                    )}
+                    {aiWarnings.map((w, i) => (
+                      <p key={i} className="text-[9px] text-amber-400/90 font-medium">⚠ {w}</p>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
