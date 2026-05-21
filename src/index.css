@@ -122,13 +122,16 @@
     background: var(--gradient-card);
     box-shadow: var(--shadow-premium);
     border: 1px solid hsl(var(--border));
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    will-change: auto;
   }
 
-  .card-equipment:hover {
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow: var(--shadow-premium), var(--shadow-glow);
-    transform: translateY(-4px) scale(1.01);
+  @media (hover: hover) and (pointer: fine) {
+    .card-equipment:hover {
+      border-color: hsl(var(--primary) / 0.5);
+      box-shadow: var(--shadow-premium), var(--shadow-glow);
+      transform: translateY(-3px);
+    }
   }
 
   .btn-whatsapp {
