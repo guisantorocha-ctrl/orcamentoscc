@@ -463,7 +463,7 @@ export default function Index() {
                 strategy={rectSortingStrategy}
               >
                 <div className={cn(
-                  "grid gap-6 transition-all duration-500",
+                  "grid gap-6",
                   settings.cardStyle === 'large'
                     ? "grid-cols-1"
                     : settings.cardStyle === 'compact' 

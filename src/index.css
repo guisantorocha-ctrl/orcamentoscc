@@ -122,13 +122,16 @@
     background: var(--gradient-card);
     box-shadow: var(--shadow-premium);
     border: 1px solid hsl(var(--border));
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    will-change: auto;
   }
 
-  .card-equipment:hover {
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow: var(--shadow-premium), var(--shadow-glow);
-    transform: translateY(-4px) scale(1.01);
+  @media (hover: hover) and (pointer: fine) {
+    .card-equipment:hover {
+      border-color: hsl(var(--primary) / 0.5);
+      box-shadow: var(--shadow-premium), var(--shadow-glow);
+      transform: translateY(-3px);
+    }
   }
 
   .btn-whatsapp {
@@ -166,6 +169,39 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--primary) / 0.4);
   }
+
+/* Lightweight fade-in (replaces framer-motion mount animations) */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+/* Reduce blur cost on small / low-end devices */
+@media (max-width: 768px) {
+  .glass,
+  .glass-card {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-equipment:hover {
+    transform: none !important;
+  }
+}
 
 /* Hide Lovable badge */
 #lovable-badge,

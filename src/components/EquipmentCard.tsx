@@ -54,7 +54,9 @@ export function EquipmentCard({
         <img
           src={equipment.image}
           alt={equipment.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       ) : (
         <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
@@ -63,10 +65,10 @@ export function EquipmentCard({
         </div>
       )}
       
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity pointer-events-none" />
 
       {!equipment.available && (
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
+        <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
           <Badge variant="destructive" className="font-bold px-3 py-1 text-[10px] uppercase tracking-widest shadow-lg">
             Indisponível
           </Badge>
@@ -198,14 +200,10 @@ export function EquipmentCard({
 
   if (styleMode === 'minimal') {
     return (
-      <motion.div
+      <div
         ref={setNodeRef}
         style={style}
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        layout
-        className="glass-card group rounded-2xl overflow-hidden flex flex-col h-full border-none shadow-premium relative"
+        className="glass-card group rounded-2xl overflow-hidden flex flex-col h-full border-none shadow-premium relative animate-fade-in"
       >
         {commonImage}
         <div className="p-4 flex flex-col gap-3 flex-1">
@@ -216,24 +214,20 @@ export function EquipmentCard({
             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => onEdit(equipment)}><Pencil className="w-3.5 h-3.5" /></Button>
           </div>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   if (styleMode === 'compact') {
     return (
-      <motion.div
+      <div
         ref={setNodeRef}
         style={style}
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 10 }}
-        layout
-        className="group rounded-2xl border border-white/5 bg-secondary/30 hover:bg-secondary/50 transition-colors flex flex-row h-32 overflow-hidden"
+        className="group rounded-2xl border border-white/5 bg-secondary/30 hover:bg-secondary/50 transition-colors flex flex-row h-32 overflow-hidden animate-fade-in"
       >
         <div className="w-32 h-full flex-shrink-0 relative">
           {equipment.image ? (
-            <img src={equipment.image} className="w-full h-full object-cover" alt={equipment.name} />
+            <img src={equipment.image} className="w-full h-full object-cover" alt={equipment.name} loading="lazy" decoding="async" />
           ) : (
             <div className="w-full h-full bg-muted flex items-center justify-center"><Package className="w-8 h-8 opacity-20" /></div>
           )}
@@ -267,19 +261,15 @@ export function EquipmentCard({
           </div>
           <Button size="sm" className="h-7 w-full text-[10px] mt-1 btn-whatsapp" onClick={() => onWhatsApp(equipment)}>WhatsApp</Button>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.div
+    <div
       ref={setNodeRef}
       style={style}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      layout
-      className="card-equipment group rounded-2xl overflow-hidden flex flex-col h-full"
+      className="card-equipment group rounded-2xl overflow-hidden flex flex-col h-full animate-fade-in"
     >
       {commonImage}
 
@@ -297,6 +287,6 @@ export function EquipmentCard({
         {priceGrid()}
         {actions}
       </div>
-    </motion.div>
+    </div>
   );
 }
