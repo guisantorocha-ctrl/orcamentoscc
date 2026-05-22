@@ -402,12 +402,12 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         <DialogFooter className="gap-2">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button
-            disabled={parsed.length === 0 || matchedCount === 0}
+            disabled={parsed.length === 0}
             onClick={handleApply}
             className="bg-primary text-primary-foreground font-semibold gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
-            Atualizar {matchedCount > 0 ? `${matchedCount} equipamento(s)` : 'preços'}
+            {matchedCount > 0 ? `Salvar e atualizar ${matchedCount} equipamento(s)` : `Salvar ${parsed.length} item(ns)`}
           </Button>
         </DialogFooter>
       </DialogContent>
