@@ -41,14 +41,8 @@ export function useImportedPrices() {
   }, [user]);
 
   const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => {
-    if (!user) return;
-    // Clear old data (RLS handles only user's rows)
-    await supabase.from('imported_price_rows').delete().eq('user_id', user.id);
-    
-    if (!rows.length) {
-      setImportedRows([]);
-      return;
-    }
+    if (!user) return { ok: false as const, error: 'Usuário não autenticado' };
+    if (!rows.length) return { ok: false as const, error: 'Nenhuma linha para salvar' };
 
     const dbRows = rows.map(r => ({
       code: r.code || null,
@@ -57,11 +51,31 @@ export function useImportedPrices() {
       price_weekly: r.weekly ?? 0,
       price_biweekly: r.biweekly ?? 0,
       price_monthly: r.monthly ?? 0,
-      user_id: user.id
+      user_id: user.id,
     }));
 
-    const { data } = await supabase.from('imported_price_rows').insert(dbRows).select();
-    if (data) setImportedRows(data.map(r => rowToImported(r as Record<string, unknown>)));
+    // Insert FIRST — only purge the previous batch after we know the new one is safe.
+    const { data, error: insertErr } = await supabase
+      .from('imported_price_rows')
+      .insert(dbRows)
+      .select();
+
+    if (insertErr || !data) {
+      console.error('Erro ao salvar planilha:', insertErr);
+      return { ok: false as const, error: insertErr?.message || 'Falha ao salvar planilha' };
+    }
+
+    const newIds = data.map(r => r.id as string);
+    const { error: delErr } = await supabase
+      .from('imported_price_rows')
+      .delete()
+      .eq('user_id', user.id)
+      .not('id', 'in', `(${newIds.join(',')})`);
+
+    if (delErr) console.warn('Falha ao limpar importação anterior:', delErr.message);
+
+    setImportedRows(data.map(r => rowToImported(r as Record<string, unknown>)));
+    return { ok: true as const, count: data.length };
   }, [user]);
 
   const findByName = useCallback((query: string): ImportedPriceRow[] => {

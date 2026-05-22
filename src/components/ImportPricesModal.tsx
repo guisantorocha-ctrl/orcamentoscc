@@ -14,7 +14,7 @@ interface ImportPricesModalProps {
   equipments: Equipment[];
   onClose: () => void;
   onImport: (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => void;
-  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => void;
+  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => Promise<{ ok: boolean; error?: string; count?: number } | void> | void;
 }
 
 interface ParsedRow {
@@ -220,7 +220,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
     return equipments.some(eq => eq.code && eq.code.trim().toLowerCase() === row.code!.trim().toLowerCase());
   }).length;
 
-  const handleApply = () => {
+  const handleApply = async () => {
     const updates = parsed
       .filter(row => findMatch(row, equipments))
       .map(row => ({
@@ -233,11 +233,14 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
           ...(row.monthly !== undefined && { monthly: row.monthly }),
         },
       }));
-    onImport(updates);
 
-    // Save all parsed rows to DB for future autocomplete
+    if (updates.length) onImport(updates);
+
+    // ALWAYS persist the full spreadsheet, even when nothing matched the catalog.
+    // The saved rows feed autocomplete and survive until the next import replaces them.
+    let savedCount = 0;
     if (onSaveRows) {
-      onSaveRows(parsed.map(r => ({
+      const res = await onSaveRows(parsed.map(r => ({
         code: r.code,
         name: r.name,
         daily: r.daily,
@@ -245,11 +248,20 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         biweekly: r.biweekly,
         monthly: r.monthly,
       })));
+      if (res && res.ok === false) {
+        toast({
+          title: 'Erro ao salvar planilha',
+          description: res.error || 'Não foi possível salvar os itens importados.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      savedCount = (res && 'count' in res && res.count) || parsed.length;
     }
 
     toast({
-      title: 'Preços atualizados!',
-      description: `${matchedCount} equipamento(s) atualizado(s). ${parsed.length} item(ns) salvos na planilha.`,
+      title: 'Planilha importada!',
+      description: `${savedCount} item(ns) salvos · ${matchedCount} preço(s) atualizado(s) no catálogo.`,
     });
     setParsed([]);
     setFileName('');
@@ -390,12 +402,12 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         <DialogFooter className="gap-2">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button
-            disabled={parsed.length === 0 || matchedCount === 0}
+            disabled={parsed.length === 0}
             onClick={handleApply}
             className="bg-primary text-primary-foreground font-semibold gap-2"
           >
             <CheckCircle2 className="w-4 h-4" />
-            Atualizar {matchedCount > 0 ? `${matchedCount} equipamento(s)` : 'preços'}
+            {matchedCount > 0 ? `Salvar e atualizar ${matchedCount} equipamento(s)` : `Salvar ${parsed.length} item(ns)`}
           </Button>
         </DialogFooter>
       </DialogContent>
