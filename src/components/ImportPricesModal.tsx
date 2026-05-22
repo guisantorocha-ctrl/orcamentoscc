@@ -14,7 +14,7 @@ interface ImportPricesModalProps {
   equipments: Equipment[];
   onClose: () => void;
   onImport: (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => void;
-  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => void;
+  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => Promise<{ ok: boolean; error?: string; count?: number } | void> | void;
 }
 
 interface ParsedRow {
