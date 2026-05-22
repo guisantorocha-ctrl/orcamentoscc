@@ -220,7 +220,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
     return equipments.some(eq => eq.code && eq.code.trim().toLowerCase() === row.code!.trim().toLowerCase());
   }).length;
 
-  const handleApply = () => {
+  const handleApply = async () => {
     const updates = parsed
       .filter(row => findMatch(row, equipments))
       .map(row => ({
@@ -233,11 +233,14 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
           ...(row.monthly !== undefined && { monthly: row.monthly }),
         },
       }));
-    onImport(updates);
 
-    // Save all parsed rows to DB for future autocomplete
+    if (updates.length) onImport(updates);
+
+    // ALWAYS persist the full spreadsheet, even when nothing matched the catalog.
+    // The saved rows feed autocomplete and survive until the next import replaces them.
+    let savedCount = 0;
     if (onSaveRows) {
-      onSaveRows(parsed.map(r => ({
+      const res = await onSaveRows(parsed.map(r => ({
         code: r.code,
         name: r.name,
         daily: r.daily,
@@ -245,11 +248,20 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         biweekly: r.biweekly,
         monthly: r.monthly,
       })));
+      if (res && res.ok === false) {
+        toast({
+          title: 'Erro ao salvar planilha',
+          description: res.error || 'Não foi possível salvar os itens importados.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      savedCount = (res && 'count' in res && res.count) || parsed.length;
     }
 
     toast({
-      title: 'Preços atualizados!',
-      description: `${matchedCount} equipamento(s) atualizado(s). ${parsed.length} item(ns) salvos na planilha.`,
+      title: 'Planilha importada!',
+      description: `${savedCount} item(ns) salvos · ${matchedCount} preço(s) atualizado(s) no catálogo.`,
     });
     setParsed([]);
     setFileName('');
