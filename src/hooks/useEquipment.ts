@@ -193,6 +193,8 @@ export function useEquipment() {
       if (data.image !== undefined) updateObj.image = data.image;
       if (data.unit !== undefined) updateObj.unit = data.unit;
       if (data.available !== undefined) updateObj.available = data.available;
+      if (data.itemType !== undefined) updateObj.item_type = data.itemType;
+      if (data.salePrice !== undefined) updateObj.sale_price = data.salePrice;
       if (data.prices) {
         if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
         if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;

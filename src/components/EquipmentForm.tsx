@@ -37,6 +37,8 @@ const EMPTY_FORM = {
   image: null as string | null,
   available: true,
   sortOrder: 0,
+  itemType: 'rental' as 'rental' | 'sale',
+  salePrice: 0,
   prices: { daily: 0, weekly: 0, biweekly: 0, monthly: 0 },
 };
 
