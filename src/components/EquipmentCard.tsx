@@ -119,36 +119,71 @@ export function EquipmentCard({
     </div>
   );
 
-  const priceGrid = (isCompact = false) => (
-    <div className={cn("grid gap-2 mt-auto", isCompact ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-2")}>
-      {PRICE_PERIODS.map(period => {
-        const original = equipment.prices[period.key];
-        const final = discounted(original);
-        return (
-          <div key={period.key} className={cn("price-tag flex flex-col items-center justify-center", period.colorClass, isCompact && "py-1 px-1")}>
-            <span className={cn("font-bold uppercase tracking-[0.1em] opacity-70 mb-0.5", isCompact ? "text-[7px]" : "text-[9px]")}>{period.short}</span>
-            <div className="flex flex-col items-center">
-              {hasDiscount ? (
-                <>
-                  <span className={cn("line-through opacity-40 leading-none", isCompact ? "text-[8px]" : "text-[10px]")}>
+  const isSale = equipment.itemType === 'sale';
+
+  const saleBlock = (isCompact = false) => {
+    const original = equipment.salePrice ?? 0;
+    const final = discounted(original);
+    return (
+      <div className={cn(
+        "mt-auto price-tag flex flex-col items-center justify-center bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg",
+        isCompact ? "py-2" : "py-3"
+      )}>
+        <span className={cn("font-bold uppercase tracking-[0.15em] opacity-70 mb-0.5", isCompact ? "text-[8px]" : "text-[10px]")}>
+          Venda
+        </span>
+        {hasDiscount ? (
+          <>
+            <span className={cn("line-through opacity-40 leading-none", isCompact ? "text-[9px]" : "text-[11px]")}>
+              {formatCurrency(original, currency)}
+            </span>
+            <span className={cn("font-black tracking-tight", isCompact ? "text-sm" : "text-xl")}>
+              {formatCurrency(final, currency)}
+            </span>
+          </>
+        ) : (
+          <span className={cn("font-black tracking-tight", isCompact ? "text-sm" : "text-xl")}>
+            {formatCurrency(original, currency)}
+          </span>
+        )}
+        <span className="text-[9px] font-medium opacity-60 mt-0.5">/{equipment.unit}</span>
+      </div>
+    );
+  };
+
+  const priceGrid = (isCompact = false) => {
+    if (isSale) return saleBlock(isCompact);
+    return (
+      <div className={cn("grid gap-2 mt-auto", isCompact ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-2")}>
+        {PRICE_PERIODS.map(period => {
+          const original = equipment.prices[period.key];
+          const final = discounted(original);
+          return (
+            <div key={period.key} className={cn("price-tag flex flex-col items-center justify-center", period.colorClass, isCompact && "py-1 px-1")}>
+              <span className={cn("font-bold uppercase tracking-[0.1em] opacity-70 mb-0.5", isCompact ? "text-[7px]" : "text-[9px]")}>{period.short}</span>
+              <div className="flex flex-col items-center">
+                {hasDiscount ? (
+                  <>
+                    <span className={cn("line-through opacity-40 leading-none", isCompact ? "text-[8px]" : "text-[10px]")}>
+                      {formatCurrency(original, currency)}
+                    </span>
+                    <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
+                      {formatCurrency(final, currency)}
+                    </span>
+                  </>
+                ) : (
+                  <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
                     {formatCurrency(original, currency)}
                   </span>
-                  <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
-                    {formatCurrency(final, currency)}
-                  </span>
-                </>
-              ) : (
-                <span className={cn("font-black tracking-tight", isCompact ? "text-[10px]" : "text-sm")}>
-                  {formatCurrency(original, currency)}
-                </span>
-              )}
+                )}
+              </div>
+              {!isCompact && <span className="text-[9px] font-medium opacity-50 mt-0.5">/{equipment.unit}</span>}
             </div>
-            {!isCompact && <span className="text-[9px] font-medium opacity-50 mt-0.5">/{equipment.unit}</span>}
-          </div>
-        );
-      })}
-    </div>
-  );
+          );
+        })}
+      </div>
+    );
+  };
 
   const actions = (
     <div className="flex gap-2 pt-3 border-t border-border/40">
