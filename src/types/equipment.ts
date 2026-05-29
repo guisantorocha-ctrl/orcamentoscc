@@ -5,6 +5,8 @@ export interface EquipmentPrices {
   monthly: number;
 }
 
+export type ItemType = 'rental' | 'sale';
+
 export interface Equipment {
   id: string;
   code?: string; // e.g. "20.01.34.03.02"
@@ -13,6 +15,8 @@ export interface Equipment {
   category: string;
   image: string | null; // base64 or URL
   prices: EquipmentPrices;
+  salePrice?: number; // used when itemType === 'sale'
+  itemType: ItemType;
   unit: string; // "un", "dia", etc.
   available: boolean;
   sortOrder: number;

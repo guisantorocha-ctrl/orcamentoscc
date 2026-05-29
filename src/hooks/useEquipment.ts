@@ -36,6 +36,8 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
     unit: (row.unit as string) ?? 'un',
     available: (row.available as boolean) ?? true,
     sortOrder: (row.sort_order as number) ?? 0,
+    itemType: ((row.item_type as string) === 'sale' ? 'sale' : 'rental'),
+    salePrice: Number(row.sale_price) || 0,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     prices: {
@@ -58,6 +60,8 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
     unit: eq.unit,
     available: eq.available,
     sort_order: eq.sortOrder ?? 0,
+    item_type: eq.itemType ?? 'rental',
+    sale_price: eq.salePrice ?? 0,
     price_daily: eq.prices.daily,
     price_weekly: eq.prices.weekly,
     price_biweekly: eq.prices.biweekly,
