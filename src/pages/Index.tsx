@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -60,6 +60,7 @@ export default function Index() {
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'rental' | 'sale'>('all');
   const [showForm, setShowForm] = useState(false);
   const [editEquipment, setEditEquipment] = useState<Equipment | null>(null);
   const [whatsAppEq, setWhatsAppEq] = useState<Equipment | null>(null);
@@ -70,8 +71,11 @@ export default function Index() {
   const [showQuote, setShowQuote] = useState(false);
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
-  const isFiltered = !!(search || categoryFilter);
+  const isFiltered = !!(search || categoryFilter || typeFilter !== 'all');
   const isDragDisabled = !!search; // disable drag only on text search, not category tabs
+
+  const rentalCount = useMemo(() => equipments.filter(e => e.itemType !== 'sale').length, [equipments]);
+  const saleCount = useMemo(() => equipments.filter(e => e.itemType === 'sale').length, [equipments]);
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
@@ -80,14 +84,15 @@ export default function Index() {
 
   const filtered = useMemo(() => {
     return equipments.filter(eq => {
+      const matchType = typeFilter === 'all' || (typeFilter === 'sale' ? eq.itemType === 'sale' : eq.itemType !== 'sale');
       const matchSearch = !search ||
         eq.name.toLowerCase().includes(search.toLowerCase()) ||
         eq.description.toLowerCase().includes(search.toLowerCase()) ||
         eq.category.toLowerCase().includes(search.toLowerCase());
       const matchCat = !categoryFilter || eq.category === categoryFilter;
-      return matchSearch && matchCat;
+      return matchType && matchSearch && matchCat;
     });
-  }, [equipments, search, categoryFilter]);
+  }, [equipments, search, categoryFilter, typeFilter]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -167,7 +172,9 @@ export default function Index() {
   const quoteTotal = useMemo(
     () => quoteItems.reduce((sum, item) => {
       const discount = settings.globalDiscount ?? 0;
-      const unitPrice = item.equipment.prices[item.period];
+      const unitPrice = item.equipment.itemType === 'sale'
+        ? (item.equipment.salePrice ?? 0)
+        : item.equipment.prices[item.period];
       const discountedPrice = unitPrice * (1 - discount / 100);
       return sum + discountedPrice * item.qty;
     }, 0),
@@ -368,6 +375,38 @@ export default function Index() {
                 </Button>
               ))}
             </div>
+          </div>
+
+          {/* Type filter buttons: Locação | Venda | Todos */}
+          <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner">
+            {([
+              { id: 'rental' as const, label: 'Locação', icon: Tag, count: rentalCount, color: 'text-blue-400' },
+              { id: 'sale' as const, label: 'Venda', icon: ShoppingCart, count: saleCount, color: 'text-emerald-400' },
+              { id: 'all' as const, label: 'Todos', icon: Layers, count: equipments.length, color: 'text-primary' },
+            ]).map(opt => {
+              const active = typeFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => setTypeFilter(opt.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 h-10 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : `${opt.color} hover:bg-white/5`
+                  )}
+                >
+                  <opt.icon className="w-3.5 h-3.5" />
+                  {opt.label}
+                  <span className={cn(
+                    "px-1.5 py-0.5 rounded-md text-[9px]",
+                    active ? "bg-primary-foreground/20" : "bg-white/5"
+                  )}>
+                    {opt.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {categoryFilter && (

@@ -36,6 +36,8 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
     unit: (row.unit as string) ?? 'un',
     available: (row.available as boolean) ?? true,
     sortOrder: (row.sort_order as number) ?? 0,
+    itemType: ((row.item_type as string) === 'sale' ? 'sale' : 'rental'),
+    salePrice: Number(row.sale_price) || 0,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
     prices: {
@@ -58,6 +60,8 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
     unit: eq.unit,
     available: eq.available,
     sort_order: eq.sortOrder ?? 0,
+    item_type: eq.itemType ?? 'rental',
+    sale_price: eq.salePrice ?? 0,
     price_daily: eq.prices.daily,
     price_weekly: eq.prices.weekly,
     price_biweekly: eq.prices.biweekly,
@@ -189,6 +193,8 @@ export function useEquipment() {
       if (data.image !== undefined) updateObj.image = data.image;
       if (data.unit !== undefined) updateObj.unit = data.unit;
       if (data.available !== undefined) updateObj.available = data.available;
+      if (data.itemType !== undefined) updateObj.item_type = data.itemType;
+      if (data.salePrice !== undefined) updateObj.sale_price = data.salePrice;
       if (data.prices) {
         if (data.prices.daily !== undefined) updateObj.price_daily = data.prices.daily;
         if (data.prices.weekly !== undefined) updateObj.price_weekly = data.prices.weekly;
