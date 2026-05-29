@@ -79,6 +79,11 @@ export function EquipmentCard({
         <Badge variant="secondary" className="glass text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border-white/10">
           {equipment.category}
         </Badge>
+        {equipment.itemType === 'sale' && (
+          <div className="bg-emerald-500 text-white text-[10px] font-black rounded-md px-2 py-0.5 shadow-lg inline-flex items-center tracking-widest uppercase">
+            Venda
+          </div>
+        )}
         {hasDiscount && (
           <motion.div
             initial={{ x: -10, opacity: 0 }}
