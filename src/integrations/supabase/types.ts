@@ -50,11 +50,13 @@ export type Database = {
           description: string | null
           id: string
           image: string | null
+          item_type: string
           name: string
           price_biweekly: number | null
           price_daily: number | null
           price_monthly: number | null
           price_weekly: number | null
+          sale_price: number | null
           sort_order: number | null
           unit: string | null
           updated_at: string | null
@@ -68,11 +70,13 @@ export type Database = {
           description?: string | null
           id?: string
           image?: string | null
+          item_type?: string
           name: string
           price_biweekly?: number | null
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          sale_price?: number | null
           sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
@@ -86,11 +90,13 @@ export type Database = {
           description?: string | null
           id?: string
           image?: string | null
+          item_type?: string
           name?: string
           price_biweekly?: number | null
           price_daily?: number | null
           price_monthly?: number | null
           price_weekly?: number | null
+          sale_price?: number | null
           sort_order?: number | null
           unit?: string | null
           updated_at?: string | null
