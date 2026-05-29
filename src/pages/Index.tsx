@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -172,7 +172,9 @@ export default function Index() {
   const quoteTotal = useMemo(
     () => quoteItems.reduce((sum, item) => {
       const discount = settings.globalDiscount ?? 0;
-      const unitPrice = item.equipment.prices[item.period];
+      const unitPrice = item.equipment.itemType === 'sale'
+        ? (item.equipment.salePrice ?? 0)
+        : item.equipment.prices[item.period];
       const discountedPrice = unitPrice * (1 - discount / 100);
       return sum + discountedPrice * item.qty;
     }, 0),
