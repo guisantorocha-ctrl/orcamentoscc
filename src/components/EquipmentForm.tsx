@@ -560,27 +560,66 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           </div>
 
           <div className="space-y-4 pt-4 border-t border-white/5">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
-              Tabela de Preços (R$)
-            </Label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {PRICE_PERIODS.map(period => (
-                <div key={period.key} className="space-y-2 p-3 bg-muted/30 rounded-2xl border border-white/5">
-                  <div className={`text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md ${period.colorClass}`}>
-                    {period.label}
-                  </div>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.prices[period.key] || ''}
-                    onChange={e => handlePrice(period.key, e.target.value)}
-                    placeholder="0,00"
-                    className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
-                  />
-                </div>
-              ))}
+            <div className="flex items-center justify-between gap-4">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
+                {form.itemType === 'sale' ? 'Preço de Venda (R$)' : 'Tabela de Preços de Locação (R$)'}
+              </Label>
+              <div className="flex bg-muted/40 border border-white/5 rounded-lg p-0.5">
+                {([
+                  { id: 'rental', label: 'Locação' },
+                  { id: 'sale', label: 'Venda' },
+                ] as { id: 'rental' | 'sale'; label: string }[]).map(opt => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setForm(f => ({ ...f, itemType: opt.id }))}
+                    className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-md transition-all ${
+                      form.itemType === opt.id
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
+
+            {form.itemType === 'sale' ? (
+              <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
+                <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
+                  Venda
+                </div>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.salePrice || ''}
+                  onChange={e => setForm(f => ({ ...f, salePrice: parseFloat(e.target.value.replace(',', '.')) || 0 }))}
+                  placeholder="0,00"
+                  className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {PRICE_PERIODS.map(period => (
+                  <div key={period.key} className="space-y-2 p-3 bg-muted/30 rounded-2xl border border-white/5">
+                    <div className={`text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md ${period.colorClass}`}>
+                      {period.label}
+                    </div>
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.prices[period.key] || ''}
+                      onChange={e => handlePrice(period.key, e.target.value)}
+                      placeholder="0,00"
+                      className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/5">
