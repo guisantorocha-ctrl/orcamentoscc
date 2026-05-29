@@ -377,6 +377,38 @@ export default function Index() {
             </div>
           </div>
 
+          {/* Type filter buttons: Locação | Venda | Todos */}
+          <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner">
+            {([
+              { id: 'rental' as const, label: 'Locação', icon: Tag, count: rentalCount, color: 'text-blue-400' },
+              { id: 'sale' as const, label: 'Venda', icon: ShoppingCart, count: saleCount, color: 'text-emerald-400' },
+              { id: 'all' as const, label: 'Todos', icon: Layers, count: equipments.length, color: 'text-primary' },
+            ]).map(opt => {
+              const active = typeFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => setTypeFilter(opt.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-4 h-10 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : `${opt.color} hover:bg-white/5`
+                  )}
+                >
+                  <opt.icon className="w-3.5 h-3.5" />
+                  {opt.label}
+                  <span className={cn(
+                    "px-1.5 py-0.5 rounded-md text-[9px]",
+                    active ? "bg-primary-foreground/20" : "bg-white/5"
+                  )}>
+                    {opt.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {categoryFilter && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
