@@ -60,6 +60,7 @@ export default function Index() {
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'rental' | 'sale'>('all');
   const [showForm, setShowForm] = useState(false);
   const [editEquipment, setEditEquipment] = useState<Equipment | null>(null);
   const [whatsAppEq, setWhatsAppEq] = useState<Equipment | null>(null);
@@ -70,8 +71,11 @@ export default function Index() {
   const [showQuote, setShowQuote] = useState(false);
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
 
-  const isFiltered = !!(search || categoryFilter);
+  const isFiltered = !!(search || categoryFilter || typeFilter !== 'all');
   const isDragDisabled = !!search; // disable drag only on text search, not category tabs
+
+  const rentalCount = useMemo(() => equipments.filter(e => e.itemType !== 'sale').length, [equipments]);
+  const saleCount = useMemo(() => equipments.filter(e => e.itemType === 'sale').length, [equipments]);
 
   const categories = useMemo(() => {
     const cats = [...new Set(equipments.map(e => e.category).filter(Boolean))];
@@ -80,14 +84,15 @@ export default function Index() {
 
   const filtered = useMemo(() => {
     return equipments.filter(eq => {
+      const matchType = typeFilter === 'all' || (typeFilter === 'sale' ? eq.itemType === 'sale' : eq.itemType !== 'sale');
       const matchSearch = !search ||
         eq.name.toLowerCase().includes(search.toLowerCase()) ||
         eq.description.toLowerCase().includes(search.toLowerCase()) ||
         eq.category.toLowerCase().includes(search.toLowerCase());
       const matchCat = !categoryFilter || eq.category === categoryFilter;
-      return matchSearch && matchCat;
+      return matchType && matchSearch && matchCat;
     });
-  }, [equipments, search, categoryFilter]);
+  }, [equipments, search, categoryFilter, typeFilter]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
