@@ -262,20 +262,36 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               <p className="font-bold text-sm leading-tight">{equipment.name}</p>
               <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{equipment.description}</p>
               <div className="flex gap-1 mt-1.5 flex-wrap">
-                {PRICE_PERIODS.map((p) => (
-                  <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
+                {equipment.itemType === "sale" ? (
+                  <span className="price-tag bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-semibold">
+                    VENDA:{" "}
                     {discount > 0 ? (
-                      <span>
+                      <>
                         <span className="line-through opacity-60">
-                          {formatCurrency(equipment.prices[p.key], settings.currency)}
+                          {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
                         </span>{" "}
-                        {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
-                      </span>
+                        {formatCurrency(discountedPrice(equipment.salePrice ?? 0), settings.currency)}
+                      </>
                     ) : (
-                      formatCurrency(equipment.prices[p.key], settings.currency)
+                      formatCurrency(equipment.salePrice ?? 0, settings.currency)
                     )}
                   </span>
-                ))}
+                ) : (
+                  PRICE_PERIODS.map((p) => (
+                    <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
+                      {discount > 0 ? (
+                        <span>
+                          <span className="line-through opacity-60">
+                            {formatCurrency(equipment.prices[p.key], settings.currency)}
+                          </span>{" "}
+                          {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        </span>
+                      ) : (
+                        formatCurrency(equipment.prices[p.key], settings.currency)
+                      )}
+                    </span>
+                  ))
+                )}
               </div>
             </div>
           </div>
