@@ -137,7 +137,7 @@ export function QuoteModal({
   const d = (price: number) => price * (1 - discount / 100);
 
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0),
+    () => items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0),
     [items, discount],
   );
 
