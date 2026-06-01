@@ -32,14 +32,19 @@ interface WhatsAppModalProps {
 }
 
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
-  const template = settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
+  const isSale = equipment.itemType === "sale";
+  const template = isSale
+    ? `*{nome}*\n{descricao}\n\n🏷️ *VENDA*\n{precos}\n\n*{loja}*`
+    : settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
 
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
-  const precosBlock = PRICE_PERIODS.map((p) => {
-    const price = finalPrice(equipment.prices[p.key]);
-    return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
-  }).join("\n");
+  const precosBlock = isSale
+    ? ` *Valor de venda: ${formatCurrency(finalPrice(equipment.salePrice ?? 0), settings.currency)}*`
+    : PRICE_PERIODS.map((p) => {
+        const price = finalPrice(equipment.prices[p.key]);
+        return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
+      }).join("\n");
 
   const desc = equipment.description ? equipment.description.trim() : "";
 
