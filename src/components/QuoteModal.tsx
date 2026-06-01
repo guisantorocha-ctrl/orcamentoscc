@@ -45,23 +45,40 @@ function formatPhone(phone: string) {
   return phone;
 }
 
+function itemUnitPrice(item: QuoteItem): number {
+  return item.equipment.itemType === "sale"
+    ? item.equipment.salePrice ?? 0
+    : item.equipment.prices[item.period];
+}
+
 function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount: number): string {
   const template = settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE;
   const d = (price: number) => price * (1 - discount / 100);
 
-  const itensBlock = items
-    .map((item) => {
-      const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
-      const unitPrice = item.equipment.prices[item.period];
-      const subtotal = d(unitPrice) * item.qty;
-      const lines: string[] = [];
-      lines.push(`*${item.equipment.name}*`);
-      lines.push(` ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
-      return lines.join("\n");
-    })
-    .join("\n\n");
+  const rentalItems = items.filter((i) => i.equipment.itemType !== "sale");
+  const saleItems = items.filter((i) => i.equipment.itemType === "sale");
 
-  const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
+  const renderRental = (item: QuoteItem) => {
+    const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
+    const subtotal = d(item.equipment.prices[item.period]) * item.qty;
+    return `*${item.equipment.name}*\n ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
+  };
+
+  const renderSale = (item: QuoteItem) => {
+    const subtotal = d(item.equipment.salePrice ?? 0) * item.qty;
+    return `*${item.equipment.name}*\n Venda × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
+  };
+
+  const sections: string[] = [];
+  if (rentalItems.length > 0) {
+    sections.push(`💰 *LOCAÇÃO*\n\n${rentalItems.map(renderRental).join("\n\n")}`);
+  }
+  if (saleItems.length > 0) {
+    sections.push(`🏷️ *VENDA*\n\n${saleItems.map(renderSale).join("\n\n")}`);
+  }
+  const itensBlock = sections.join("\n\n━━━━━━━━━━━━━━\n\n");
+
+  const total = items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0);
 
   return template
     .replace("{loja}", settings.storeName || "")
