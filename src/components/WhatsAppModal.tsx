@@ -339,19 +339,33 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
             </div>
             {discount > 0 && (
               <div className="space-y-1 pt-1 border-t border-border/50">
-                {PRICE_PERIODS.map((p) => (
-                  <div key={p.key} className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">{p.label}:</span>
+                {equipment.itemType === "sale" ? (
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Venda:</span>
                     <span className="flex items-center gap-1.5">
                       <span className="line-through text-muted-foreground">
-                        {formatCurrency(equipment.prices[p.key], settings.currency)}
+                        {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
                       </span>
                       <span className="text-foreground font-semibold">
-                        → {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        → {formatCurrency(discountedPrice(equipment.salePrice ?? 0), settings.currency)}
                       </span>
                     </span>
                   </div>
-                ))}
+                ) : (
+                  PRICE_PERIODS.map((p) => (
+                    <div key={p.key} className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{p.label}:</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="line-through text-muted-foreground">
+                          {formatCurrency(equipment.prices[p.key], settings.currency)}
+                        </span>
+                        <span className="text-foreground font-semibold">
+                          → {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        </span>
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
