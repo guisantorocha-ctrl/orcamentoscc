@@ -45,23 +45,40 @@ function formatPhone(phone: string) {
   return phone;
 }
 
+function itemUnitPrice(item: QuoteItem): number {
+  return item.equipment.itemType === "sale"
+    ? item.equipment.salePrice ?? 0
+    : item.equipment.prices[item.period];
+}
+
 function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount: number): string {
   const template = settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE;
   const d = (price: number) => price * (1 - discount / 100);
 
-  const itensBlock = items
-    .map((item) => {
-      const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
-      const unitPrice = item.equipment.prices[item.period];
-      const subtotal = d(unitPrice) * item.qty;
-      const lines: string[] = [];
-      lines.push(`*${item.equipment.name}*`);
-      lines.push(` ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`);
-      return lines.join("\n");
-    })
-    .join("\n\n");
+  const rentalItems = items.filter((i) => i.equipment.itemType !== "sale");
+  const saleItems = items.filter((i) => i.equipment.itemType === "sale");
 
-  const total = items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0);
+  const renderRental = (item: QuoteItem) => {
+    const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
+    const subtotal = d(item.equipment.prices[item.period]) * item.qty;
+    return `*${item.equipment.name}*\n ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
+  };
+
+  const renderSale = (item: QuoteItem) => {
+    const subtotal = d(item.equipment.salePrice ?? 0) * item.qty;
+    return `*${item.equipment.name}*\n Venda × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
+  };
+
+  const sections: string[] = [];
+  if (rentalItems.length > 0) {
+    sections.push(`💰 *LOCAÇÃO*\n\n${rentalItems.map(renderRental).join("\n\n")}`);
+  }
+  if (saleItems.length > 0) {
+    sections.push(`🏷️ *VENDA*\n\n${saleItems.map(renderSale).join("\n\n")}`);
+  }
+  const itensBlock = sections.join("\n\n━━━━━━━━━━━━━━\n\n");
+
+  const total = items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0);
 
   return template
     .replace("{loja}", settings.storeName || "")
@@ -120,7 +137,7 @@ export function QuoteModal({
   const d = (price: number) => price * (1 - discount / 100);
 
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty, 0),
+    () => items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0),
     [items, discount],
   );
 
@@ -248,7 +265,8 @@ export function QuoteModal({
           ) : (
             <div className="space-y-2">
               {items.map((item) => {
-                const unitPrice = item.equipment.prices[item.period];
+                const isSale = item.equipment.itemType === "sale";
+                const unitPrice = itemUnitPrice(item);
                 const subtotal = d(unitPrice) * item.qty;
                 return (
                   <div key={item.id} className="bg-secondary border border-border rounded-lg p-3">
@@ -264,24 +282,38 @@ export function QuoteModal({
 
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm leading-tight truncate">{item.equipment.name}</p>
-                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                          {/* Period select */}
-                          <Select
-                            value={item.period}
-                            onValueChange={(v) => onUpdateItem(item.id, { period: v as QuoteItem["period"] })}
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold text-sm leading-tight truncate">{item.equipment.name}</p>
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                              isSale ? "bg-emerald-500/20 text-emerald-400" : "bg-primary/20 text-primary"
+                            }`}
                           >
-                            <SelectTrigger className="h-7 text-xs bg-background border-border w-28 px-2">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent className="bg-popover border-border">
-                              {PRICE_PERIODS.map((p) => (
-                                <SelectItem key={p.key} value={p.key} className="text-xs">
-                                  {p.label} ({formatCurrency(item.equipment.prices[p.key], settings.currency)})
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            {isSale ? "VENDA" : "LOCAÇÃO"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                          {isSale ? (
+                            <span className="h-7 inline-flex items-center px-2 text-xs bg-background border border-border rounded font-mono">
+                              {formatCurrency(item.equipment.salePrice ?? 0, settings.currency)}
+                            </span>
+                          ) : (
+                            <Select
+                              value={item.period}
+                              onValueChange={(v) => onUpdateItem(item.id, { period: v as QuoteItem["period"] })}
+                            >
+                              <SelectTrigger className="h-7 text-xs bg-background border-border w-28 px-2">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-popover border-border">
+                                {PRICE_PERIODS.map((p) => (
+                                  <SelectItem key={p.key} value={p.key} className="text-xs">
+                                    {p.label} ({formatCurrency(item.equipment.prices[p.key], settings.currency)})
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
 
                           {/* Qty */}
                           <div className="flex items-center gap-1">

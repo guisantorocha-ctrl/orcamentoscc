@@ -32,14 +32,19 @@ interface WhatsAppModalProps {
 }
 
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
-  const template = settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
+  const isSale = equipment.itemType === "sale";
+  const template = isSale
+    ? `*{nome}*\n{descricao}\n\n🏷️ *VENDA*\n{precos}\n\n*{loja}*`
+    : settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
 
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
-  const precosBlock = PRICE_PERIODS.map((p) => {
-    const price = finalPrice(equipment.prices[p.key]);
-    return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
-  }).join("\n");
+  const precosBlock = isSale
+    ? ` *Valor de venda: ${formatCurrency(finalPrice(equipment.salePrice ?? 0), settings.currency)}*`
+    : PRICE_PERIODS.map((p) => {
+        const price = finalPrice(equipment.prices[p.key]);
+        return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
+      }).join("\n");
 
   const desc = equipment.description ? equipment.description.trim() : "";
 
@@ -118,22 +123,34 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const handleCopyAll = async () => {
     if (!equipment) return;
     const d = (p: number) => p * (1 - discount / 100);
+    const isSale = equipment.itemType === "sale";
     const lines: string[] = [];
     lines.push(` *${equipment.name}*`);
     lines.push(` ${equipment.description}`);
     lines.push("");
-    lines.push("💰 *Valores de Locação:*");
-    PRICE_PERIODS.forEach((p) => {
-      const original = equipment.prices[p.key];
+    if (isSale) {
+      const original = equipment.salePrice ?? 0;
       const final = d(original);
-    if (discount > 0) {
-        lines.push(
-          `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
-        );
+      lines.push("🏷️ *VENDA*");
+      if (discount > 0) {
+        lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*`);
       } else {
-        lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*`);
       }
-    });
+    } else {
+      lines.push("💰 *Valores de Locação:*");
+      PRICE_PERIODS.forEach((p) => {
+        const original = equipment.prices[p.key];
+        const final = d(original);
+        if (discount > 0) {
+          lines.push(
+            `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
+          );
+        } else {
+          lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        }
+      });
+    }
     if (equipment.image && !equipment.image.startsWith("data:")) {
       lines.push("");
       lines.push(` ${equipment.image}`);
@@ -245,20 +262,36 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               <p className="font-bold text-sm leading-tight">{equipment.name}</p>
               <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{equipment.description}</p>
               <div className="flex gap-1 mt-1.5 flex-wrap">
-                {PRICE_PERIODS.map((p) => (
-                  <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
+                {equipment.itemType === "sale" ? (
+                  <span className="price-tag bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-semibold">
+                    VENDA:{" "}
                     {discount > 0 ? (
-                      <span>
+                      <>
                         <span className="line-through opacity-60">
-                          {formatCurrency(equipment.prices[p.key], settings.currency)}
+                          {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
                         </span>{" "}
-                        {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
-                      </span>
+                        {formatCurrency(discountedPrice(equipment.salePrice ?? 0), settings.currency)}
+                      </>
                     ) : (
-                      formatCurrency(equipment.prices[p.key], settings.currency)
+                      formatCurrency(equipment.salePrice ?? 0, settings.currency)
                     )}
                   </span>
-                ))}
+                ) : (
+                  PRICE_PERIODS.map((p) => (
+                    <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
+                      {discount > 0 ? (
+                        <span>
+                          <span className="line-through opacity-60">
+                            {formatCurrency(equipment.prices[p.key], settings.currency)}
+                          </span>{" "}
+                          {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        </span>
+                      ) : (
+                        formatCurrency(equipment.prices[p.key], settings.currency)
+                      )}
+                    </span>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -306,19 +339,33 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
             </div>
             {discount > 0 && (
               <div className="space-y-1 pt-1 border-t border-border/50">
-                {PRICE_PERIODS.map((p) => (
-                  <div key={p.key} className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">{p.label}:</span>
+                {equipment.itemType === "sale" ? (
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Venda:</span>
                     <span className="flex items-center gap-1.5">
                       <span className="line-through text-muted-foreground">
-                        {formatCurrency(equipment.prices[p.key], settings.currency)}
+                        {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
                       </span>
                       <span className="text-foreground font-semibold">
-                        → {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        → {formatCurrency(discountedPrice(equipment.salePrice ?? 0), settings.currency)}
                       </span>
                     </span>
                   </div>
-                ))}
+                ) : (
+                  PRICE_PERIODS.map((p) => (
+                    <div key={p.key} className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">{p.label}:</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="line-through text-muted-foreground">
+                          {formatCurrency(equipment.prices[p.key], settings.currency)}
+                        </span>
+                        <span className="text-foreground font-semibold">
+                          → {formatCurrency(discountedPrice(equipment.prices[p.key]), settings.currency)}
+                        </span>
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
