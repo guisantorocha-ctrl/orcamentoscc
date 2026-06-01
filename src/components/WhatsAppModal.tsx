@@ -123,22 +123,34 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   const handleCopyAll = async () => {
     if (!equipment) return;
     const d = (p: number) => p * (1 - discount / 100);
+    const isSale = equipment.itemType === "sale";
     const lines: string[] = [];
     lines.push(` *${equipment.name}*`);
     lines.push(` ${equipment.description}`);
     lines.push("");
-    lines.push("💰 *Valores de Locação:*");
-    PRICE_PERIODS.forEach((p) => {
-      const original = equipment.prices[p.key];
+    if (isSale) {
+      const original = equipment.salePrice ?? 0;
       const final = d(original);
-    if (discount > 0) {
-        lines.push(
-          `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
-        );
+      lines.push("🏷️ *VENDA*");
+      if (discount > 0) {
+        lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*`);
       } else {
-        lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*`);
       }
-    });
+    } else {
+      lines.push("💰 *Valores de Locação:*");
+      PRICE_PERIODS.forEach((p) => {
+        const original = equipment.prices[p.key];
+        const final = d(original);
+        if (discount > 0) {
+          lines.push(
+            `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
+          );
+        } else {
+          lines.push(`  ${p.label}: *${formatCurrency(original, settings.currency)}/${equipment.unit}*`);
+        }
+      });
+    }
     if (equipment.image && !equipment.image.startsWith("data:")) {
       lines.push("");
       lines.push(` ${equipment.image}`);
