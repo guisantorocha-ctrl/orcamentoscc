@@ -58,7 +58,22 @@ export const DEFAULT_MESSAGE_TEMPLATE = `*{nome}*
 
 *{loja}*`;
 
+export const DEFAULT_SALE_MESSAGE_TEMPLATE = `*{nome}*
+{descricao}
+
+🏷️ *VENDA*
+{precos}
+
+*{loja}*`;
+
 export const DEFAULT_QUOTE_TEMPLATE = `*ORÇAMENTO — {loja}*
+
+{itens}
+*Total: {total}*
+
+*{loja}*`;
+
+export const DEFAULT_SALE_QUOTE_TEMPLATE = `*ORÇAMENTO DE VENDA — {loja}*
 
 {itens}
 *Total: {total}*
