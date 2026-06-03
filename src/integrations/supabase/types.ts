@@ -151,6 +151,8 @@ export type Database = {
           logo_url: string | null
           message_template: string | null
           quote_template: string | null
+          sale_message_template: string | null
+          sale_quote_template: string | null
           store_name: string | null
           theme_colors: Json | null
           updated_at: string | null
@@ -167,6 +169,8 @@ export type Database = {
           logo_url?: string | null
           message_template?: string | null
           quote_template?: string | null
+          sale_message_template?: string | null
+          sale_quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
           updated_at?: string | null
@@ -183,6 +187,8 @@ export type Database = {
           logo_url?: string | null
           message_template?: string | null
           quote_template?: string | null
+          sale_message_template?: string | null
+          sale_quote_template?: string | null
           store_name?: string | null
           theme_colors?: Json | null
           updated_at?: string | null
