@@ -60,8 +60,7 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
     : (settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE);
   const d = (price: number) => price * (1 - discount / 100);
 
-  const rentalItems = items.filter((i) => i.equipment.itemType !== "sale");
-  const saleItems = items.filter((i) => i.equipment.itemType === "sale");
+
 
   const renderRental = (item: QuoteItem) => {
     const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
