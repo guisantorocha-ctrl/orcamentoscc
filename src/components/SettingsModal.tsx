@@ -223,8 +223,8 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
 
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      <DialogContent className="max-w-2xl bg-card border-white/5 rounded-3xl p-0 overflow-hidden shadow-2xl">
-        <DialogHeader className="p-6 pb-2">
+      <DialogContent className="max-w-2xl bg-card border-white/5 rounded-3xl p-0 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+        <DialogHeader className="p-6 pb-2 shrink-0">
           <DialogTitle className="text-2xl font-black italic uppercase tracking-tight text-foreground flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
               <Settings className="w-6 h-6" />
@@ -233,7 +233,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="px-6 pb-6">
+        <form onSubmit={handleSubmit} className="px-6 pb-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           <Tabs defaultValue="geral" className="w-full">
             <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6 overflow-x-auto overflow-y-hidden scrollbar-hide flex-nowrap">
               <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
