@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE } from "@/types/equipment";
+import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE, DEFAULT_SALE_QUOTE_TEMPLATE } from "@/types/equipment";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -52,11 +52,15 @@ function itemUnitPrice(item: QuoteItem): number {
 }
 
 function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount: number): string {
-  const template = settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE;
-  const d = (price: number) => price * (1 - discount / 100);
-
   const rentalItems = items.filter((i) => i.equipment.itemType !== "sale");
   const saleItems = items.filter((i) => i.equipment.itemType === "sale");
+  const allSale = rentalItems.length === 0 && saleItems.length > 0;
+  const template = allSale
+    ? (settings.saleQuoteTemplate || DEFAULT_SALE_QUOTE_TEMPLATE)
+    : (settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE);
+  const d = (price: number) => price * (1 - discount / 100);
+
+
 
   const renderRental = (item: QuoteItem) => {
     const period = PRICE_PERIODS.find((p) => p.key === item.period)!;

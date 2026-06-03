@@ -1,4 +1,4 @@
-import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
+import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE, DEFAULT_SALE_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -197,8 +197,16 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
     setForm(f => ({ ...f, messageTemplate: DEFAULT_MESSAGE_TEMPLATE }));
   };
 
+  const handleRestoreSaleTemplate = () => {
+    setForm(f => ({ ...f, saleMessageTemplate: DEFAULT_SALE_MESSAGE_TEMPLATE }));
+  };
+
   const handleRestoreQuoteTemplate = () => {
     setForm(f => ({ ...f, quoteTemplate: DEFAULT_QUOTE_TEMPLATE }));
+  };
+
+  const handleRestoreSaleQuoteTemplate = () => {
+    setForm(f => ({ ...f, saleQuoteTemplate: DEFAULT_SALE_QUOTE_TEMPLATE }));
   };
 
   const globalDiscount = form.globalDiscount ?? 0;
@@ -541,59 +549,119 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
               </div>
             </TabsContent>
 
-            <TabsContent value="mensagem" className="space-y-4 mt-0">
-              <div className="flex items-center justify-between">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Template WhatsApp (Item Individual)</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
-                  onClick={handleRestoreTemplate}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Resetar
-                </Button>
+            <TabsContent value="mensagem" className="space-y-8 mt-0">
+              {/* Item Individual — Locação */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                    Item Individual — Locação
+                  </Label>
+                  <Button type="button" variant="ghost"
+                    className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
+                    onClick={handleRestoreTemplate}>
+                    <RotateCcw className="w-3.5 h-3.5" /> Resetar
+                  </Button>
+                </div>
+                <Textarea
+                  value={form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE}
+                  onChange={e => setForm(f => ({ ...f, messageTemplate: e.target.value }))}
+                  className="bg-muted/30 border-white/5 font-mono text-xs min-h-[160px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {TEMPLATE_VARS.map(v => (
+                    <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                      <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
+                      <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <Textarea
-                value={form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE}
-                onChange={e => setForm(f => ({ ...f, messageTemplate: e.target.value }))}
-                className="bg-muted/30 border-white/5 font-mono text-xs min-h-[200px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
-              />
-              <div className="flex flex-wrap gap-2">
-                {TEMPLATE_VARS.map(v => (
-                  <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
-                    <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
-                    <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
 
-            <TabsContent value="orcamento" className="space-y-4 mt-0">
-              <div className="flex items-center justify-between">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Template WhatsApp (Lista de Orçamento)</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
-                  onClick={handleRestoreQuoteTemplate}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Resetar
-                </Button>
+              {/* Item Individual — Venda */}
+              <div className="space-y-3 pt-6 border-t border-white/5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-green-500/80">
+                    Item Individual — Venda
+                  </Label>
+                  <Button type="button" variant="ghost"
+                    className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
+                    onClick={handleRestoreSaleTemplate}>
+                    <RotateCcw className="w-3.5 h-3.5" /> Resetar
+                  </Button>
+                </div>
+                <Textarea
+                  value={form.saleMessageTemplate ?? DEFAULT_SALE_MESSAGE_TEMPLATE}
+                  onChange={e => setForm(f => ({ ...f, saleMessageTemplate: e.target.value }))}
+                  className="bg-muted/30 border-white/5 font-mono text-xs min-h-[160px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {TEMPLATE_VARS.filter(v => v.key !== '{desconto}' && v.key !== '{disponivel}').map(v => (
+                    <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                      <code className="text-[10px] font-black text-green-500 uppercase tracking-tight">{v.key}</code>
+                      <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 italic">
+                  {'{precos}'} é substituído por "Valor de venda: R$ X,XX"
+                </p>
               </div>
-              <Textarea
-                value={form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE}
-                onChange={e => setForm(f => ({ ...f, quoteTemplate: e.target.value }))}
-                className="bg-muted/30 border-white/5 font-mono text-xs min-h-[200px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
-              />
-              <div className="flex flex-wrap gap-2">
-                {QUOTE_TEMPLATE_VARS.map(v => (
-                  <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
-                    <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
-                    <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
-                  </div>
-                ))}
+
+              {/* Orçamento — Locação / Misto */}
+              <div className="space-y-3 pt-6 border-t border-white/5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                    Orçamento — Locação / Misto
+                  </Label>
+                  <Button type="button" variant="ghost"
+                    className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
+                    onClick={handleRestoreQuoteTemplate}>
+                    <RotateCcw className="w-3.5 h-3.5" /> Resetar
+                  </Button>
+                </div>
+                <Textarea
+                  value={form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE}
+                  onChange={e => setForm(f => ({ ...f, quoteTemplate: e.target.value }))}
+                  className="bg-muted/30 border-white/5 font-mono text-xs min-h-[160px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {QUOTE_TEMPLATE_VARS.map(v => (
+                    <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                      <code className="text-[10px] font-black text-primary uppercase tracking-tight">{v.key}</code>
+                      <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Orçamento — Apenas Venda */}
+              <div className="space-y-3 pt-6 border-t border-white/5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-green-500/80">
+                    Orçamento — Apenas Venda
+                  </Label>
+                  <Button type="button" variant="ghost"
+                    className="h-8 px-3 font-bold text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground gap-2"
+                    onClick={handleRestoreSaleQuoteTemplate}>
+                    <RotateCcw className="w-3.5 h-3.5" /> Resetar
+                  </Button>
+                </div>
+                <Textarea
+                  value={form.saleQuoteTemplate ?? DEFAULT_SALE_QUOTE_TEMPLATE}
+                  onChange={e => setForm(f => ({ ...f, saleQuoteTemplate: e.target.value }))}
+                  className="bg-muted/30 border-white/5 font-mono text-xs min-h-[160px] rounded-2xl p-4 leading-relaxed focus:ring-primary/20"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {QUOTE_TEMPLATE_VARS.map(v => (
+                    <div key={v.key} className="px-2 py-1 bg-muted/50 rounded-lg border border-white/5 flex flex-col items-center group cursor-default">
+                      <code className="text-[10px] font-black text-green-500 uppercase tracking-tight">{v.key}</code>
+                      <span className="text-[8px] font-bold text-muted-foreground/40 uppercase hidden group-hover:block">{v.desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[10px] text-muted-foreground/60 italic">
+                  Usado automaticamente quando todos os itens do orçamento são de Venda.
+                </p>
               </div>
             </TabsContent>
           </Tabs>
