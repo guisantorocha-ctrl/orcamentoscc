@@ -1,4 +1,4 @@
-import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
+import { StoreSettings, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_QUOTE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE, DEFAULT_SALE_QUOTE_TEMPLATE, ThemeColors, BgRemovalMethod } from '@/types/equipment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
