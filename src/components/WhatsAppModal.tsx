@@ -34,8 +34,8 @@ interface WhatsAppModalProps {
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {
   const isSale = equipment.itemType === "sale";
   const template = isSale
-    ? `*{nome}*\n{descricao}\n\n🏷️ *VENDA*\n{precos}\n\n*{loja}*`
-    : settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE;
+    ? (settings.saleMessageTemplate || DEFAULT_SALE_MESSAGE_TEMPLATE)
+    : (settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE);
 
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
