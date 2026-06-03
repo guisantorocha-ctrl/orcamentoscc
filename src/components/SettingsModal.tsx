@@ -197,8 +197,16 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
     setForm(f => ({ ...f, messageTemplate: DEFAULT_MESSAGE_TEMPLATE }));
   };
 
+  const handleRestoreSaleTemplate = () => {
+    setForm(f => ({ ...f, saleMessageTemplate: DEFAULT_SALE_MESSAGE_TEMPLATE }));
+  };
+
   const handleRestoreQuoteTemplate = () => {
     setForm(f => ({ ...f, quoteTemplate: DEFAULT_QUOTE_TEMPLATE }));
+  };
+
+  const handleRestoreSaleQuoteTemplate = () => {
+    setForm(f => ({ ...f, saleQuoteTemplate: DEFAULT_SALE_QUOTE_TEMPLATE }));
   };
 
   const globalDiscount = form.globalDiscount ?? 0;
