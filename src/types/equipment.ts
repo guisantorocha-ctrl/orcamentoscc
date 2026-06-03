@@ -42,8 +42,10 @@ export interface StoreSettings {
   logoUrl?: string;
   currency: string;
   messageTemplate?: string;
+  saleMessageTemplate?: string;
   globalDiscount?: number; // 0-100, applied to all equipment prices
   quoteTemplate?: string;
+  saleQuoteTemplate?: string;
   themeColors?: ThemeColors;
   bgRemovalMethod?: BgRemovalMethod;
   cardStyle?: 'modern' | 'compact' | 'minimal' | 'large' | 'small';
