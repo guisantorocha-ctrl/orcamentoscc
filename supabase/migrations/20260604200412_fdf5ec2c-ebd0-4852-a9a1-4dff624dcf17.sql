@@ -1,0 +1,1 @@
+ALTER TABLE public.imported_price_rows ADD COLUMN IF NOT EXISTS price_sale numeric DEFAULT 0;
