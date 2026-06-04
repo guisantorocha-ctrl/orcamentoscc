@@ -338,9 +338,9 @@ export function useEquipment() {
 
       // Match by code first (exact), fallback to name (ilike)
       if (u.code) {
-        return supabase.from('equipments').update(pricePayload).eq('code', u.code.trim());
+        return supabase.from('equipments').update(pricePayload as any).eq('code', u.code.trim());
       }
-      return supabase.from('equipments').update(pricePayload).ilike('name', u.name.trim());
+      return supabase.from('equipments').update(pricePayload as any).ilike('name', u.name.trim());
     });
     await Promise.all(promises);
 
