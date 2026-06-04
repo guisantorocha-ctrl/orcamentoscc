@@ -10,6 +10,7 @@ export interface ImportedPriceRow {
   priceWeeklyVal: number;
   priceBiweeklyVal: number;
   priceMonthlyVal: number;
+  priceSaleVal: number;
 }
 
 function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
@@ -21,6 +22,7 @@ function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
     priceWeeklyVal: Number(row.price_weekly) || 0,
     priceBiweeklyVal: Number(row.price_biweekly) || 0,
     priceMonthlyVal: Number(row.price_monthly) || 0,
+    priceSaleVal: Number(row.price_sale) || 0,
   };
 }
 
@@ -40,7 +42,7 @@ export function useImportedPrices() {
     });
   }, [user]);
 
-  const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number }>) => {
+  const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number }>) => {
     if (!user) return { ok: false as const, error: 'Usuário não autenticado' };
     if (!rows.length) return { ok: false as const, error: 'Nenhuma linha para salvar' };
 
@@ -51,6 +53,7 @@ export function useImportedPrices() {
       price_weekly: r.weekly ?? 0,
       price_biweekly: r.biweekly ?? 0,
       price_monthly: r.monthly ?? 0,
+      price_sale: r.sale ?? 0,
       user_id: user.id,
     }));
 

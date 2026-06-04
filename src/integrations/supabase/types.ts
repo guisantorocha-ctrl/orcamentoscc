@@ -113,6 +113,7 @@ export type Database = {
           price_biweekly: number | null
           price_daily: number | null
           price_monthly: number | null
+          price_sale: number | null
           price_weekly: number | null
           user_id: string
         }
@@ -124,6 +125,7 @@ export type Database = {
           price_biweekly?: number | null
           price_daily?: number | null
           price_monthly?: number | null
+          price_sale?: number | null
           price_weekly?: number | null
           user_id?: string
         }
@@ -135,6 +137,7 @@ export type Database = {
           price_biweekly?: number | null
           price_daily?: number | null
           price_monthly?: number | null
+          price_sale?: number | null
           price_weekly?: number | null
           user_id?: string
         }
