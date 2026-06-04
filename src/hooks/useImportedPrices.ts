@@ -10,6 +10,7 @@ export interface ImportedPriceRow {
   priceWeeklyVal: number;
   priceBiweeklyVal: number;
   priceMonthlyVal: number;
+  priceSaleVal: number;
 }
 
 function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
@@ -21,6 +22,7 @@ function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
     priceWeeklyVal: Number(row.price_weekly) || 0,
     priceBiweeklyVal: Number(row.price_biweekly) || 0,
     priceMonthlyVal: Number(row.price_monthly) || 0,
+    priceSaleVal: Number(row.price_sale) || 0,
   };
 }
 
