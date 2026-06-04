@@ -322,15 +322,19 @@ export function useEquipment() {
     }
   }, []);
 
-  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices: Partial<Equipment['prices']> }>) => {
+  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number }>) => {
     const promises = updates.map(u => {
-      const pricePayload = {
-        ...(u.prices.daily !== undefined && { price_daily: u.prices.daily }),
-        ...(u.prices.weekly !== undefined && { price_weekly: u.prices.weekly }),
-        ...(u.prices.biweekly !== undefined && { price_biweekly: u.prices.biweekly }),
-        ...(u.prices.monthly !== undefined && { price_monthly: u.prices.monthly }),
+      const pricePayload: Record<string, unknown> = {
         updated_at: new Date().toISOString(),
       };
+      if (u.prices?.daily !== undefined) pricePayload.price_daily = u.prices.daily;
+      if (u.prices?.weekly !== undefined) pricePayload.price_weekly = u.prices.weekly;
+      if (u.prices?.biweekly !== undefined) pricePayload.price_biweekly = u.prices.biweekly;
+      if (u.prices?.monthly !== undefined) pricePayload.price_monthly = u.prices.monthly;
+      if (u.salePrice !== undefined) pricePayload.sale_price = u.salePrice;
+
+      // Only price fields? skip if nothing to update besides timestamp
+      if (Object.keys(pricePayload).length === 1) return Promise.resolve({ error: null });
 
       // Match by code first (exact), fallback to name (ilike)
       if (u.code) {
