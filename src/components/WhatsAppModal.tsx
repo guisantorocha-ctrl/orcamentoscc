@@ -28,7 +28,7 @@ interface WhatsAppModalProps {
   settings: StoreSettings;
   clients: Client[];
   onClose: () => void;
-  onAddClient: (data: Omit<Client, "id" | "createdAt">) => Promise<Client | null> | Client;
+  onAddClient: (data: import("@/hooks/useClients").ClientInput) => Promise<Client | null> | Client;
 }
 
 function buildMessage(equipment: Equipment, settings: StoreSettings, discount: number): string {

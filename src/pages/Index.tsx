@@ -3,6 +3,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
+import { Link } from 'react-router-dom';
 import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { CategorySidebar } from '@/components/CategorySidebar';
@@ -251,20 +252,22 @@ export default function Index() {
               <span className="hidden md:inline">Planilha</span>
             </Button>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
-              onClick={() => setShowClients(true)}
-            >
-              <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
-              <span className="hidden md:inline">Clientes</span>
-              {clients.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
-                  {clients.length}
-                </span>
-              )}
-            </Button>
+            <Link to="/clientes">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
+              >
+                <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
+                <span className="hidden md:inline">Clientes</span>
+                {clients.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
+                    {clients.length}
+                  </span>
+                )}
+              </Button>
+            </Link>
+
 
             <Button
               variant="ghost"

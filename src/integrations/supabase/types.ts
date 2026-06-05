@@ -14,29 +14,180 @@ export type Database = {
   }
   public: {
     Tables: {
-      clients: {
+      client_analysis_history: {
         Row: {
-          company: string | null
-          created_at: string | null
+          client_id: string
+          created_at: string
           id: string
-          name: string
-          phone: string | null
+          new_status: string
+          notes: string | null
+          previous_status: string | null
           user_id: string
         }
         Insert: {
-          company?: string | null
-          created_at?: string | null
+          client_id: string
+          created_at?: string
           id?: string
+          new_status: string
+          notes?: string | null
+          previous_status?: string | null
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          new_status?: string
+          notes?: string | null
+          previous_status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_analysis_history_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_documents: {
+        Row: {
+          client_id: string
+          created_at: string
+          doc_type: string
+          file_name: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          notes: string | null
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          doc_type: string
+          file_name: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          doc_type?: string
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_documents_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          address_city: string | null
+          address_complement: string | null
+          address_neighborhood: string | null
+          address_number: string | null
+          address_state: string | null
+          address_street: string | null
+          address_zip: string | null
+          analysis_status: string
+          birth_date: string | null
+          cnpj: string | null
+          company: string | null
+          contact_person: string | null
+          contact_person_cpf: string | null
+          cpf: string | null
+          created_at: string | null
+          deleted_at: string | null
+          email: string | null
+          id: string
+          internal_notes: string | null
+          legal_name: string | null
           name: string
+          person_type: string
+          phone: string | null
+          rg: string | null
+          state_registration: string | null
+          trade_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address_city?: string | null
+          address_complement?: string | null
+          address_neighborhood?: string | null
+          address_number?: string | null
+          address_state?: string | null
+          address_street?: string | null
+          address_zip?: string | null
+          analysis_status?: string
+          birth_date?: string | null
+          cnpj?: string | null
+          company?: string | null
+          contact_person?: string | null
+          contact_person_cpf?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          deleted_at?: string | null
+          email?: string | null
+          id?: string
+          internal_notes?: string | null
+          legal_name?: string | null
+          name: string
+          person_type?: string
           phone?: string | null
+          rg?: string | null
+          state_registration?: string | null
+          trade_name?: string | null
+          updated_at?: string
           user_id?: string
         }
         Update: {
+          address_city?: string | null
+          address_complement?: string | null
+          address_neighborhood?: string | null
+          address_number?: string | null
+          address_state?: string | null
+          address_street?: string | null
+          address_zip?: string | null
+          analysis_status?: string
+          birth_date?: string | null
+          cnpj?: string | null
           company?: string | null
+          contact_person?: string | null
+          contact_person_cpf?: string | null
+          cpf?: string | null
           created_at?: string | null
+          deleted_at?: string | null
+          email?: string | null
           id?: string
+          internal_notes?: string | null
+          legal_name?: string | null
           name?: string
+          person_type?: string
           phone?: string | null
+          rg?: string | null
+          state_registration?: string | null
+          trade_name?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
