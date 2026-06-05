@@ -112,13 +112,84 @@ export interface QuoteItem {
   qty: number;
 }
 
+export type PersonType = 'pf' | 'pj';
+export type ClientAnalysisStatus = 'pendente' | 'em_analise' | 'aprovado' | 'reprovado';
+export type ClientDocType = 'contrato_social' | 'cnh' | 'rg' | 'cpf' | 'comprovante_endereco' | 'outro';
+
+export interface ClientAddress {
+  zip?: string;
+  street?: string;
+  number?: string;
+  complement?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+}
+
 export interface Client {
   id: string;
-  name: string;
-  phone: string; // ex: 5511999999999
-  company?: string;
+  name: string;          // PF: full name | PJ: short label (kept for backward compat with quotes/whatsapp)
+  phone: string;         // ex: 5511999999999
+  company?: string;      // legacy
+  email?: string;
+  personType: PersonType;
+  // PF
+  cpf?: string;
+  rg?: string;
+  birthDate?: string;
+  // PJ
+  legalName?: string;
+  tradeName?: string;
+  cnpj?: string;
+  stateRegistration?: string;
+  contactPerson?: string;
+  contactPersonCpf?: string;
+  // Address
+  address: ClientAddress;
+  // Analysis
+  analysisStatus: ClientAnalysisStatus;
+  internalNotes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ClientDocument {
+  id: string;
+  clientId: string;
+  docType: ClientDocType;
+  fileName: string;
+  storagePath: string;
+  fileSize?: number;
+  mimeType?: string;
+  notes?: string;
   createdAt: string;
 }
+
+export interface ClientAnalysisEntry {
+  id: string;
+  clientId: string;
+  previousStatus?: ClientAnalysisStatus | null;
+  newStatus: ClientAnalysisStatus;
+  notes?: string;
+  createdAt: string;
+}
+
+export const CLIENT_STATUS_LABEL: Record<ClientAnalysisStatus, string> = {
+  pendente: 'Pendente',
+  em_analise: 'Em análise',
+  aprovado: 'Aprovado',
+  reprovado: 'Reprovado',
+};
+
+export const CLIENT_DOC_LABEL: Record<ClientDocType, string> = {
+  contrato_social: 'Contrato Social',
+  cnh: 'CNH',
+  rg: 'RG',
+  cpf: 'CPF',
+  comprovante_endereco: 'Comprovante de Endereço',
+  outro: 'Outro',
+};
+
 
 export const PRICE_PERIODS = [
   { key: 'daily' as const, label: 'Diária', short: 'Diária', colorClass: 'price-tag-daily' },
