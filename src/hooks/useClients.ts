@@ -101,7 +101,7 @@ export function useClients() {
   const addClient = useCallback(async (data: ClientInput) => {
     if (!user) return null;
     try {
-      const payload = {
+      const payload: any = {
         ...clientToRow({
           personType: 'pf',
           analysisStatus: 'pendente',
@@ -111,9 +111,10 @@ export function useClients() {
       };
       const { data: inserted, error } = await supabase
         .from('clients')
-        .insert([payload])
+        .insert([payload] as any)
         .select()
         .single();
+
       if (error) throw error;
       if (inserted) {
         const c = rowToClient(inserted as any);
