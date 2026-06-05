@@ -3,6 +3,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
+import { Link } from 'react-router-dom';
 import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
 import { CategorySidebar } from '@/components/CategorySidebar';
