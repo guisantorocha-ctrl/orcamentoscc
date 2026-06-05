@@ -134,7 +134,7 @@ export function useClients() {
     try {
       const { data: updated, error } = await supabase
         .from('clients')
-        .update(clientToRow(data))
+        .update(clientToRow(data) as any)
         .eq('id', id)
         .select()
         .single();
