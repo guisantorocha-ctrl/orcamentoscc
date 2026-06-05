@@ -21,9 +21,10 @@ interface ClientsModalProps {
   open: boolean;
   clients: Client[];
   onClose: () => void;
-  onAdd: (data: Omit<Client, 'id' | 'createdAt'>) => void;
+  onAdd: (data: import('@/hooks/useClients').ClientInput) => void;
   onUpdate: (id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>) => void;
   onDelete: (id: string) => void;
+
 }
 
 interface ClientFormState {
