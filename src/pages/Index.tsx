@@ -281,11 +281,11 @@ export default function Index() {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all rounded-xl"
-              onClick={() => signOut()}
-              title="Sair"
+              asChild
+              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors rounded-xl"
+              title="Minha Conta"
             >
-              <LogOut className="w-4 h-4" />
+              <Link to="/conta"><LogOut className="w-4 h-4" /></Link>
             </Button>
 
             <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
