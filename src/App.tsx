@@ -10,6 +10,8 @@ import { useAuth } from "./hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
+import AccountPage from "./pages/AccountPage.tsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { Loader2 } from "lucide-react";
 
@@ -41,6 +43,7 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/" element={
             <ProtectedRoute>
               <Index />
@@ -49,6 +52,11 @@ const App = () => (
           <Route path="/clientes" element={
             <ProtectedRoute>
               <ClientsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/conta" element={
+            <ProtectedRoute>
+              <AccountPage />
             </ProtectedRoute>
           } />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
