@@ -12,7 +12,6 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -27,26 +26,9 @@ export default function Login() {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
-      if (isSignUp) {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/` },
-        });
-        if (error) throw error;
-        toast({
-          title: "Cadastro realizado!",
-          description: "Verifique seu e-mail para confirmar o cadastro.",
-        });
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -70,7 +52,7 @@ export default function Login() {
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) throw error;
       toast({
@@ -93,12 +75,10 @@ export default function Login() {
       <Card className="w-full max-w-md bg-card border-white/5 shadow-2xl">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-black italic uppercase tracking-tight text-center">
-            {isSignUp ? 'Criar Conta Franquia' : 'Entrar na Loja'}
+            Entrar
           </CardTitle>
           <CardDescription className="text-center">
-            {isSignUp 
-              ? 'Preencha os dados abaixo para cadastrar sua nova loja.' 
-              : 'Entre com seu e-mail e senha para acessar o painel.'}
+            Acesse o painel com seu e-mail e senha.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -128,29 +108,17 @@ export default function Login() {
             </div>
             <Button type="submit" className="w-full font-bold uppercase italic" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSignUp ? 'Cadastrar' : 'Entrar'}
+              Entrar
             </Button>
 
-            {!isSignUp && (
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={loading}
-                  className="text-xs text-muted-foreground hover:text-primary transition-colors underline disabled:opacity-50"
-                >
-                  Esqueceu a senha?
-                </button>
-              </div>
-            )}
-
-            <div className="text-center pt-2">
+            <div className="text-center">
               <button
                 type="button"
-                onClick={() => setIsSignUp(!isSignUp)}
-                className="text-xs text-muted-foreground hover:text-primary transition-colors underline"
+                onClick={handleForgotPassword}
+                disabled={loading}
+                className="text-xs text-muted-foreground hover:text-primary transition-colors underline disabled:opacity-50"
               >
-                {isSignUp ? 'Já tem uma conta? Entre aqui' : 'Não tem conta? Cadastre sua loja'}
+                Esqueceu a senha?
               </button>
             </div>
           </form>
