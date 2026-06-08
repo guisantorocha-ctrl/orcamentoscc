@@ -25,6 +25,7 @@ import {
   Save,
 } from "lucide-react";
 import { useQuotes } from "@/hooks/useQuotes";
+import { useReservedMap } from "@/hooks/useStock";
 import { useToast } from "@/hooks/use-toast";
 import { QuotePDFModal } from "@/components/QuotePDFModal";
 
@@ -135,7 +136,15 @@ export function QuoteModal({
   const [newCompany, setNewCompany] = useState("");
   const [showPDFModal, setShowPDFModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const { saveQuote } = useQuotes();
+
+  const rentalEquipmentIds = useMemo(
+    () => Array.from(new Set(items.filter(i => i.equipment.itemType !== 'sale').map(i => i.equipment.id))),
+    [items]
+  );
+  const { reservedMap } = useReservedMap(rentalEquipmentIds, startDate || null, endDate || null);
 
   const handleSave = async () => {
     if (items.length === 0) return;
@@ -144,6 +153,8 @@ export function QuoteModal({
       client: selectedClient,
       items,
       discountPercent: discount,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
     });
     setSaving(false);
     if (rec) {
