@@ -644,6 +644,7 @@ export function QuoteModal({
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? "Salvando..." : "Salvar"}
+                </Button>
                 <Button
                   className="flex-1 btn-whatsapp gap-2 font-semibold"
                   onClick={() => window.open(waUrl, "_blank", "noopener,noreferrer")}
