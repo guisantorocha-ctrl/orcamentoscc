@@ -22,7 +22,9 @@ import {
   ImageDown,
   Share2,
   FileText,
+  Save,
 } from "lucide-react";
+import { useQuotes } from "@/hooks/useQuotes";
 import { useToast } from "@/hooks/use-toast";
 import { QuotePDFModal } from "@/components/QuotePDFModal";
 
@@ -132,6 +134,24 @@ export function QuoteModal({
   const [newPhone, setNewPhone] = useState("");
   const [newCompany, setNewCompany] = useState("");
   const [showPDFModal, setShowPDFModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const { saveQuote } = useQuotes();
+
+  const handleSave = async () => {
+    if (items.length === 0) return;
+    setSaving(true);
+    const rec = await saveQuote({
+      client: selectedClient,
+      items,
+      discountPercent: discount,
+    });
+    setSaving(false);
+    if (rec) {
+      toast({ title: "Orçamento salvo!", description: `Número ${rec.number}` });
+    } else {
+      toast({ title: "Erro ao salvar orçamento", variant: "destructive" });
+    }
+  };
 
   // Sync discount with global settings when modal opens
   useEffect(() => {
@@ -615,6 +635,15 @@ export function QuoteModal({
                   <FileText className="w-3.5 h-3.5" />
                   Gerar PDF
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                  onClick={handleSave}
+                  disabled={saving}
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {saving ? "Salvando..." : "Salvar"}
                 <Button
                   className="flex-1 btn-whatsapp gap-2 font-semibold"
                   onClick={() => window.open(waUrl, "_blank", "noopener,noreferrer")}
