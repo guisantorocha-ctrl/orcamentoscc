@@ -192,6 +192,60 @@ export type Database = {
         }
         Relationships: []
       }
+      contract_items: {
+        Row: {
+          contract_id: string
+          created_at: string
+          equipment_id: string | null
+          equipment_snapshot: Json | null
+          id: string
+          period: string | null
+          qty: number
+          sort_order: number
+          subtotal: number
+          unit_price: number
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          equipment_id?: string | null
+          equipment_snapshot?: Json | null
+          id?: string
+          period?: string | null
+          qty?: number
+          sort_order?: number
+          subtotal?: number
+          unit_price?: number
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          equipment_id?: string | null
+          equipment_snapshot?: Json | null
+          id?: string
+          period?: string | null
+          qty?: number
+          sort_order?: number
+          subtotal?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_items_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_items_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contracts: {
         Row: {
           canceled_at: string | null
@@ -299,6 +353,7 @@ export type Database = {
           price_weekly: number | null
           sale_price: number | null
           sort_order: number | null
+          stock_quantity: number
           unit: string | null
           updated_at: string | null
           user_id: string | null
@@ -319,6 +374,7 @@ export type Database = {
           price_weekly?: number | null
           sale_price?: number | null
           sort_order?: number | null
+          stock_quantity?: number
           unit?: string | null
           updated_at?: string | null
           user_id?: string | null
@@ -339,6 +395,7 @@ export type Database = {
           price_weekly?: number | null
           sale_price?: number | null
           sort_order?: number | null
+          stock_quantity?: number
           unit?: string | null
           updated_at?: string | null
           user_id?: string | null
@@ -622,6 +679,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      equipment_reserved_qty: {
+        Args: {
+          _end: string
+          _equipment_id: string
+          _exclude_contract?: string
+          _start: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
