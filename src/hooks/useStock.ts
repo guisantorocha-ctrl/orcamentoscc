@@ -21,19 +21,18 @@ export function useReservedQty({ equipmentId, startDate, endDate, excludeContrac
     let cancelled = false;
     if (!equipmentId) return;
     setLoading(true);
-    supabase
-      .rpc('equipment_reserved_qty', {
+    (async () => {
+      const { data } = await supabase.rpc('equipment_reserved_qty', {
         _equipment_id: equipmentId,
         _start: startDate || null,
         _end: endDate || null,
         _exclude_contract: excludeContractId || null,
-      })
-      .then(({ data }) => {
-        if (!cancelled) setReserved(Number(data) || 0);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
+      if (!cancelled) {
+        setReserved(Number(data) || 0);
+        setLoading(false);
+      }
+    })();
     return () => { cancelled = true; };
   }, [equipmentId, startDate, endDate, excludeContractId]);
 
