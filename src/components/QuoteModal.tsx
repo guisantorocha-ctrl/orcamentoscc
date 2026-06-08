@@ -303,6 +303,10 @@ export function QuoteModal({
                 const isSale = item.equipment.itemType === "sale";
                 const unitPrice = itemUnitPrice(item);
                 const subtotal = d(unitPrice) * item.qty;
+                const stock = item.equipment.stockQuantity ?? 1;
+                const reserved = reservedMap[item.equipment.id] ?? 0;
+                const available = Math.max(0, stock - reserved);
+                const overbook = !isSale && item.qty > available;
                 return (
                   <div key={item.id} className="bg-secondary border border-border rounded-lg p-3">
                     <div className="flex items-start gap-3">
