@@ -35,6 +35,7 @@ function rowToEquipment(row: Record<string, unknown>): Equipment {
     image: (row.image as string | null) ?? null,
     unit: (row.unit as string) ?? 'un',
     available: (row.available as boolean) ?? true,
+    stockQuantity: Number(row.stock_quantity ?? 1),
     sortOrder: (row.sort_order as number) ?? 0,
     itemType: ((row.item_type as string) === 'sale' ? 'sale' : 'rental'),
     salePrice: Number(row.sale_price) || 0,
@@ -59,6 +60,7 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
     image: eq.image,
     unit: eq.unit,
     available: eq.available,
+    stock_quantity: eq.stockQuantity ?? 1,
     sort_order: eq.sortOrder ?? 0,
     item_type: eq.itemType ?? 'rental',
     sale_price: eq.salePrice ?? 0,
@@ -195,6 +197,7 @@ export function useEquipment() {
       if (data.image !== undefined) updateObj.image = data.image;
       if (data.unit !== undefined) updateObj.unit = data.unit;
       if (data.available !== undefined) updateObj.available = data.available;
+      if (data.stockQuantity !== undefined) updateObj.stock_quantity = data.stockQuantity;
       if (data.itemType !== undefined) updateObj.item_type = data.itemType;
       if (data.salePrice !== undefined) updateObj.sale_price = data.salePrice;
       if (data.prices) {
