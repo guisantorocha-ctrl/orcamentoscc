@@ -19,6 +19,7 @@ export interface Equipment {
   itemType: ItemType;
   unit: string; // "un", "dia", etc.
   available: boolean;
+  stockQuantity: number;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

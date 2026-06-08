@@ -36,6 +36,7 @@ const EMPTY_FORM = {
   unit: 'un',
   image: null as string | null,
   available: true,
+  stockQuantity: 1,
   sortOrder: 0,
   itemType: 'rental' as 'rental' | 'sale',
   salePrice: 0,
@@ -420,16 +421,27 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                     className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
                   />
                 </div>
-                <div className="flex items-end pb-1.5">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={form.available}
-                      onCheckedChange={v => setForm(f => ({ ...f, available: v }))}
-                      className="data-[state=checked]:bg-primary h-5 w-9"
-                    />
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 cursor-pointer">Disponível</Label>
-                  </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Estoque (qtd.)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={form.stockQuantity}
+                    onChange={e => setForm(f => ({ ...f, stockQuantity: Math.max(0, parseInt(e.target.value) || 0) }))}
+                    placeholder="1"
+                    className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                  />
                 </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <Switch
+                  checked={form.available}
+                  onCheckedChange={v => setForm(f => ({ ...f, available: v }))}
+                  className="data-[state=checked]:bg-primary h-5 w-9"
+                />
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 cursor-pointer">Disponível para locação</Label>
               </div>
 
               <div className="space-y-1.5">

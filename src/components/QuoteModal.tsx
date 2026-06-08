@@ -25,6 +25,7 @@ import {
   Save,
 } from "lucide-react";
 import { useQuotes } from "@/hooks/useQuotes";
+import { useReservedMap } from "@/hooks/useStock";
 import { useToast } from "@/hooks/use-toast";
 import { QuotePDFModal } from "@/components/QuotePDFModal";
 
@@ -135,7 +136,15 @@ export function QuoteModal({
   const [newCompany, setNewCompany] = useState("");
   const [showPDFModal, setShowPDFModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const { saveQuote } = useQuotes();
+
+  const rentalEquipmentIds = useMemo(
+    () => Array.from(new Set(items.filter(i => i.equipment.itemType !== 'sale').map(i => i.equipment.id))),
+    [items]
+  );
+  const { reservedMap } = useReservedMap(rentalEquipmentIds, startDate || null, endDate || null);
 
   const handleSave = async () => {
     if (items.length === 0) return;
@@ -144,6 +153,8 @@ export function QuoteModal({
       client: selectedClient,
       items,
       discountPercent: discount,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
     });
     setSaving(false);
     if (rec) {
@@ -292,6 +303,10 @@ export function QuoteModal({
                 const isSale = item.equipment.itemType === "sale";
                 const unitPrice = itemUnitPrice(item);
                 const subtotal = d(unitPrice) * item.qty;
+                const stock = item.equipment.stockQuantity ?? 1;
+                const reserved = reservedMap[item.equipment.id] ?? 0;
+                const available = Math.max(0, stock - reserved);
+                const overbook = !isSale && item.qty > available;
                 return (
                   <div key={item.id} className="bg-secondary border border-border rounded-lg p-3">
                     <div className="flex items-start gap-3">
@@ -376,9 +391,32 @@ export function QuoteModal({
                         </button>
                       </div>
                     </div>
+                    {!isSale && (
+                      <div className="mt-2 flex items-center justify-between text-[10px] gap-2">
+                        <span className="text-muted-foreground">
+                          Estoque: <span className="font-mono font-bold text-foreground">{stock}</span>
+                          {" · "}Reservado: <span className="font-mono">{reserved}</span>
+                          {" · "}Disponível: <span className={`font-mono font-bold ${available > 0 ? 'text-emerald-400' : 'text-destructive'}`}>{available}</span>
+                        </span>
+                        {overbook && (
+                          <span className="px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-bold uppercase tracking-wider">
+                            ⚠ Acima do disponível
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
+
+              {/* Período da locação (para checar disponibilidade) */}
+              <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
+                <Label className="text-xs font-semibold">Período (opcional, para checar disponibilidade)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="bg-background border-border h-8 text-sm" />
+                  <Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="bg-background border-border h-8 text-sm" />
+                </div>
+              </div>
 
               {/* Discount + total bar */}
               <div className="bg-secondary border border-border rounded-lg p-3 space-y-2">
