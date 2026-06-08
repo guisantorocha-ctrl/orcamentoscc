@@ -168,7 +168,7 @@ export function useQuotes() {
     if (!user) return null;
     const { data: numberData, error: numErr } = await supabase.rpc('next_doc_number', { _prefix: 'CTR' });
     if (numErr || !numberData) return null;
-    const { data, error } = await supabase
+    const { data: contract, error } = await supabase
       .from('contracts')
       .insert({
         user_id: user.id,
@@ -183,9 +183,25 @@ export function useQuotes() {
       } as any)
       .select('*')
       .single();
-    if (error) return null;
-    return data;
-  }, [user]);
+    if (error || !contract) return null;
+
+    // Copy quote items into contract_items so equipment becomes reserved
+    const items = await getItems(quote.id);
+    if (items.length > 0) {
+      const rows = items.map((it) => ({
+        contract_id: (contract as any).id,
+        equipment_id: it.equipment_id,
+        equipment_snapshot: it.equipment_snapshot,
+        period: it.period,
+        qty: it.qty,
+        unit_price: it.unit_price,
+        subtotal: it.subtotal,
+        sort_order: it.sort_order,
+      }));
+      await supabase.from('contract_items').insert(rows as any);
+    }
+    return contract;
+  }, [user, getItems]);
 
   return { quotes, loading, saveQuote, updateStatus, softDelete, getItems, generateContract, reload: load };
 }
