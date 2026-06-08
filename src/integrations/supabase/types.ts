@@ -192,6 +192,96 @@ export type Database = {
         }
         Relationships: []
       }
+      contracts: {
+        Row: {
+          canceled_at: string | null
+          client_id: string | null
+          client_snapshot: Json | null
+          created_at: string
+          deleted_at: string | null
+          end_date: string | null
+          finalized_at: string | null
+          id: string
+          number: string
+          observations: string | null
+          quote_id: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          total: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          canceled_at?: string | null
+          client_id?: string | null
+          client_snapshot?: Json | null
+          created_at?: string
+          deleted_at?: string | null
+          end_date?: string | null
+          finalized_at?: string | null
+          id?: string
+          number: string
+          observations?: string | null
+          quote_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          total?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          canceled_at?: string | null
+          client_id?: string | null
+          client_snapshot?: Json | null
+          created_at?: string
+          deleted_at?: string | null
+          end_date?: string | null
+          finalized_at?: string | null
+          id?: string
+          number?: string
+          observations?: string | null
+          quote_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          total?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doc_counters: {
+        Row: {
+          doc_type: string
+          last_number: number
+          year: number
+        }
+        Insert: {
+          doc_type: string
+          last_number?: number
+          year: number
+        }
+        Update: {
+          doc_type?: string
+          last_number?: number
+          year?: number
+        }
+        Relationships: []
+      }
       equipments: {
         Row: {
           available: boolean | null
@@ -294,6 +384,161 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_items: {
+        Row: {
+          created_at: string
+          equipment_id: string | null
+          equipment_snapshot: Json | null
+          id: string
+          period: string | null
+          qty: number
+          quote_id: string
+          sort_order: number
+          subtotal: number
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string
+          equipment_id?: string | null
+          equipment_snapshot?: Json | null
+          id?: string
+          period?: string | null
+          qty?: number
+          quote_id: string
+          sort_order?: number
+          subtotal?: number
+          unit_price?: number
+        }
+        Update: {
+          created_at?: string
+          equipment_id?: string | null
+          equipment_snapshot?: Json | null
+          id?: string
+          period?: string | null
+          qty?: number
+          quote_id?: string
+          sort_order?: number
+          subtotal?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_items_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_items_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          approved_at: string | null
+          client_id: string | null
+          client_snapshot: Json | null
+          created_at: string
+          deleted_at: string | null
+          delivery_cost: number | null
+          discount_percent: number | null
+          end_date: string | null
+          expires_at: string | null
+          id: string
+          items_total: number | null
+          moving_parts_cost: number | null
+          number: string
+          observations: string | null
+          payment_method: string | null
+          pickup_cost: number | null
+          refused_at: string | null
+          sent_at: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["quote_status"]
+          total: number | null
+          updated_at: string
+          user_id: string
+          validity_days: number | null
+          work_address: string | null
+          work_contact: string | null
+          work_name: string | null
+          work_phone: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          client_id?: string | null
+          client_snapshot?: Json | null
+          created_at?: string
+          deleted_at?: string | null
+          delivery_cost?: number | null
+          discount_percent?: number | null
+          end_date?: string | null
+          expires_at?: string | null
+          id?: string
+          items_total?: number | null
+          moving_parts_cost?: number | null
+          number: string
+          observations?: string | null
+          payment_method?: string | null
+          pickup_cost?: number | null
+          refused_at?: string | null
+          sent_at?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["quote_status"]
+          total?: number | null
+          updated_at?: string
+          user_id?: string
+          validity_days?: number | null
+          work_address?: string | null
+          work_contact?: string | null
+          work_name?: string | null
+          work_phone?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          client_id?: string | null
+          client_snapshot?: Json | null
+          created_at?: string
+          deleted_at?: string | null
+          delivery_cost?: number | null
+          discount_percent?: number | null
+          end_date?: string | null
+          expires_at?: string | null
+          id?: string
+          items_total?: number | null
+          moving_parts_cost?: number | null
+          number?: string
+          observations?: string | null
+          payment_method?: string | null
+          pickup_cost?: number | null
+          refused_at?: string | null
+          sent_at?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["quote_status"]
+          total?: number | null
+          updated_at?: string
+          user_id?: string
+          validity_days?: number | null
+          work_address?: string | null
+          work_contact?: string | null
+          work_name?: string | null
+          work_phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_settings: {
         Row: {
           bg_removal_method: string
@@ -384,9 +629,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      next_doc_number: { Args: { _prefix: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "vendedor" | "financeiro" | "operacional"
+      contract_status: "ativo" | "finalizado" | "cancelado"
+      quote_status:
+        | "rascunho"
+        | "enviado"
+        | "aprovado"
+        | "recusado"
+        | "expirado"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -515,6 +768,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "vendedor", "financeiro", "operacional"],
+      contract_status: ["ativo", "finalizado", "cancelado"],
+      quote_status: ["rascunho", "enviado", "aprovado", "recusado", "expirado"],
     },
   },
 } as const

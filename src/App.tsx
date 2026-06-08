@@ -10,6 +10,7 @@ import { useAuth } from "./hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
+import QuotesPage from "./pages/QuotesPage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -52,6 +53,11 @@ const App = () => (
           <Route path="/clientes" element={
             <ProtectedRoute>
               <ClientsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/orcamentos" element={
+            <ProtectedRoute>
+              <QuotesPage />
             </ProtectedRoute>
           } />
           <Route path="/conta" element={
