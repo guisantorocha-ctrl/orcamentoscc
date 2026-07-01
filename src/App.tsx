@@ -11,6 +11,7 @@ import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
 import QuotesPage from "./pages/QuotesPage.tsx";
+import ReturnsPage from "./pages/ReturnsPage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
