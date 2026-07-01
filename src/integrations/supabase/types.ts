@@ -596,6 +596,117 @@ export type Database = {
           },
         ]
       }
+      return_items: {
+        Row: {
+          condition: Database["public"]["Enums"]["return_item_condition"]
+          contract_item_id: string | null
+          created_at: string
+          damage_cost: number
+          damage_description: string | null
+          equipment_id: string | null
+          equipment_name: string
+          id: string
+          photos: Json
+          qty_returned: number
+          return_id: string
+        }
+        Insert: {
+          condition?: Database["public"]["Enums"]["return_item_condition"]
+          contract_item_id?: string | null
+          created_at?: string
+          damage_cost?: number
+          damage_description?: string | null
+          equipment_id?: string | null
+          equipment_name: string
+          id?: string
+          photos?: Json
+          qty_returned?: number
+          return_id: string
+        }
+        Update: {
+          condition?: Database["public"]["Enums"]["return_item_condition"]
+          contract_item_id?: string | null
+          created_at?: string
+          damage_cost?: number
+          damage_description?: string | null
+          equipment_id?: string | null
+          equipment_name?: string
+          id?: string
+          photos?: Json
+          qty_returned?: number
+          return_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "return_items_contract_item_id_fkey"
+            columns: ["contract_item_id"]
+            isOneToOne: false
+            referencedRelation: "contract_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_items_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_items_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "returns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      returns: {
+        Row: {
+          contract_id: string
+          created_at: string
+          damage_total: number
+          id: string
+          observations: string | null
+          responsible: string | null
+          return_date: string
+          status: Database["public"]["Enums"]["return_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          damage_total?: number
+          id?: string
+          observations?: string | null
+          responsible?: string | null
+          return_date?: string
+          status?: Database["public"]["Enums"]["return_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          damage_total?: number
+          id?: string
+          observations?: string | null
+          responsible?: string | null
+          return_date?: string
+          status?: Database["public"]["Enums"]["return_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "returns_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_settings: {
         Row: {
           bg_removal_method: string
@@ -706,6 +817,12 @@ export type Database = {
         | "aprovado"
         | "recusado"
         | "expirado"
+      return_item_condition:
+        | "ok"
+        | "avaria_leve"
+        | "avaria_grave"
+        | "extraviado"
+      return_status: "parcial" | "total" | "cancelada"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -836,6 +953,13 @@ export const Constants = {
       app_role: ["admin", "vendedor", "financeiro", "operacional"],
       contract_status: ["ativo", "finalizado", "cancelado"],
       quote_status: ["rascunho", "enviado", "aprovado", "recusado", "expirado"],
+      return_item_condition: [
+        "ok",
+        "avaria_leve",
+        "avaria_grave",
+        "extraviado",
+      ],
+      return_status: ["parcial", "total", "cancelada"],
     },
   },
 } as const
