@@ -61,6 +61,11 @@ const App = () => (
               <QuotesPage />
             </ProtectedRoute>
           } />
+          <Route path="/devolucoes" element={
+            <ProtectedRoute>
+              <ReturnsPage />
+            </ProtectedRoute>
+          } />
           <Route path="/conta" element={
             <ProtectedRoute>
               <AccountPage />
