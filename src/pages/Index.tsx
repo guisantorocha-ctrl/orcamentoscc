@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -287,6 +287,17 @@ export default function Index() {
               >
                 <PackageCheck className="w-4 h-4" />
                 <span className="hidden md:inline">Devoluções</span>
+              </Button>
+            </Link>
+
+            <Link to="/financeiro">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+              >
+                <DollarSign className="w-4 h-4" />
+                <span className="hidden md:inline">Financeiro</span>
               </Button>
             </Link>
 
