@@ -12,6 +12,7 @@ import Login from "./pages/Login.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
 import QuotesPage from "./pages/QuotesPage.tsx";
 import ReturnsPage from "./pages/ReturnsPage.tsx";
+import FinancePage from "./pages/FinancePage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -64,6 +65,11 @@ const App = () => (
           <Route path="/devolucoes" element={
             <ProtectedRoute>
               <ReturnsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/financeiro" element={
+            <ProtectedRoute>
+              <FinancePage />
             </ProtectedRoute>
           } />
           <Route path="/conta" element={

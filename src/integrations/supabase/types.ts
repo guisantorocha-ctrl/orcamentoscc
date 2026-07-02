@@ -318,6 +318,81 @@ export type Database = {
           },
         ]
       }
+      damage_charges: {
+        Row: {
+          amount: number
+          contract_id: string | null
+          created_at: string
+          description: string | null
+          equipment_id: string | null
+          id: string
+          invoice_id: string | null
+          return_id: string | null
+          return_item_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          contract_id?: string | null
+          created_at?: string
+          description?: string | null
+          equipment_id?: string | null
+          id?: string
+          invoice_id?: string | null
+          return_id?: string | null
+          return_item_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          contract_id?: string | null
+          created_at?: string
+          description?: string | null
+          equipment_id?: string | null
+          id?: string
+          invoice_id?: string | null
+          return_id?: string | null
+          return_item_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "damage_charges_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "damage_charges_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "damage_charges_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "damage_charges_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "returns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "damage_charges_return_item_id_fkey"
+            columns: ["return_item_id"]
+            isOneToOne: false
+            referencedRelation: "return_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doc_counters: {
         Row: {
           doc_type: string
@@ -440,6 +515,85 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      invoices: {
+        Row: {
+          amount: number
+          client_id: string | null
+          client_snapshot: Json | null
+          contract_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          invoice_number: string
+          notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          quote_id: string | null
+          status: Database["public"]["Enums"]["invoice_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          client_id?: string | null
+          client_snapshot?: Json | null
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          quote_id?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string | null
+          client_snapshot?: Json | null
+          contract_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invoice_number?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          quote_id?: string | null
+          status?: Database["public"]["Enums"]["invoice_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quote_items: {
         Row: {
@@ -806,11 +960,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_overdue_invoices: { Args: never; Returns: undefined }
       next_doc_number: { Args: { _prefix: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "vendedor" | "financeiro" | "operacional"
       contract_status: "ativo" | "finalizado" | "cancelado"
+      invoice_status: "pendente" | "pago" | "vencido" | "cancelado"
+      payment_method:
+        | "pix"
+        | "boleto"
+        | "dinheiro"
+        | "cartao"
+        | "transferencia"
+        | "outro"
       quote_status:
         | "rascunho"
         | "enviado"
@@ -952,6 +1115,15 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "vendedor", "financeiro", "operacional"],
       contract_status: ["ativo", "finalizado", "cancelado"],
+      invoice_status: ["pendente", "pago", "vencido", "cancelado"],
+      payment_method: [
+        "pix",
+        "boleto",
+        "dinheiro",
+        "cartao",
+        "transferencia",
+        "outro",
+      ],
       quote_status: ["rascunho", "enviado", "aprovado", "recusado", "expirado"],
       return_item_condition: [
         "ok",
