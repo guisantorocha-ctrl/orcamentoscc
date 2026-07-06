@@ -254,65 +254,90 @@ export default function Index() {
               <span className="hidden md:inline">Planilha</span>
             </Button>
             
-            <Link to="/clientes">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
-              >
-                <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
-                <span className="hidden md:inline">Clientes</span>
-                {clients.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
-                    {clients.length}
-                  </span>
-                )}
-              </Button>
-            </Link>
+            {canAccess('clients') && (
+              <Link to="/clientes">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
+                >
+                  <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
+                  <span className="hidden md:inline">Clientes</span>
+                  {clients.length > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
+                      {clients.length}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+            )}
 
-            <Link to="/orcamentos">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span className="hidden md:inline">Orçamentos</span>
-              </Button>
-            </Link>
+            {canAccess('quotes') && (
+              <Link to="/orcamentos">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+                >
+                  <ClipboardList className="w-4 h-4" />
+                  <span className="hidden md:inline">Orçamentos</span>
+                </Button>
+              </Link>
+            )}
 
-            <Link to="/devolucoes">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-              >
-                <PackageCheck className="w-4 h-4" />
-                <span className="hidden md:inline">Devoluções</span>
-              </Button>
-            </Link>
+            {canAccess('returns') && (
+              <Link to="/devolucoes">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+                >
+                  <PackageCheck className="w-4 h-4" />
+                  <span className="hidden md:inline">Devoluções</span>
+                </Button>
+              </Link>
+            )}
 
-            <Link to="/financeiro">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-              >
-                <DollarSign className="w-4 h-4" />
-                <span className="hidden md:inline">Financeiro</span>
-              </Button>
-            </Link>
+            {canAccess('finance') && (
+              <Link to="/financeiro">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+                >
+                  <DollarSign className="w-4 h-4" />
+                  <span className="hidden md:inline">Financeiro</span>
+                </Button>
+              </Link>
+            )}
 
-            <Link to="/dashboard">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-              >
-                <BarChart3 className="w-4 h-4" />
-                <span className="hidden md:inline">Dashboard</span>
-              </Button>
-            </Link>
+            {canAccess('dashboard') && (
+              <Link to="/dashboard">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  <span className="hidden md:inline">Dashboard</span>
+                </Button>
+              </Link>
+            )}
+
+            {isAdmin && (
+              <Link to="/usuarios">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
+                  title="Usuários & Permissões"
+                >
+                  <UserCog className="w-4 h-4" />
+                  <span className="hidden lg:inline">Usuários</span>
+                </Button>
+              </Link>
+            )}
+
 
 
             <Button
