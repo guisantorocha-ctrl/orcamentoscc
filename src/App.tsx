@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "./hooks/useAuth";
+import { RoleGuard } from "./components/RoleGuard";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
@@ -14,6 +15,7 @@ import QuotesPage from "./pages/QuotesPage.tsx";
 import ReturnsPage from "./pages/ReturnsPage.tsx";
 import FinancePage from "./pages/FinancePage.tsx";
 import DashboardPage from "./pages/DashboardPage.tsx";
+import UsersPage from "./pages/UsersPage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -50,32 +52,37 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/" element={
             <ProtectedRoute>
-              <Index />
+              <RoleGuard module="catalog"><Index /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/clientes" element={
             <ProtectedRoute>
-              <ClientsPage />
+              <RoleGuard module="clients"><ClientsPage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/orcamentos" element={
             <ProtectedRoute>
-              <QuotesPage />
+              <RoleGuard module="quotes"><QuotesPage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/devolucoes" element={
             <ProtectedRoute>
-              <ReturnsPage />
+              <RoleGuard module="returns"><ReturnsPage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/financeiro" element={
             <ProtectedRoute>
-              <FinancePage />
+              <RoleGuard module="finance"><FinancePage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/dashboard" element={
             <ProtectedRoute>
-              <DashboardPage />
+              <RoleGuard module="dashboard"><DashboardPage /></RoleGuard>
+            </ProtectedRoute>
+          } />
+          <Route path="/usuarios" element={
+            <ProtectedRoute>
+              <RoleGuard module="users"><UsersPage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/conta" element={
