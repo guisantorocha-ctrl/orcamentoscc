@@ -3,6 +3,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserRole } from '@/hooks/useUserRole';
 import { Link } from 'react-router-dom';
 import { Equipment, QuoteItem, StoreSettings } from '@/types/equipment';
 import { EquipmentCard } from '@/components/EquipmentCard';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3, UserCog
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -50,6 +51,7 @@ const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ def
 
 export default function Index() {
   const { signOut } = useAuth();
+  const { canAccess, isAdmin } = useUserRole();
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
