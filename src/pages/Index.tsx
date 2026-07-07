@@ -48,6 +48,7 @@ const ImportPricesModal = lazy(() => import('@/components/ImportPricesModal').th
 const SettingsModal = lazy(() => import('@/components/SettingsModal').then(m => ({ default: m.SettingsModal })));
 const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({ default: m.ClientsModal })));
 const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 export default function Index() {
   const { signOut } = useAuth();
