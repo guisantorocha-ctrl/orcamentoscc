@@ -340,6 +340,8 @@ export default function Index() {
 
 
 
+            <NotificationsBell />
+
             <Button
               variant="ghost"
               size="icon"
