@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { subDays, format, startOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 type Range = 7 | 30 | 90;
 
