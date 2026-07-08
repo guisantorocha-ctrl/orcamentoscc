@@ -48,11 +48,13 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
 
   const desc = equipment.description ? equipment.description.trim() : "";
 
+  const descontoLine = discount > 0 ? `🏷️ *${discount}% de desconto aplicado*` : "";
+
   return template
     .replace("{nome}", equipment.name)
     .replace("{descricao}", desc)
     .replace("{precos}", precosBlock)
-    .replace("{desconto}", "")
+    .replace("{desconto}", descontoLine)
     .replace("{disponivel}", equipment.available ? "Disponível" : "Sob consulta")
     .replace("{loja}", settings.storeName || "")
     .replace("{unidade}", equipment.unit);
