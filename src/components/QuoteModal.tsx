@@ -87,10 +87,12 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
 
   const total = items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0);
 
+  const descontoLine = discount > 0 ? `🏷️ *${discount}% de desconto aplicado em todos os itens*` : "";
+
   return template
     .replace("{loja}", settings.storeName || "")
     .replace("{itens}", itensBlock)
-    .replace("{desconto}", "")
+    .replace("{desconto}", descontoLine)
     .replace("{total}", formatCurrency(total, settings.currency));
 }
 
