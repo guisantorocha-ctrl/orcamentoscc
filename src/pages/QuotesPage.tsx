@@ -17,6 +17,7 @@ import {
   Trash2, FileSignature, ClipboardList,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 const STATUS_LABEL: Record<QuoteStatus, string> = {
   rascunho: 'Rascunho',
