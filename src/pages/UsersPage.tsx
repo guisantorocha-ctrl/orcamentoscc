@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, UserCog, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 interface UserRow {
   id: string;
@@ -83,9 +84,12 @@ export default function UsersPage() {
               </div>
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={load} disabled={loading}>
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </Button>
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <Button variant="ghost" size="sm" onClick={load} disabled={loading}>
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </Button>
+          </div>
         </div>
       </header>
 

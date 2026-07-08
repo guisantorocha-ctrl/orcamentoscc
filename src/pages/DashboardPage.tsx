@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { subDays, format, startOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 type Range = 7 | 30 | 90;
 
@@ -153,17 +154,20 @@ export default function DashboardPage() {
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Relatórios & Indicadores</p>
             </div>
           </div>
-          <div className="flex gap-1">
-            {([7, 30, 90] as Range[]).map(r => (
-              <Button
-                key={r}
-                size="sm"
-                variant={range === r ? 'default' : 'ghost'}
-                onClick={() => setRange(r)}
-              >
-                {r}d
-              </Button>
-            ))}
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <div className="flex gap-1">
+              {([7, 30, 90] as Range[]).map(r => (
+                <Button
+                  key={r}
+                  size="sm"
+                  variant={range === r ? 'default' : 'ghost'}
+                  onClick={() => setRange(r)}
+                >
+                  {r}d
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
       </header>

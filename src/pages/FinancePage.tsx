@@ -20,6 +20,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 const STATUS_LABEL: Record<InvoiceStatus, string> = {
   pendente: 'Pendente',
@@ -147,9 +148,12 @@ export default function FinancePage() {
               <p className="text-xs text-muted-foreground">Faturas, cobranças e avarias</p>
             </div>
           </div>
-          <Button onClick={() => setShowCreate(true)} className="gap-2">
-            <Plus className="w-4 h-4" /> Nova Fatura
-          </Button>
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <Button onClick={() => setShowCreate(true)} className="gap-2">
+              <Plus className="w-4 h-4" /> Nova Fatura
+            </Button>
+          </div>
         </div>
       </header>
 

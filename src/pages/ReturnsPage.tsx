@@ -11,6 +11,7 @@ import ReturnModal from '@/components/ReturnModal';
 import {
   ArrowLeft, Search, PackageCheck, FileSignature, ImageIcon, ChevronDown, ChevronUp,
 } from 'lucide-react';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 type Filter = 'ativos' | 'finalizados' | 'todos';
 
@@ -85,6 +86,7 @@ export default function ReturnsPage() {
           <PackageCheck className="w-5 h-5 text-primary" />
           <h1 className="text-lg font-extrabold uppercase tracking-tight">Devoluções & Vistoria</h1>
           <Badge variant="secondary" className="ml-1">{contracts.length}</Badge>
+          <div className="ml-auto"><NotificationsBell /></div>
         </div>
       </header>
 
