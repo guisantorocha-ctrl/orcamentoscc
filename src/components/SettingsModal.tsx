@@ -646,6 +646,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <p className="text-[10px] text-muted-foreground/60 italic">
                   {'{precos}'} é substituído por "Valor de venda: R$ X,XX"
                 </p>
+                <PreviewBox text={renderItemPreview(form.saleMessageTemplate ?? DEFAULT_SALE_MESSAGE_TEMPLATE, true, form.currency, form.storeName)} />
               </div>
 
               {/* Orçamento — Locação / Misto */}
