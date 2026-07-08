@@ -581,9 +581,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   type="button" 
                   variant="outline" 
                   className="w-full justify-start h-12 bg-muted/20 border-white/5 rounded-xl font-bold text-sm gap-3"
-                  onClick={() => {
-                    // Logic to switch to 'orcamento' content if needed, but for now we keep it integrated
-                  }}
+                  onClick={() => setTab('mensagem')}
                 >
                   <ClipboardList className="w-5 h-5 text-primary" />
                   Configurar Texto do Orçamento (WhatsApp)
