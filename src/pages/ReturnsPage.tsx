@@ -11,6 +11,7 @@ import ReturnModal from '@/components/ReturnModal';
 import {
   ArrowLeft, Search, PackageCheck, FileSignature, ImageIcon, ChevronDown, ChevronUp,
 } from 'lucide-react';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 type Filter = 'ativos' | 'finalizados' | 'todos';
 
