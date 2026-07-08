@@ -86,6 +86,7 @@ export default function ReturnsPage() {
           <PackageCheck className="w-5 h-5 text-primary" />
           <h1 className="text-lg font-extrabold uppercase tracking-tight">Devoluções & Vistoria</h1>
           <Badge variant="secondary" className="ml-1">{contracts.length}</Badge>
+          <div className="ml-auto"><NotificationsBell /></div>
         </div>
       </header>
 
