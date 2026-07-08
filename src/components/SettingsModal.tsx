@@ -674,6 +674,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     </div>
                   ))}
                 </div>
+                <PreviewBox text={renderQuotePreview(form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE, false, form.currency, form.storeName)} />
               </div>
 
               {/* Orçamento — Apenas Venda */}
