@@ -20,6 +20,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 const STATUS_LABEL: Record<InvoiceStatus, string> = {
   pendente: 'Pendente',
