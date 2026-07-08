@@ -129,8 +129,50 @@ function ColorField({ label, value, onChange, defaultValue }: ColorFieldProps) {
   );
 }
 
+const SAMPLE_EQUIPMENT_NAME = 'Andaime Fachadeiro 1,00m';
+const SAMPLE_EQUIPMENT_DESC = 'Módulo de andaime tubular galvanizado, altura 1,00m.';
+const SAMPLE_UNIT = 'un';
+
+function renderItemPreview(template: string, isSale: boolean, currency: string, storeName: string): string {
+  const price = (v: number) => `${currency} ${v.toFixed(2).replace('.', ',')}`;
+  const precos = isSale
+    ? ` *Valor de venda: ${price(2450)}*`
+    : PRICE_PERIODS.map(p => ` *${p.label}: ${price(SAMPLE_PRICES[p.key])}*`).join('\n');
+  return template
+    .replace('{nome}', SAMPLE_EQUIPMENT_NAME)
+    .replace('{descricao}', SAMPLE_EQUIPMENT_DESC)
+    .replace('{precos}', precos)
+    .replace('{desconto}', '')
+    .replace('{disponivel}', 'Disponível')
+    .replace('{loja}', storeName || 'Sua Loja')
+    .replace('{unidade}', SAMPLE_UNIT);
+}
+
+function renderQuotePreview(template: string, isSale: boolean, currency: string, storeName: string): string {
+  const price = (v: number) => `${currency} ${v.toFixed(2).replace('.', ',')}`;
+  const itens = isSale
+    ? `*Betoneira 400L*\n Venda × 1 = *${price(4200)}*\n\n*Furadeira Bosch*\n Venda × 2 = *${price(1580)}*`
+    : `💰 *LOCAÇÃO*\n\n*Andaime Fachadeiro*\n Semana × 10 = *${price(650)}*\n\n*Betoneira 400L*\n Diária × 3 = *${price(360)}*`;
+  return template
+    .replace('{loja}', storeName || 'Sua Loja')
+    .replace('{itens}', itens)
+    .replace('{desconto}', '')
+    .replace('{total}', isSale ? price(5780) : price(1010));
+}
+
+interface PreviewBoxProps { text: string }
+function PreviewBox({ text }: PreviewBoxProps) {
+  return (
+    <div className="mt-2 p-3 bg-[#0b141a] border border-emerald-500/20 rounded-2xl">
+      <p className="text-[9px] font-black uppercase tracking-widest text-emerald-500/70 mb-2">Prévia no WhatsApp</p>
+      <pre className="whitespace-pre-wrap text-xs text-emerald-50/90 font-sans leading-relaxed">{text || '—'}</pre>
+    </div>
+  );
+}
+
 export function SettingsModal({ open, settings, onClose, onSave }: SettingsModalProps) {
   const [form, setForm] = useState(settings);
+  const [tab, setTab] = useState('geral');
   const fileRef = useRef<HTMLInputElement>(null);
   const [newPassword, setNewPassword] = useState('');
   const [loadingPass, setLoadingPass] = useState(false);
@@ -234,7 +276,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="px-6 pb-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
-          <Tabs defaultValue="geral" className="w-full">
+          <Tabs value={tab} onValueChange={setTab} className="w-full">
             <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6 overflow-x-auto overflow-y-hidden scrollbar-hide flex-nowrap">
               <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Settings className="w-3.5 h-3.5" />
@@ -539,9 +581,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   type="button" 
                   variant="outline" 
                   className="w-full justify-start h-12 bg-muted/20 border-white/5 rounded-xl font-bold text-sm gap-3"
-                  onClick={() => {
-                    // Logic to switch to 'orcamento' content if needed, but for now we keep it integrated
-                  }}
+                  onClick={() => setTab('mensagem')}
                 >
                   <ClipboardList className="w-5 h-5 text-primary" />
                   Configurar Texto do Orçamento (WhatsApp)
@@ -575,6 +615,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     </div>
                   ))}
                 </div>
+                <PreviewBox text={renderItemPreview(form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE, false, form.currency, form.storeName)} />
               </div>
 
               {/* Item Individual — Venda */}
@@ -605,6 +646,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <p className="text-[10px] text-muted-foreground/60 italic">
                   {'{precos}'} é substituído por "Valor de venda: R$ X,XX"
                 </p>
+                <PreviewBox text={renderItemPreview(form.saleMessageTemplate ?? DEFAULT_SALE_MESSAGE_TEMPLATE, true, form.currency, form.storeName)} />
               </div>
 
               {/* Orçamento — Locação / Misto */}
@@ -632,6 +674,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     </div>
                   ))}
                 </div>
+                <PreviewBox text={renderQuotePreview(form.quoteTemplate ?? DEFAULT_QUOTE_TEMPLATE, false, form.currency, form.storeName)} />
               </div>
 
               {/* Orçamento — Apenas Venda */}
@@ -662,6 +705,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <p className="text-[10px] text-muted-foreground/60 italic">
                   Usado automaticamente quando todos os itens do orçamento são de Venda.
                 </p>
+                <PreviewBox text={renderQuotePreview(form.saleQuoteTemplate ?? DEFAULT_SALE_QUOTE_TEMPLATE, true, form.currency, form.storeName)} />
               </div>
             </TabsContent>
           </Tabs>
