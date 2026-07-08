@@ -26,6 +26,7 @@ import {
   Mail, MapPin, UserCircle, History,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 const STATUS_COLOR: Record<ClientAnalysisStatus, string> = {
   pendente: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
