@@ -235,10 +235,13 @@ export default function ClientsPage() {
               </p>
             </div>
           </div>
-          <Button onClick={handleOpenNew} className="gap-2 bg-primary text-primary-foreground font-black uppercase tracking-tight">
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span className="hidden sm:inline">Novo Cliente</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <NotificationsBell />
+            <Button onClick={handleOpenNew} className="gap-2 bg-primary text-primary-foreground font-black uppercase tracking-tight">
+              <Plus className="w-4 h-4 stroke-[3]" />
+              <span className="hidden sm:inline">Novo Cliente</span>
+            </Button>
+          </div>
         </div>
       </header>
 
