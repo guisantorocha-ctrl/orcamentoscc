@@ -705,6 +705,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                 <p className="text-[10px] text-muted-foreground/60 italic">
                   Usado automaticamente quando todos os itens do orçamento são de Venda.
                 </p>
+                <PreviewBox text={renderQuotePreview(form.saleQuoteTemplate ?? DEFAULT_SALE_QUOTE_TEMPLATE, true, form.currency, form.storeName)} />
               </div>
             </TabsContent>
           </Tabs>
