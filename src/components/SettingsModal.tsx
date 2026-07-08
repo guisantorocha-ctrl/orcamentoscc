@@ -276,7 +276,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="px-6 pb-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
-          <Tabs defaultValue="geral" className="w-full">
+          <Tabs value={tab} onValueChange={setTab} className="w-full">
             <TabsList className="w-full h-12 bg-muted/30 p-1 rounded-2xl border border-white/5 mb-6 overflow-x-auto overflow-y-hidden scrollbar-hide flex-nowrap">
               <TabsTrigger value="geral" className="flex-1 rounded-xl gap-2 font-black uppercase tracking-widest text-[10px] data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all whitespace-nowrap">
                 <Settings className="w-3.5 h-3.5" />
