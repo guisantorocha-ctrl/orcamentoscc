@@ -80,6 +80,7 @@ export default function QuotesPage() {
           <ClipboardList className="w-5 h-5 text-primary" />
           <h1 className="text-lg font-extrabold uppercase tracking-tight">Orçamentos</h1>
           <Badge variant="secondary" className="ml-1">{quotes.length}</Badge>
+          <div className="ml-auto"><NotificationsBell /></div>
         </div>
       </header>
 
