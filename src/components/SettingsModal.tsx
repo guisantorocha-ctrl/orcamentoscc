@@ -615,6 +615,7 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                     </div>
                   ))}
                 </div>
+                <PreviewBox text={renderItemPreview(form.messageTemplate ?? DEFAULT_MESSAGE_TEMPLATE, false, form.currency, form.storeName)} />
               </div>
 
               {/* Item Individual — Venda */}
