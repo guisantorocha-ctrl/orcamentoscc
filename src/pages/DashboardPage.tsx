@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+// @ts-ignore
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -28,39 +30,47 @@ const STATUS_COLORS: Record<string, string> = {
   cancelado: '#6b7280',
 };
 
+async function fetchDashboardData() {
+  try { await client.rpc('mark_overdue_invoices'); } catch {}
+  const [inv, ctr, ci, eq, ret, cli] = await Promise.all([
+    client.from('invoices').select('*').order('created_at', { ascending: false }),
+    client.from('contracts').select('*').is('deleted_at', null).order('created_at', { ascending: false }),
+    client.from('contract_items').select('*'),
+    client.from('equipments').select('id, name, stock_quantity, item_type'),
+    client.from('returns').select('*').order('created_at', { ascending: false }),
+    client.from('clients').select('id', { count: 'exact', head: true }),
+  ]);
+  return {
+    invoices: inv.data ?? [],
+    contracts: ctr.data ?? [],
+    contractItems: ci.data ?? [],
+    equipments: eq.data ?? [],
+    returns: ret.data ?? [],
+    clientsCount: cli.count ?? 0,
+  };
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const [range, setRange] = useState<Range>(30);
-  const [loading, setLoading] = useState(true);
-  const [invoices, setInvoices] = useState<any[]>([]);
-  const [contracts, setContracts] = useState<any[]>([]);
-  const [contractItems, setContractItems] = useState<any[]>([]);
-  const [equipments, setEquipments] = useState<any[]>([]);
-  const [returns, setReturns] = useState<any[]>([]);
-  const [clientsCount, setClientsCount] = useState(0);
 
-  useEffect(() => {
-    if (!user) return;
-    (async () => {
-      setLoading(true);
-      try { await client.rpc('mark_overdue_invoices'); } catch {}
-      const [inv, ctr, ci, eq, ret, cli] = await Promise.all([
-        client.from('invoices').select('*').order('created_at', { ascending: false }),
-        client.from('contracts').select('*').is('deleted_at', null).order('created_at', { ascending: false }),
-        client.from('contract_items').select('*'),
-        client.from('equipments').select('id, name, stock_quantity, item_type'),
-        client.from('returns').select('*').order('created_at', { ascending: false }),
-        client.from('clients').select('id', { count: 'exact', head: true }),
-      ]);
-      setInvoices(inv.data ?? []);
-      setContracts(ctr.data ?? []);
-      setContractItems(ci.data ?? []);
-      setEquipments(eq.data ?? []);
-      setReturns(ret.data ?? []);
-      setClientsCount(cli.count ?? 0);
-      setLoading(false);
-    })();
-  }, [user]);
+  const { data, isLoading } = useQuery({
+    queryKey: ['dashboard-data', user?.id],
+    queryFn: fetchDashboardData,
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+
+  const invoices = data?.invoices ?? [];
+  const contracts = data?.contracts ?? [];
+  const contractItems = data?.contractItems ?? [];
+  const equipments = data?.equipments ?? [];
+  const returns = data?.returns ?? [];
+  const clientsCount = data?.clientsCount ?? 0;
+  const loading = isLoading && !data;
 
   const since = useMemo(() => startOfDay(subDays(new Date(), range - 1)), [range]);
 
