@@ -3,6 +3,26 @@ import { Equipment, StoreSettings, ThemeColors } from '@/types/equipment';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
+type EquipmentRuntimeCache = {
+  userId: string;
+  equipments: Equipment[];
+  settings: StoreSettings;
+  settingsId: string | null;
+};
+
+let runtimeCache: EquipmentRuntimeCache | null = null;
+
+function getRuntimeCache(userId?: string | null) {
+  if (!runtimeCache) return null;
+  if (userId && runtimeCache.userId !== userId) return null;
+  return runtimeCache;
+}
+
+function setRuntimeCache(userId: string | undefined, data: Omit<EquipmentRuntimeCache, 'userId'>) {
+  if (!userId) return;
+  runtimeCache = { userId, ...data };
+}
+
 const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Locadora de Equipamentos',
   whatsappNumber: '',
@@ -108,20 +128,35 @@ export function applyThemeColors(colors?: ThemeColors) {
 }
 
 export function useEquipment() {
-  const [equipments, setEquipments] = useState<Equipment[]>([]);
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
-  const [settingsId, setSettingsId] = useState<string | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const cached = getRuntimeCache(user?.id);
+  const [equipments, setEquipments] = useState<Equipment[]>(() => cached?.equipments ?? []);
+  const [settings, setSettings] = useState<StoreSettings>(() => cached?.settings ?? DEFAULT_SETTINGS);
+  const [settingsId, setSettingsId] = useState<string | null>(() => cached?.settingsId ?? null);
+  const [isLoaded, setIsLoaded] = useState(() => Boolean(cached));
   const [isSaving, setIsSaving] = useState(false);
-  const { user } = useAuth();
 
   const load = useCallback(async () => {
+    if (authLoading) return;
+
     if (!user) {
       setEquipments([]);
       setSettings(DEFAULT_SETTINGS);
       setSettingsId(null);
+      setIsLoaded(true);
       return;
     }
+
+    const cachedForUser = getRuntimeCache(user.id);
+    if (cachedForUser) {
+      setEquipments(cachedForUser.equipments);
+      setSettings(cachedForUser.settings);
+      setSettingsId(cachedForUser.settingsId);
+      applyThemeColors(cachedForUser.settings.themeColors);
+      setIsLoaded(true);
+      return;
+    }
+
     try {
       const [{ data: eqData, error: eqError }, { data: settData, error: settError }] = await Promise.all([
         supabase.from('equipments').select('*').order('sort_order').order('created_at'),
@@ -131,14 +166,20 @@ export function useEquipment() {
       if (eqError) throw eqError;
       if (settError) throw settError;
 
+      const nextEquipments = eqData ? eqData.map(rowToEquipment) : [];
+      let nextSettings = DEFAULT_SETTINGS;
+      let nextSettingsId: string | null = null;
+
       if (eqData) {
-        setEquipments(eqData.map(rowToEquipment));
+        setEquipments(nextEquipments);
       }
 
       if (settData && settData.length > 0) {
         const s = rowToSettings(settData[0] as Record<string, unknown>);
+        nextSettings = s;
+        nextSettingsId = settData[0].id as string;
         setSettings(s);
-        setSettingsId(settData[0].id as string);
+        setSettingsId(nextSettingsId);
         applyThemeColors(s.themeColors);
       } else if (settData && settData.length === 0) {
         const { data: inserted, error: insertError } = await supabase
@@ -148,16 +189,24 @@ export function useEquipment() {
           .single();
         if (insertError) throw insertError;
         if (inserted) {
-          setSettings(rowToSettings(inserted as Record<string, unknown>));
-          setSettingsId(inserted.id as string);
+          nextSettings = rowToSettings(inserted as Record<string, unknown>);
+          nextSettingsId = inserted.id as string;
+          setSettings(nextSettings);
+          setSettingsId(nextSettingsId);
         }
       }
+
+      setRuntimeCache(user.id, {
+        equipments: nextEquipments,
+        settings: nextSettings,
+        settingsId: nextSettingsId,
+      });
     } catch (error: any) {
       console.error('Error loading equipment data:', error);
     } finally {
       setIsLoaded(true);
     }
-  }, [user]);
+  }, [authLoading, user]);
 
   useEffect(() => {
     load();
@@ -178,14 +227,18 @@ export function useEquipment() {
 
       if (data) {
         const newEq = rowToEquipment(data as Record<string, unknown>);
-        setEquipments(prev => [...prev, newEq]);
+        setEquipments(prev => {
+          const next = [...prev, newEq];
+          setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+          return next;
+        });
         return newEq;
       }
     } catch (error: any) {
       console.error('Error adding equipment:', error);
     }
     return null;
-  }, [equipments]);
+  }, [equipments, settings, settingsId, user]);
 
   const updateEquipment = useCallback(async (id: string, data: Partial<Equipment>) => {
     try {
@@ -218,22 +271,30 @@ export function useEquipment() {
 
       if (updated) {
         const eq = rowToEquipment(updated as Record<string, unknown>);
-        setEquipments(prev => prev.map(e => e.id === id ? eq : e));
+        setEquipments(prev => {
+          const next = prev.map(e => e.id === id ? eq : e);
+          setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+          return next;
+        });
       }
     } catch (error: any) {
       console.error('Error updating equipment:', error);
     }
-  }, []);
+  }, [settings, settingsId, user]);
 
   const deleteEquipment = useCallback(async (id: string) => {
     try {
       const { error } = await supabase.from('equipments').delete().eq('id', id);
       if (error) throw error;
-      setEquipments(prev => prev.filter(e => e.id !== id));
+      setEquipments(prev => {
+        const next = prev.filter(e => e.id !== id);
+        setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+        return next;
+      });
     } catch (error: any) {
       console.error('Error deleting equipment:', error);
     }
-  }, []);
+  }, [settings, settingsId, user]);
 
   const updateSettings = useCallback(async (data: Partial<StoreSettings>) => {
     if (!user) return;
@@ -242,6 +303,7 @@ export function useEquipment() {
     const previousSettings = settings;
     const merged = { ...settings, ...data };
     setSettings(merged);
+    setRuntimeCache(user.id, { equipments, settings: merged, settingsId });
     applyThemeColors(merged.themeColors);
     
     setIsSaving(true);
@@ -273,6 +335,7 @@ export function useEquipment() {
           const s = rowToSettings(updated as Record<string, unknown>);
           setSettings(s);
           setSettingsId(updated.id as string);
+          setRuntimeCache(user.id, { equipments, settings: s, settingsId: updated.id as string });
           applyThemeColors(s.themeColors);
         }
       } else {
@@ -286,12 +349,14 @@ export function useEquipment() {
           const s = rowToSettings(inserted as Record<string, unknown>);
           setSettings(s);
           setSettingsId(inserted.id as string);
+          setRuntimeCache(user.id, { equipments, settings: s, settingsId: inserted.id as string });
         }
       }
     } catch (error: any) {
       console.error('Error updating settings:', error);
       // Rollback on error
       setSettings(previousSettings);
+      setRuntimeCache(user.id, { equipments, settings: previousSettings, settingsId });
       applyThemeColors(previousSettings.themeColors);
       throw error;
     } finally {
@@ -309,7 +374,9 @@ export function useEquipment() {
           const bi = idToIndex.get(b.id) ?? 0;
           return ai - bi;
         });
-        return reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
+        const next = reordered.map((eq, i) => ({ ...eq, sortOrder: i }));
+        setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+        return next;
       });
 
       // Persist to DB
@@ -323,7 +390,7 @@ export function useEquipment() {
       console.error('Error reordering equipments:', error);
       // Rollback or refresh could be implemented here
     }
-  }, []);
+  }, [settings, settingsId, user]);
 
   const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number }>) => {
     const promises = updates.map(u => {
@@ -349,8 +416,12 @@ export function useEquipment() {
 
     // Refresh
     const { data } = await supabase.from('equipments').select('*').order('sort_order').order('created_at');
-    if (data) setEquipments(data.map(rowToEquipment));
-  }, []);
+    if (data) {
+      const next = data.map(rowToEquipment);
+      setEquipments(next);
+      setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+    }
+  }, [settings, settingsId, user]);
 
   const importEquipments = useCallback(async (newEquipments: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>[]) => {
     // Instead of deleting all (which would delete other users' additions in a shared DB),
@@ -358,8 +429,12 @@ export function useEquipment() {
     const rows = newEquipments.map((eq, i) => ({ ...equipmentToRow(eq), sort_order: i, user_id: user.id }));
     const { data, error } = await supabase.from('equipments').insert(rows).select();
     if (error) throw error;
-    if (data) setEquipments(prev => [...prev, ...data.map(rowToEquipment)]);
-  }, [user]);
+    if (data) setEquipments(prev => {
+      const next = [...prev, ...data.map(rowToEquipment)];
+      setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+      return next;
+    });
+  }, [settings, settingsId, user]);
 
   const saveEquipments = useCallback(async (newEquipments: Equipment[]) => {
     // Warning: Full save usually overwrites. In a shared context, we should be careful.
@@ -372,8 +447,12 @@ export function useEquipment() {
     }));
     const { data, error } = await supabase.from('equipments').upsert(rows).select();
     if (error) throw error;
-    if (data) setEquipments(data.map(rowToEquipment));
-  }, [user]);
+    if (data) {
+      const next = data.map(rowToEquipment);
+      setEquipments(next);
+      setRuntimeCache(user?.id, { equipments: next, settings, settingsId });
+    }
+  }, [settings, settingsId, user]);
 
   return {
     equipments,
