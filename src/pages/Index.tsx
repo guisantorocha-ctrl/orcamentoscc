@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useClients } from '@/hooks/useClients';
 import { useImportedPrices } from '@/hooks/useImportedPrices';
@@ -50,6 +50,13 @@ const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({
 const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
 import { NotificationsBell } from '@/components/NotificationsBell';
 
+const mainPageState = {
+  search: '',
+  categoryFilter: '',
+  typeFilter: 'all' as 'all' | 'rental' | 'sale',
+  scrollY: 0,
+};
+
 export default function Index() {
   const { signOut } = useAuth();
   const { canAccess, isAdmin } = useUserRole();
@@ -62,9 +69,9 @@ export default function Index() {
   const { clients, addClient, updateClient, deleteClient } = useClients();
   const { importedRows, saveImportedRows } = useImportedPrices();
 
-  const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'rental' | 'sale'>('all');
+  const [search, setSearch] = useState(mainPageState.search);
+  const [categoryFilter, setCategoryFilter] = useState(mainPageState.categoryFilter);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'rental' | 'sale'>(mainPageState.typeFilter);
   const [showForm, setShowForm] = useState(false);
   const [editEquipment, setEditEquipment] = useState<Equipment | null>(null);
   const [whatsAppEq, setWhatsAppEq] = useState<Equipment | null>(null);
@@ -77,6 +84,20 @@ export default function Index() {
 
   const isFiltered = !!(search || categoryFilter || typeFilter !== 'all');
   const isDragDisabled = !!search; // disable drag only on text search, not category tabs
+
+  useEffect(() => {
+    mainPageState.search = search;
+    mainPageState.categoryFilter = categoryFilter;
+    mainPageState.typeFilter = typeFilter;
+  }, [search, categoryFilter, typeFilter]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => window.scrollTo(0, mainPageState.scrollY));
+    return () => {
+      cancelAnimationFrame(frame);
+      mainPageState.scrollY = window.scrollY;
+    };
+  }, []);
 
   const rentalCount = useMemo(() => equipments.filter(e => e.itemType !== 'sale').length, [equipments]);
   const saleCount = useMemo(() => equipments.filter(e => e.itemType === 'sale').length, [equipments]);
