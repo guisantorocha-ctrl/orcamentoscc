@@ -24,25 +24,67 @@ const ACCESS: Record<ModuleKey, AppRole[]> = {
   users:     ['admin'],
 };
 
-export function useUserRole() {
-  const { user } = useAuth();
-  const [roles, setRoles] = useState<AppRole[]>([]);
-  const [loading, setLoading] = useState(true);
+// Module-level cache so roles survive navigation and transient network errors.
+let cachedUserId: string | null = null;
+let cachedRoles: AppRole[] | null = null;
+let inFlight: Promise<AppRole[]> | null = null;
 
-  const load = useCallback(async () => {
+async function fetchRoles(userId: string, attempt = 0): Promise<AppRole[]> {
+  const { data, error } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId);
+
+  if (error) {
+    if (attempt < 2) {
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      return fetchRoles(userId, attempt + 1);
+    }
+    throw error;
+  }
+  return (data ?? []).map((r: any) => r.role as AppRole);
+}
+
+export function useUserRole() {
+  const { user, loading: authLoading } = useAuth();
+  const sameUser = !!user && cachedUserId === user.id;
+  const [roles, setRoles] = useState<AppRole[]>(sameUser && cachedRoles ? cachedRoles : []);
+  const [loading, setLoading] = useState(!(sameUser && cachedRoles));
+
+  const load = useCallback(async (force = false) => {
     if (!user) {
-      setRoles([]);
+      if (!authLoading) {
+        cachedUserId = null;
+        cachedRoles = null;
+        setRoles([]);
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (!force && cachedUserId === user.id && cachedRoles) {
+      setRoles(cachedRoles);
       setLoading(false);
       return;
     }
+
     setLoading(true);
-    const { data } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id);
-    setRoles((data ?? []).map((r: any) => r.role as AppRole));
-    setLoading(false);
-  }, [user]);
+    try {
+      if (!inFlight || force) {
+        inFlight = fetchRoles(user.id);
+      }
+      const result = await inFlight;
+      cachedUserId = user.id;
+      cachedRoles = result;
+      setRoles(result);
+    } catch {
+      // Keep previous roles on transient failure instead of locking the user out.
+      if (cachedUserId === user.id && cachedRoles) setRoles(cachedRoles);
+    } finally {
+      inFlight = null;
+      setLoading(false);
+    }
+  }, [user, authLoading]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -51,5 +93,12 @@ export function useUserRole() {
   const canAccess = (mod: ModuleKey) =>
     isAdmin || ACCESS[mod].some((r) => roles.includes(r));
 
-  return { roles, loading, isAdmin, hasRole, canAccess, reload: load };
+  return {
+    roles,
+    loading: loading || authLoading,
+    isAdmin,
+    hasRole,
+    canAccess,
+    reload: () => load(true),
+  };
 }
