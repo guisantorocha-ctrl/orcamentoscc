@@ -70,7 +70,6 @@ export default function DashboardPage() {
   const equipments = data?.equipments ?? [];
   const returns = data?.returns ?? [];
   const clientsCount = data?.clientsCount ?? 0;
-  const loading = isLoading && !data;
 
   const since = useMemo(() => startOfDay(subDays(new Date(), range - 1)), [range]);
 
@@ -142,14 +141,6 @@ export default function DashboardPage() {
     () => returns.reduce((s, r) => s + Number(r.damage_total || 0), 0),
     [returns],
   );
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-primary">
-        <Loader2 className="w-10 h-10 animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background">
