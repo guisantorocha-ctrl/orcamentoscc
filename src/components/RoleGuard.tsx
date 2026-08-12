@@ -11,9 +11,10 @@ interface Props {
 }
 
 export function RoleGuard({ module, children }: Props) {
-  const { loading, canAccess } = useUserRole();
+  const { loading, canAccess, roles, reload } = useUserRole();
 
-  if (loading) {
+  // Enquanto os perfis ainda não chegaram, não bloqueia — mostra o loader.
+  if (loading || roles.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-primary">
         <Loader2 className="w-10 h-10 animate-spin" />
