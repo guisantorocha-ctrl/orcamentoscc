@@ -54,7 +54,7 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const [range, setRange] = useState<Range>(30);
 
-  const { data, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: ['dashboard-data', user?.id],
     queryFn: fetchDashboardData,
     enabled: !!user,

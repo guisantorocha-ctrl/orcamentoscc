@@ -273,11 +273,7 @@ export default function ClientsPage() {
         </div>
 
         {/* List */}
-        {!isLoaded ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="text-center py-20 bg-muted/20 rounded-2xl border border-white/5">
             <Users className="w-12 h-12 mx-auto text-muted-foreground opacity-30 mb-3" />
             <p className="text-muted-foreground">
