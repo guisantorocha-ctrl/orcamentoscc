@@ -108,9 +108,7 @@ export default function QuotesPage() {
           </TabsList>
         </Tabs>
 
-        {loading ? (
-          <p className="text-sm text-muted-foreground text-center py-12">Carregando…</p>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="text-center py-16 border border-dashed border-border rounded-xl">
             <FileText className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">

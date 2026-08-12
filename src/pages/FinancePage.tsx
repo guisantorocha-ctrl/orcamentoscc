@@ -212,11 +212,7 @@ export default function FinancePage() {
 
         {/* List */}
         <div className="rounded-xl border border-border bg-card overflow-hidden">
-          {loading ? (
-            <div className="p-10 flex items-center justify-center text-muted-foreground">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" /> Carregando...
-            </div>
-          ) : filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <div className="p-10 text-center text-muted-foreground">
               <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
               Nenhuma fatura encontrada.

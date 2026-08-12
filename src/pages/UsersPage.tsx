@@ -105,11 +105,7 @@ export default function UsersPage() {
           </p>
         </Card>
 
-        {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          </div>
-        ) : users.length === 0 ? (
+        {users.length === 0 ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">
             Nenhum usuário encontrado.
           </Card>

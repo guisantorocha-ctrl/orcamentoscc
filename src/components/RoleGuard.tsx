@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useUserRole, ModuleKey } from '@/hooks/useUserRole';
-import { Loader2, ShieldOff, RefreshCw } from 'lucide-react';
+import { ShieldOff, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 
@@ -14,11 +14,7 @@ export function RoleGuard({ module, children }: Props) {
   const { loading, canAccess, roles, reload } = useUserRole();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-primary">
-        <Loader2 className="w-10 h-10 animate-spin" />
-      </div>
-    );
+    return null;
   }
 
   if (!canAccess(module)) {

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { createContext, createElement, ReactNode, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
@@ -45,7 +45,18 @@ async function fetchRoles(userId: string, attempt = 0): Promise<AppRole[]> {
   return (data ?? []).map((r: any) => r.role as AppRole);
 }
 
-export function useUserRole() {
+type UserRoleContextValue = {
+  roles: AppRole[];
+  loading: boolean;
+  isAdmin: boolean;
+  hasRole: (role: AppRole) => boolean;
+  canAccess: (module: ModuleKey) => boolean;
+  reload: () => Promise<void>;
+};
+
+const UserRoleContext = createContext<UserRoleContextValue | null>(null);
+
+export function UserRoleProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const sameUser = !!user && cachedUserId === user.id;
   const [roles, setRoles] = useState<AppRole[]>(sameUser && cachedRoles ? cachedRoles : []);
@@ -93,7 +104,7 @@ export function useUserRole() {
   const canAccess = (mod: ModuleKey) =>
     isAdmin || ACCESS[mod].some((r) => roles.includes(r));
 
-  return {
+  const value: UserRoleContextValue = {
     roles,
     loading: loading || authLoading,
     isAdmin,
@@ -101,4 +112,12 @@ export function useUserRole() {
     canAccess,
     reload: () => load(true),
   };
+
+  return createElement(UserRoleContext.Provider, { value }, children);
+}
+
+export function useUserRole() {
+  const context = useContext(UserRoleContext);
+  if (!context) throw new Error('useUserRole deve ser usado dentro de UserRoleProvider');
+  return context;
 }
