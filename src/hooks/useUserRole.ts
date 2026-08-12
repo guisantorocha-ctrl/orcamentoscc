@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, createElement, ReactNode, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
@@ -113,7 +113,7 @@ export function UserRoleProvider({ children }: { children: ReactNode }) {
     reload: () => load(true),
   };
 
-  return <UserRoleContext.Provider value={value}>{children}</UserRoleContext.Provider>;
+  return createElement(UserRoleContext.Provider, { value }, children);
 }
 
 export function useUserRole() {
