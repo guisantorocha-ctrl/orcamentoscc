@@ -145,35 +145,38 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 glass border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Link to="/">
               <Button variant="ghost" size="icon"><ArrowLeft className="w-4 h-4" /></Button>
             </Link>
-            <div>
-              <h1 className="text-lg font-black uppercase tracking-tight">Dashboard</h1>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Relatórios & Indicadores</p>
+            <div className="min-w-0">
+              <h1 className="text-lg font-black uppercase tracking-tight truncate">Dashboard</h1>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground truncate">Relatórios & Indicadores</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <NotificationsBell />
-            <div className="flex gap-1">
+            <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-secondary/70 border border-border">
               {([7, 30, 90] as Range[]).map(r => (
-                <Button
+                <button
                   key={r}
-                  size="sm"
-                  variant={range === r ? 'default' : 'ghost'}
                   onClick={() => setRange(r)}
+                  className={`px-3 h-8 rounded-md text-xs font-bold uppercase tracking-wider transition-colors ${
+                    range === r
+                      ? 'bg-primary text-primary-foreground shadow-[var(--shadow-glow)]'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
                 >
                   {r}d
-                </Button>
+                </button>
               ))}
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">
         {/* KPI cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard
@@ -182,6 +185,7 @@ export default function DashboardPage() {
             value={formatCurrency(stats.revenue)}
             hint={`Últimos ${range} dias`}
             accent="text-emerald-500"
+            tint="bg-emerald-500"
           />
           <StatCard
             icon={<TrendingUp className="w-4 h-4" />}
@@ -189,6 +193,7 @@ export default function DashboardPage() {
             value={formatCurrency(stats.pending)}
             hint="Faturas pendentes"
             accent="text-amber-500"
+            tint="bg-amber-500"
           />
           <StatCard
             icon={<AlertTriangle className="w-4 h-4" />}
@@ -196,6 +201,7 @@ export default function DashboardPage() {
             value={formatCurrency(stats.overdue)}
             hint={`${stats.overdueCount} vencida(s)`}
             accent="text-red-500"
+            tint="bg-red-500"
           />
           <StatCard
             icon={<FileText className="w-4 h-4" />}
@@ -203,50 +209,89 @@ export default function DashboardPage() {
             value={String(stats.activeContracts)}
             hint={`${stats.totalContracts} no total`}
             accent="text-primary"
+            tint="bg-primary"
+          />
+        </div>
+
+        {/* Mini stats strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <MiniStat icon={<Users className="w-4 h-4" />} label="Clientes" value={String(clientsCount)} />
+          <MiniStat icon={<Package className="w-4 h-4" />} label="Equipamentos" value={String(equipments.length)} />
+          <MiniStat icon={<ClipboardList className="w-4 h-4" />} label="Faturas" value={String(invoices.length)} />
+          <MiniStat
+            icon={<PackageCheck className="w-4 h-4" />}
+            label="Avarias"
+            value={formatCurrency(damageTotal)}
+            accent="text-red-500"
           />
         </div>
 
         {/* Charts row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card className="p-4 lg:col-span-2">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold uppercase tracking-wide">Faturamento por dia</h2>
-              <span className="text-[10px] text-muted-foreground">pago em cada dia</span>
-            </div>
-            <div className="h-64">
-              <ResponsiveContainer>
-                <BarChart data={revenueSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                  <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip
-                    contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', fontSize: 12 }}
-                    formatter={(v: any) => formatCurrency(Number(v))}
-                  />
-                  <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <Card className="card-equipment p-4 lg:col-span-2">
+            <SectionTitle title="Faturamento por dia" hint={`pago nos últimos ${range} dias`} />
+            <div className="h-56">
+              {revenueSeries.every(d => d.total === 0) ? (
+                <EmptyState icon={<DollarSign className="w-5 h-5" />} text="Nenhum pagamento registrado no período." />
+              ) : (
+                <ResponsiveContainer>
+                  <BarChart data={revenueSeries} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--primary-glow))" stopOpacity={1} />
+                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="2 6" stroke="hsl(var(--border))" vertical={false} />
+                    <XAxis
+                      dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd"
+                      tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))"
+                    />
+                    <YAxis
+                      tickLine={false} axisLine={false} width={56}
+                      tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))"
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'hsl(var(--primary) / 0.08)' }}
+                      contentStyle={{
+                        background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))',
+                        borderRadius: 10, fontSize: 12,
+                      }}
+                      labelStyle={{ color: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                      formatter={(v: any) => [formatCurrency(Number(v)), 'Recebido']}
+                    />
+                    <Bar dataKey="total" fill="url(#barFill)" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </Card>
 
-          <Card className="p-4">
-            <h2 className="text-sm font-bold uppercase tracking-wide mb-3">Faturas por status</h2>
-            <div className="h-64">
+          <Card className="card-equipment p-4">
+            <SectionTitle title="Faturas por status" />
+            <div className="h-56">
               {statusData.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-xs text-muted-foreground">
-                  Nenhuma fatura no período.
-                </div>
+                <EmptyState icon={<ClipboardList className="w-5 h-5" />} text="Nenhuma fatura no período." />
               ) : (
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={statusData} dataKey="value" nameKey="name" outerRadius={80} innerRadius={40}>
+                    <Pie
+                      data={statusData} dataKey="value" nameKey="name"
+                      outerRadius={78} innerRadius={48} paddingAngle={3} stroke="none"
+                    >
                       {statusData.map((e) => (
                         <Cell key={e.name} fill={STATUS_COLORS[e.name] || '#888'} />
                       ))}
                     </Pie>
-                    <Legend wrapperStyle={{ fontSize: 11, textTransform: 'capitalize' }} />
+                    <Legend
+                      iconType="circle" iconSize={8}
+                      wrapperStyle={{ fontSize: 11, textTransform: 'capitalize' }}
+                    />
                     <Tooltip
-                      contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', fontSize: 12 }}
+                      contentStyle={{
+                        background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))',
+                        borderRadius: 10, fontSize: 12,
+                      }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -255,67 +300,82 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Top + secondary */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card className="p-4 lg:col-span-2">
-            <h2 className="text-sm font-bold uppercase tracking-wide mb-3">Equipamentos mais locados</h2>
-            {topEquipments.length === 0 ? (
-              <div className="text-xs text-muted-foreground py-6 text-center">
-                Nenhum contrato registrado ainda.
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {topEquipments.map((e, i) => {
-                  const max = topEquipments[0].qty || 1;
-                  const pct = (e.qty / max) * 100;
-                  return (
-                    <div key={i} className="flex items-center gap-3 text-sm">
-                      <span className="w-5 text-xs font-bold text-muted-foreground">{i + 1}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between gap-2 mb-1">
-                          <span className="truncate font-medium">{e.name}</span>
-                          <span className="text-xs text-muted-foreground flex-shrink-0">
-                            {e.qty}× · {formatCurrency(e.revenue)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 bg-muted rounded overflow-hidden">
-                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                        </div>
+        {/* Top equipamentos */}
+        <Card className="card-equipment p-4">
+          <SectionTitle title="Equipamentos mais locados" hint="por quantidade em contratos" />
+          {topEquipments.length === 0 ? (
+            <div className="py-8">
+              <EmptyState icon={<Package className="w-5 h-5" />} text="Nenhum contrato registrado ainda." />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+              {topEquipments.map((e, i) => {
+                const max = topEquipments[0].qty || 1;
+                const pct = (e.qty / max) * 100;
+                return (
+                  <div key={i} className="flex items-center gap-3 text-sm">
+                    <span className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center text-[11px] font-black text-muted-foreground flex-shrink-0">
+                      {i + 1}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between gap-2 mb-1.5">
+                        <span className="truncate font-medium">{e.name}</span>
+                        <span className="text-xs text-muted-foreground flex-shrink-0 tabular-nums">
+                          {e.qty}× · {formatCurrency(e.revenue)}
+                        </span>
+                      </div>
+                      <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${pct}%`, background: 'var(--gradient-brand)' }}
+                        />
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-
-          <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
-            <MiniStat icon={<Users className="w-4 h-4" />} label="Clientes" value={String(clientsCount)} />
-            <MiniStat icon={<Package className="w-4 h-4" />} label="Equipamentos" value={String(equipments.length)} />
-            <MiniStat icon={<ClipboardList className="w-4 h-4" />} label="Faturas" value={String(invoices.length)} />
-            <MiniStat
-              icon={<PackageCheck className="w-4 h-4" />}
-              label="Avarias"
-              value={formatCurrency(damageTotal)}
-              accent="text-red-500"
-            />
-          </div>
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
       </main>
     </div>
   );
 }
 
-function StatCard({ icon, label, value, hint, accent }: {
-  icon: React.ReactNode; label: string; value: string; hint?: string; accent?: string;
+function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-2 mb-4">
+      <h2 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
+        <span className="w-1 h-4 rounded-full bg-primary inline-block" />
+        {title}
+      </h2>
+      {hint && <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{hint}</span>}
+    </div>
+  );
+}
+
+function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">
+      <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center opacity-70">{icon}</div>
+      <span className="text-xs">{text}</span>
+    </div>
+  );
+}
+
+function StatCard({ icon, label, value, hint, accent, tint }: {
+  icon: React.ReactNode; label: string; value: string; hint?: string; accent?: string; tint?: string;
 }) {
   return (
-    <Card className="p-4">
-      <div className={`flex items-center gap-2 text-xs uppercase font-bold tracking-wider ${accent || 'text-muted-foreground'}`}>
-        {icon}
-        <span>{label}</span>
+    <Card className="card-equipment relative overflow-hidden p-4">
+      <div className={`absolute inset-x-0 top-0 h-0.5 ${tint || 'bg-primary'} opacity-70`} />
+      <div className="flex items-center gap-2">
+        <div className={`w-8 h-8 rounded-lg bg-secondary flex items-center justify-center ${accent || 'text-primary'}`}>
+          {icon}
+        </div>
+        <span className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">{label}</span>
       </div>
-      <div className="mt-2 text-2xl font-black tracking-tight">{value}</div>
+      <div className="mt-3 text-2xl font-black tracking-tight tabular-nums">{value}</div>
       {hint && <div className="text-[10px] text-muted-foreground mt-1 uppercase tracking-wide">{hint}</div>}
     </Card>
   );
@@ -325,14 +385,15 @@ function MiniStat({ icon, label, value, accent }: {
   icon: React.ReactNode; label: string; value: string; accent?: string;
 }) {
   return (
-    <Card className="p-3 flex items-center gap-3">
-      <div className={`w-9 h-9 rounded-lg bg-muted flex items-center justify-center ${accent || 'text-primary'}`}>
+    <Card className="card-equipment p-3 flex items-center gap-3">
+      <div className={`w-9 h-9 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0 ${accent || 'text-primary'}`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">{label}</div>
-        <div className="text-base font-black truncate">{value}</div>
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
+        <div className="text-base font-black truncate tabular-nums">{value}</div>
       </div>
     </Card>
   );
 }
+
