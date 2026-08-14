@@ -215,138 +215,37 @@ export default function Index() {
         selectedCategory={categoryFilter}
         onSelectCategory={setCategoryFilter}
       />
-      {/* Header */}
-      <header className="sticky top-0 z-40 w-full glass border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <motion.div 
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="flex items-center gap-4 min-w-0"
-          >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
+      {/* Header — two-tier: actions on top, nav links below */}
+      <header className="sticky top-0 z-[70] w-full glass border-b border-white/5">
+        {/* Top bar: brand + actions */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: settings.logoUrl ? 'transparent' : 'var(--gradient-brand)' }}>
               {settings.logoUrl ? (
                 <img src={settings.logoUrl} alt="Logo" className="w-full h-full object-contain" />
               ) : (
                 <>
                   <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <Package className="w-6 h-6 text-primary-foreground relative z-10" />
+                  <Package className="w-5 h-5 text-primary-foreground relative z-10" />
                 </>
               )}
             </div>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-black leading-none tracking-tight text-foreground uppercase italic truncate">
-                {settings.storeName || "EquipLoca"}
-              </h1>
-              <div className="flex items-center gap-1.5 mt-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hidden sm:block">
-                  Painel Administrativo
-                </p>
-              </div>
-            </div>
-          </motion.div>
+            <h1 className="text-base sm:text-lg font-black leading-none tracking-tight text-foreground uppercase italic truncate">
+              {settings.storeName || "EquipLoca"}
+            </h1>
+          </div>
 
-          <motion.div 
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="flex items-center gap-1 sm:gap-2 flex-shrink-0"
-          >
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
             <Button
-              variant="secondary"
-              size="sm"
-              className="gap-2 hidden sm:flex bg-muted/50 border border-border/50 hover:border-primary/40 transition-all font-bold"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowImport(true)}
+              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="Importar Planilha"
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-              <span className="hidden md:inline">Planilha</span>
             </Button>
-            
-            {canAccess('clients') && (
-              <Link to="/clientes">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground relative group font-bold px-2 sm:px-3"
-                >
-                  <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
-                  <span className="hidden md:inline">Clientes</span>
-                  {clients.length > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black rounded-full min-w-[16px] h-[16px] flex items-center justify-center border-2 border-background shadow-lg">
-                      {clients.length}
-                    </span>
-                  )}
-                </Button>
-              </Link>
-            )}
-
-            {canAccess('quotes') && (
-              <Link to="/orcamentos">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-                >
-                  <ClipboardList className="w-4 h-4" />
-                  <span className="hidden md:inline">Orçamentos</span>
-                </Button>
-              </Link>
-            )}
-
-            {canAccess('returns') && (
-              <Link to="/devolucoes">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-                >
-                  <PackageCheck className="w-4 h-4" />
-                  <span className="hidden md:inline">Devoluções</span>
-                </Button>
-              </Link>
-            )}
-
-            {canAccess('finance') && (
-              <Link to="/financeiro">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-                >
-                  <DollarSign className="w-4 h-4" />
-                  <span className="hidden md:inline">Financeiro</span>
-                </Button>
-              </Link>
-            )}
-
-            {canAccess('dashboard') && (
-              <Link to="/dashboard">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  <span className="hidden md:inline">Dashboard</span>
-                </Button>
-              </Link>
-            )}
-
-            {isAdmin && (
-              <Link to="/usuarios">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hover:text-foreground font-bold px-2 sm:px-3"
-                  title="Usuários & Permissões"
-                >
-                  <UserCog className="w-4 h-4" />
-                  <span className="hidden lg:inline">Usuários</span>
-                </Button>
-              </Link>
-            )}
-
-
 
             <NotificationsBell />
 
@@ -355,10 +254,11 @@ export default function Index() {
               size="icon"
               onClick={() => setShowSettings(true)}
               className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              title="Configurações"
             >
               <Settings className="w-4 h-4" />
             </Button>
-            
+
             <Button
               variant="ghost"
               size="icon"
@@ -369,17 +269,76 @@ export default function Index() {
               <Link to="/conta"><LogOut className="w-4 h-4" /></Link>
             </Button>
 
-            <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block" />
+            <div className="w-px h-6 bg-border/50 mx-0.5 hidden sm:block" />
 
             <Button
               size="sm"
-              className="gap-2 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
+              className="gap-1.5 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
               onClick={() => { setEditEquipment(null); setShowForm(true); }}
             >
               <Plus className="w-4 h-4 stroke-[3px]" />
               <span className="hidden sm:inline">Novo Item</span>
             </Button>
-          </motion.div>
+          </div>
+        </div>
+
+        {/* Nav bar: module links */}
+        <div className="border-t border-white/5">
+          <nav className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 flex items-center gap-1 overflow-x-auto scrollbar-hide h-11">
+            {canAccess('clients') && (
+              <Link to="/clientes">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <Users className="w-4 h-4" />
+                  <span>Clientes</span>
+                  {clients.length > 0 && (
+                    <span className="bg-primary/15 text-primary text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
+                      {clients.length}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+            )}
+            {canAccess('quotes') && (
+              <Link to="/orcamentos">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <ClipboardList className="w-4 h-4" />
+                  <span>Orçamentos</span>
+                </Button>
+              </Link>
+            )}
+            {canAccess('returns') && (
+              <Link to="/devolucoes">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <PackageCheck className="w-4 h-4" />
+                  <span>Devoluções</span>
+                </Button>
+              </Link>
+            )}
+            {canAccess('finance') && (
+              <Link to="/financeiro">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <DollarSign className="w-4 h-4" />
+                  <span>Financeiro</span>
+                </Button>
+              </Link>
+            )}
+            {canAccess('dashboard') && (
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Dashboard</span>
+                </Button>
+              </Link>
+            )}
+            {isAdmin && (
+              <Link to="/usuarios">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <UserCog className="w-4 h-4" />
+                  <span>Usuários</span>
+                </Button>
+              </Link>
+            )}
+          </nav>
         </div>
       </header>
 
