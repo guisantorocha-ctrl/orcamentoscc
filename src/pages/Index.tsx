@@ -218,7 +218,7 @@ export default function Index() {
       {/* Header — two-tier: actions on top, nav links below */}
       <header className="sticky top-0 z-[70] w-full glass border-b border-white/5">
         {/* Top bar: brand + actions */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-2">
+        <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: settings.logoUrl ? 'transparent' : 'var(--gradient-brand)' }}>
@@ -284,7 +284,7 @@ export default function Index() {
 
         {/* Nav bar: module links */}
         <div className="border-t border-white/5">
-          <nav className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 flex items-center gap-1 overflow-x-auto scrollbar-hide h-11">
+          <nav className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 flex items-center gap-1 overflow-x-auto scrollbar-hide h-11">
             {canAccess('clients') && (
               <Link to="/clientes">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
@@ -343,7 +343,7 @@ export default function Index() {
       </header>
 
       {/* Toolbar */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-6 sm:pt-8 pb-4 space-y-6">
+      <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 pt-6 sm:pt-8 pb-4 space-y-6">
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -500,7 +500,7 @@ export default function Index() {
       </div>
 
       {/* Grid */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pb-32">
+      <main className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 pb-32">
         <AnimatePresence mode="popLayout">
           {filtered.length === 0 ? (
             <motion.div 
