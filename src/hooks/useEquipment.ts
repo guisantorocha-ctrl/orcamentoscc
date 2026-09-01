@@ -392,7 +392,7 @@ export function useEquipment() {
     }
   }, [settings, settingsId, user]);
 
-  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number }>) => {
+  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number }>) => {
     const promises = updates.map(u => {
       const pricePayload: Record<string, unknown> = {
         updated_at: new Date().toISOString(),
