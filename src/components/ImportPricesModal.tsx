@@ -30,7 +30,10 @@ interface ParsedRow {
   biweekly?: number;
   monthly?: number;
   sale?: number;
+  cost?: number;
+  stock?: number;
 }
+
 
 type ImportMode = 'rental' | 'sale' | 'mixed';
 
