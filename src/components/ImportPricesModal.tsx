@@ -18,7 +18,7 @@ interface ImportPricesModalProps {
   open: boolean;
   equipments: Equipment[];
   onClose: () => void;
-  onImport: (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number }>) => void;
+  onImport: (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number }>) => void;
   onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number }>) => Promise<{ ok: boolean; error?: string; count?: number } | void> | void;
 }
 
@@ -30,7 +30,10 @@ interface ParsedRow {
   biweekly?: number;
   monthly?: number;
   sale?: number;
+  cost?: number;
+  stock?: number;
 }
+
 
 type ImportMode = 'rental' | 'sale' | 'mixed';
 
@@ -57,9 +60,43 @@ function normalizeHeader(h: string): string {
 
 function parsePrice(raw: unknown): number | undefined {
   if (raw === null || raw === undefined || raw === '') return undefined;
-  const str = String(raw).replace(/[R$\s.]/g, '').replace(',', '.');
-  const val = parseFloat(str);
-  return (!isNaN(val) && val >= 0) ? val : undefined;
+  if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : undefined;
+  const text = String(raw).trim().replace(/[R$\s]/g, '');
+  const normalized = text.includes(',') ? text.replace(/\./g, '').replace(',', '.') : text;
+  const value = Number(normalized);
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+function parseCasaDoConstrutorReport(raw: unknown[][]): ParsedRow[] {
+  const result: ParsedRow[] = [];
+  const seen = new Set<string>();
+  const dataStart = raw.findIndex(row => {
+    const values = row || [];
+    return String(values[3] ?? '').trim() !== '' && String(values[6] ?? '').trim() !== '';
+  });
+
+  if (dataStart < 0) return result;
+
+  for (const row of raw.slice(dataStart)) {
+    const code = String(row[3] ?? '').trim();
+    const name = String(row[6] ?? '').trim();
+    if (!name && !code) continue;
+    if (/^(total|totais|soma)/i.test(name)) break;
+    if (!name || !code) continue;
+
+    const key = code || name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const sale = parsePrice(row[22]);
+    const stock = parsePrice(row[15]);
+    const cost = parsePrice(row[18]);
+    if (sale === undefined && stock === undefined && cost === undefined) continue;
+
+    result.push({ code, name, sale, stock, cost });
+  }
+
+  return result;
 }
 
 function parseRows(rows: Record<string, unknown>[]): ParsedRow[] {
@@ -156,8 +193,9 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
   const [error, setError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [mode, setMode] = useState<ImportMode>('rental');
+  const [detectedFormat, setDetectedFormat] = useState('');
 
-  const reset = () => { setParsed([]); setFileName(''); setError(''); };
+  const reset = () => { setParsed([]); setFileName(''); setError(''); setDetectedFormat(''); };
 
   const processFile = useCallback((file: File) => {
     setError('');
@@ -166,12 +204,13 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
 
     const ext = file.name.split('.').pop()?.toLowerCase();
 
-    const finish = (rows: ParsedRow[]) => {
+    const finish = (rows: ParsedRow[], format = '') => {
       if (!rows.length) {
         setError('Nenhum dado encontrado. Confira se há colunas: Codigo, Nome e valores de Locação (Diária/Semana/Quinzena/Mensal) ou Venda.');
         return;
       }
       setParsed(rows);
+      setDetectedFormat(format);
     };
 
     if (ext === 'csv') {
@@ -200,7 +239,12 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
           }
 
           if (headerRowIdx === -1) {
-            setError('Cabeçalho não encontrado. Use colunas: Codigo, Nome e valores (Diária/Semana/Quinzena/Mensal ou Venda).');
+            const reportRows = parseCasaDoConstrutorReport(raw);
+            if (reportRows.length) {
+              finish(reportRows, 'Relatório de preços e estoque — código na coluna D, descrição na coluna G e venda na coluna W');
+            } else {
+              setError('Cabeçalho não encontrado. Use o modelo da tela ou um relatório com código, descrição e valor de venda.');
+            }
             return;
           }
 
@@ -252,7 +296,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
     const updates = visibleRows
       .filter(row => findMatch(row, equipments))
       .map(row => {
-        const u: { name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number } = {
+        const u: { name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number } = {
           name: row.name,
           code: row.code,
         };
@@ -267,9 +311,10 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         if (mode !== 'rental' && row.sale !== undefined) {
           u.salePrice = row.sale;
         }
+        if (row.stock !== undefined) u.stock = row.stock;
         return u;
       })
-      .filter(u => u.prices || u.salePrice !== undefined);
+      .filter(u => u.prices || u.salePrice !== undefined || u.stock !== undefined);
 
     if (updates.length) onImport(updates);
 
@@ -346,7 +391,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
                 <Alert className="bg-emerald-500/5 border-emerald-500/30">
                   <Info className="w-4 h-4 text-emerald-400" />
                   <AlertDescription className="text-sm">
-                    <strong className="text-foreground">Importar preços de Venda.</strong> A planilha deve ter colunas: <code className="text-xs">Codigo</code>, <code className="text-xs">Nome</code> e uma coluna de <code className="text-xs">Venda</code> (ou Preço, Valor).
+                    <strong className="text-foreground">Importar preços de Venda.</strong> Esta tabela é independente da locação. Use <code className="text-xs">Codigo</code>, <code className="text-xs">Nome</code> e <code className="text-xs">Venda</code>; relatórios Casa do Construtor sem cabeçalho também são reconhecidos.
                   </AlertDescription>
                 </Alert>
               </TabsContent>
@@ -401,6 +446,13 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
             <Alert variant="destructive">
               <AlertCircle className="w-4 h-4" />
               <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          {detectedFormat && (
+            <Alert className="bg-primary/5 border-primary/30">
+              <Info className="w-4 h-4 text-primary" />
+              <AlertDescription className="text-sm">Formato reconhecido: {detectedFormat}. O campo <strong>Venda</strong> será aplicado somente como preço de venda; o estoque será atualizado nos itens encontrados.</AlertDescription>
             </Alert>
           )}
 
