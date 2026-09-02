@@ -11,6 +11,9 @@ export interface ImportedPriceRow {
   priceBiweeklyVal: number;
   priceMonthlyVal: number;
   priceSaleVal: number;
+  stockQuantity?: number;
+  costPrice?: number;
+  rowType: 'rental' | 'sale';
 }
 
 function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
