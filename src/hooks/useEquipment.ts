@@ -392,7 +392,7 @@ export function useEquipment() {
     }
   }, [settings, settingsId, user]);
 
-  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number }>) => {
+  const bulkUpdatePrices = useCallback(async (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number; itemType?: Equipment['itemType'] }>) => {
     const promises = updates.map(u => {
       const pricePayload: Record<string, unknown> = {
         updated_at: new Date().toISOString(),
@@ -402,6 +402,8 @@ export function useEquipment() {
       if (u.prices?.biweekly !== undefined) pricePayload.price_biweekly = u.prices.biweekly;
       if (u.prices?.monthly !== undefined) pricePayload.price_monthly = u.prices.monthly;
       if (u.salePrice !== undefined) pricePayload.sale_price = u.salePrice;
+      if (u.stock !== undefined) pricePayload.stock_quantity = Math.max(0, Math.floor(u.stock));
+      if (u.itemType !== undefined) pricePayload.item_type = u.itemType;
 
       // Only price fields? skip if nothing to update besides timestamp
       if (Object.keys(pricePayload).length === 1) return Promise.resolve({ error: null });
