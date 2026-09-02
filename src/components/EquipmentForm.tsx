@@ -86,10 +86,11 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
   const spreadsheetSuggestions = useMemo(() => {
     if (!form.name.trim() || isEdit || !importedPrices.length) return [];
     const q = form.name.toLowerCase().trim();
-    return importedPrices.filter(r =>
-      r.name.toLowerCase().includes(q) || (r.code && r.code.toLowerCase().includes(q))
-    ).slice(0, 8);
-  }, [form.name, importedPrices, isEdit]);
+    return importedPrices.filter(r => {
+      const matchesType = form.itemType === 'sale' ? r.rowType === 'sale' || r.rowType === 'mixed' : r.rowType === 'rental' || r.rowType === 'mixed';
+      return matchesType && (r.name.toLowerCase().includes(q) || (r.code && r.code.toLowerCase().includes(q)));
+    }).slice(0, 8);
+  }, [form.name, form.itemType, importedPrices, isEdit]);
 
   const catalogSuggestions = useMemo(() => {
     if (!form.name.trim() || isEdit || !existingEquipments.length) return [];
@@ -572,29 +573,29 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
           </div>
 
           <div className="space-y-4 pt-4 border-t border-white/5">
-            <div className="flex items-center justify-between gap-4">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
-                {form.itemType === 'sale' ? 'Preço de Venda (R$)' : 'Tabela de Preços de Locação (R$)'}
-              </Label>
-              <div className="flex bg-muted/40 border border-white/5 rounded-lg p-0.5">
-                {([
-                  { id: 'rental', label: 'Locação' },
-                  { id: 'sale', label: 'Venda' },
-                ] as { id: 'rental' | 'sale'; label: string }[]).map(opt => (
+            <div className="space-y-3">
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Tipo de cadastro</Label>
+                <p className="text-xs text-muted-foreground mt-1">Escolha uma tabela. Os valores de locação e venda ficam separados.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {([{ id: 'rental', label: 'Locação', description: 'Diária, semana, quinzena e mensal' }, { id: 'sale', label: 'Venda', description: 'Um único preço de venda' }] as const).map(opt => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setForm(f => ({ ...f, itemType: opt.id }))}
-                    className={`px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-md transition-all ${
-                      form.itemType === opt.id
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
+                    className={`text-left p-4 rounded-2xl border transition-all ${form.itemType === opt.id ? 'border-primary bg-primary/10 shadow-sm' : 'border-white/5 bg-muted/30 hover:border-primary/30'}`}
                   >
-                    {opt.label}
+                    <span className="block text-xs font-black uppercase tracking-widest">{opt.label}</span>
+                    <span className="block text-[10px] text-muted-foreground mt-1">{opt.description}</span>
                   </button>
                 ))}
               </div>
+            </div>
+            <div>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
+                {form.itemType === 'sale' ? 'Tabela de Preço de Venda (R$)' : 'Tabela de Preços de Locação (R$)'}
+              </Label>
             </div>
 
             {form.itemType === 'sale' ? (

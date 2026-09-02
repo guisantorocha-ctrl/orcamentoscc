@@ -18,8 +18,8 @@ interface ImportPricesModalProps {
   open: boolean;
   equipments: Equipment[];
   onClose: () => void;
-  onImport: (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number }>) => void;
-  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number }>) => Promise<{ ok: boolean; error?: string; count?: number } | void> | void;
+  onImport: (updates: Array<{ name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number; itemType?: Equipment['itemType'] }>) => void;
+  onSaveRows?: (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number; stock?: number; cost?: number; rowType?: 'rental' | 'sale' | 'mixed' }>) => Promise<{ ok: boolean; error?: string; count?: number } | void> | void;
 }
 
 interface ParsedRow {
@@ -296,9 +296,10 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
     const updates = visibleRows
       .filter(row => findMatch(row, equipments))
       .map(row => {
-        const u: { name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number } = {
+        const u: { name: string; code?: string; prices?: Partial<Equipment['prices']>; salePrice?: number; stock?: number; itemType?: Equipment['itemType'] } = {
           name: row.name,
           code: row.code,
+          itemType: mode === 'sale' ? 'sale' : mode === 'rental' ? 'rental' : undefined,
         };
         if (mode !== 'sale') {
           const prices: Partial<Equipment['prices']> = {};
@@ -323,7 +324,10 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
       const res = await onSaveRows(parsed.map(r => ({
         code: r.code, name: r.name,
         daily: r.daily, weekly: r.weekly, biweekly: r.biweekly, monthly: r.monthly,
-        sale: r.sale,
+        sale: r.sale, stock: r.stock, cost: r.cost,
+        rowType: (r.sale !== undefined && r.daily === undefined && r.weekly === undefined && r.biweekly === undefined && r.monthly === undefined)
+          ? 'sale' as const
+          : 'rental' as const,
       })));
       if (res && res.ok === false) {
         toast({ title: 'Erro ao salvar planilha', description: res.error || 'Não foi possível salvar.', variant: 'destructive' });

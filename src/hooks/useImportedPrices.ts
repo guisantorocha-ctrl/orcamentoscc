@@ -11,6 +11,9 @@ export interface ImportedPriceRow {
   priceBiweeklyVal: number;
   priceMonthlyVal: number;
   priceSaleVal: number;
+  stockQuantity?: number;
+  costPrice?: number;
+  rowType: 'rental' | 'sale';
 }
 
 function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
@@ -23,6 +26,9 @@ function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
     priceBiweeklyVal: Number(row.price_biweekly) || 0,
     priceMonthlyVal: Number(row.price_monthly) || 0,
     priceSaleVal: Number(row.price_sale) || 0,
+    stockQuantity: row.stock_quantity == null ? undefined : Number(row.stock_quantity),
+    costPrice: row.cost_price == null ? undefined : Number(row.cost_price),
+    rowType: row.row_type === 'sale' ? 'sale' : row.row_type === 'mixed' ? 'mixed' : 'rental',
   };
 }
 
@@ -54,6 +60,9 @@ export function useImportedPrices() {
       price_biweekly: r.biweekly ?? 0,
       price_monthly: r.monthly ?? 0,
       price_sale: r.sale ?? 0,
+      stock_quantity: r.stock ?? null,
+      cost_price: r.cost ?? null,
+      row_type: r.rowType ?? 'rental',
       user_id: user.id,
     }));
 
