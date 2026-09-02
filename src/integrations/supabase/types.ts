@@ -480,6 +480,7 @@ export type Database = {
       imported_price_rows: {
         Row: {
           code: string | null
+          cost_price: number | null
           created_at: string | null
           id: string
           name: string
@@ -488,10 +489,13 @@ export type Database = {
           price_monthly: number | null
           price_sale: number | null
           price_weekly: number | null
+          row_type: string
+          stock_quantity: number | null
           user_id: string
         }
         Insert: {
           code?: string | null
+          cost_price?: number | null
           created_at?: string | null
           id?: string
           name: string
@@ -500,10 +504,13 @@ export type Database = {
           price_monthly?: number | null
           price_sale?: number | null
           price_weekly?: number | null
+          row_type?: string
+          stock_quantity?: number | null
           user_id?: string
         }
         Update: {
           code?: string | null
+          cost_price?: number | null
           created_at?: string | null
           id?: string
           name?: string
@@ -512,6 +519,8 @@ export type Database = {
           price_monthly?: number | null
           price_sale?: number | null
           price_weekly?: number | null
+          row_type?: string
+          stock_quantity?: number | null
           user_id?: string
         }
         Relationships: []
