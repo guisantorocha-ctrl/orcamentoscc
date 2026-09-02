@@ -323,7 +323,10 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
       const res = await onSaveRows(parsed.map(r => ({
         code: r.code, name: r.name,
         daily: r.daily, weekly: r.weekly, biweekly: r.biweekly, monthly: r.monthly,
-        sale: r.sale,
+        sale: r.sale, stock: r.stock, cost: r.cost,
+        rowType: (r.sale !== undefined && r.daily === undefined && r.weekly === undefined && r.biweekly === undefined && r.monthly === undefined)
+          ? 'sale' as const
+          : 'rental' as const,
       })));
       if (res && res.ok === false) {
         toast({ title: 'Erro ao salvar planilha', description: res.error || 'Não foi possível salvar.', variant: 'destructive' });
