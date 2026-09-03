@@ -87,7 +87,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     if (!form.name.trim() || isEdit || !importedPrices.length) return [];
     const q = form.name.toLowerCase().trim();
     return importedPrices.filter(r => {
-      const matchesType = form.itemType === 'sale' ? r.rowType === 'sale' || r.rowType === 'mixed' : r.rowType === 'rental' || r.rowType === 'mixed';
+      const matchesType = form.itemType === 'sale'
+        ? (r.rowType === 'sale' || r.rowType === 'mixed') && r.priceSaleVal > 0
+        : (r.rowType === 'rental' || r.rowType === 'mixed');
       return matchesType && (r.name.toLowerCase().includes(q) || (r.code && r.code.toLowerCase().includes(q)));
     }).slice(0, 8);
   }, [form.name, form.itemType, importedPrices, isEdit]);
@@ -96,9 +98,10 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     if (!form.name.trim() || isEdit || !existingEquipments.length) return [];
     const q = form.name.toLowerCase().trim();
     return existingEquipments.filter(eq =>
-      eq.name.toLowerCase().includes(q) || (eq.code && eq.code.toLowerCase().includes(q))
+      (form.itemType === 'sale' ? eq.itemType === 'sale' : eq.itemType !== 'sale') &&
+      (eq.name.toLowerCase().includes(q) || (eq.code && eq.code.toLowerCase().includes(q)))
     ).slice(0, 8);
-  }, [form.name, existingEquipments, isEdit]);
+  }, [form.name, form.itemType, existingEquipments, isEdit]);
 
   const hasSuggestions = spreadsheetSuggestions.length > 0 || catalogSuggestions.length > 0;
 
@@ -112,7 +115,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       ...f,
       name: row.name,
       code: row.code || f.code,
-      prices: {
+      salePrice: f.itemType === 'sale' ? (row.priceSaleVal || f.salePrice) : f.salePrice,
+      stockQuantity: row.stockQuantity ?? f.stockQuantity,
+      prices: f.itemType === 'sale' ? f.prices : {
         daily: row.priceDailyVal || f.prices.daily,
         weekly: row.priceWeeklyVal || f.prices.weekly,
         biweekly: row.priceBiweeklyVal || f.prices.biweekly,
@@ -130,7 +135,8 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
       description: eq.description || f.description,
       category: eq.category || f.category,
       unit: eq.unit || f.unit,
-      prices: {
+      salePrice: f.itemType === 'sale' ? (eq.salePrice || f.salePrice) : f.salePrice,
+      prices: f.itemType === 'sale' ? f.prices : {
         daily: eq.prices.daily || f.prices.daily,
         weekly: eq.prices.weekly || f.prices.weekly,
         biweekly: eq.prices.biweekly || f.prices.biweekly,
@@ -220,7 +226,17 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
     e.preventDefault();
     if (!form.name.trim()) return;
     try {
-      await onSave({ ...form, code: form.code?.trim() || undefined, image: form.image ?? null });
+      const isSale = form.itemType === 'sale';
+      await onSave({
+        ...form,
+        code: form.code?.trim() || undefined,
+        image: form.image ?? null,
+        // Locação e Venda são tabelas separadas: zera o conjunto que não se aplica.
+        salePrice: isSale ? (form.salePrice ?? 0) : 0,
+        prices: isSale
+          ? { daily: 0, weekly: 0, biweekly: 0, monthly: 0 }
+          : form.prices,
+      });
       onClose();
       setForm(EMPTY_FORM);
     } catch (error) {
@@ -366,7 +382,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                             {row.code && <p className="text-[10px] text-muted-foreground font-mono mt-0.5 italic">{row.code}</p>}
                           </div>
                           <div className="text-[10px] font-black text-primary bg-primary/5 px-2 py-1 rounded-md border border-primary/10 whitespace-nowrap">
-                            R$ {row.priceDailyVal.toFixed(2)}
+                            {form.itemType === 'sale'
+                              ? `Venda R$ ${row.priceSaleVal.toFixed(2)}`
+                              : `Diária R$ ${row.priceDailyVal.toFixed(2)}`}
                           </div>
                         </button>
                       ))}
