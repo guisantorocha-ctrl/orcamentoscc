@@ -13,7 +13,7 @@ export interface ImportedPriceRow {
   priceSaleVal: number;
   stockQuantity?: number;
   costPrice?: number;
-  rowType: 'rental' | 'sale';
+  rowType: 'rental' | 'sale' | 'mixed';
 }
 
 function rowToImported(row: Record<string, unknown>): ImportedPriceRow {
@@ -48,7 +48,7 @@ export function useImportedPrices() {
     });
   }, [user]);
 
-  const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number }>) => {
+  const saveImportedRows = useCallback(async (rows: Array<{ code?: string; name: string; daily?: number; weekly?: number; biweekly?: number; monthly?: number; sale?: number; stock?: number; cost?: number; rowType?: 'rental' | 'sale' | 'mixed' }>) => {
     if (!user) return { ok: false as const, error: 'Usuário não autenticado' };
     if (!rows.length) return { ok: false as const, error: 'Nenhuma linha para salvar' };
 

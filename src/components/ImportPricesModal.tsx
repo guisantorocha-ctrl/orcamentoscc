@@ -325,9 +325,7 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
         code: r.code, name: r.name,
         daily: r.daily, weekly: r.weekly, biweekly: r.biweekly, monthly: r.monthly,
         sale: r.sale, stock: r.stock, cost: r.cost,
-        rowType: (r.sale !== undefined && r.daily === undefined && r.weekly === undefined && r.biweekly === undefined && r.monthly === undefined)
-          ? 'sale' as const
-          : 'rental' as const,
+        rowType: mode,
       })));
       if (res && res.ok === false) {
         toast({ title: 'Erro ao salvar planilha', description: res.error || 'Não foi possível salvar.', variant: 'destructive' });
@@ -511,7 +509,11 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
                           </>
                         )}
                         {mode !== 'rental' && (
-                          <th className="text-right px-3 py-2 font-semibold text-emerald-400">Venda</th>
+                          <>
+                            <th className="text-right px-3 py-2 font-semibold text-emerald-400">Venda</th>
+                            <th className="text-right px-3 py-2 font-semibold text-muted-foreground">Estoque</th>
+                            <th className="text-right px-3 py-2 font-semibold text-muted-foreground">Custo</th>
+                          </>
                         )}
                         <th className="text-center px-3 py-2 font-semibold">Match</th>
                       </tr>
@@ -533,9 +535,13 @@ export function ImportPricesModal({ open, equipments, onClose, onImport, onSaveR
                               </>
                             )}
                             {mode !== 'rental' && (
-                              <td className="px-3 py-2 text-right text-emerald-300 font-semibold">
-                                {row.sale !== undefined ? `R$ ${row.sale.toFixed(2)}` : '-'}
-                              </td>
+                              <>
+                                <td className="px-3 py-2 text-right text-emerald-300 font-semibold">
+                                  {row.sale !== undefined ? `R$ ${row.sale.toFixed(2)}` : '-'}
+                                </td>
+                                <td className="px-3 py-2 text-right text-muted-foreground">{row.stock !== undefined ? row.stock : '-'}</td>
+                                <td className="px-3 py-2 text-right text-muted-foreground">{row.cost !== undefined ? `R$ ${row.cost.toFixed(2)}` : '-'}</td>
+                              </>
                             )}
                             <td className="px-3 py-2 text-center">
                               {match ? (
