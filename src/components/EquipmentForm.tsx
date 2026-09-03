@@ -382,7 +382,9 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                             {row.code && <p className="text-[10px] text-muted-foreground font-mono mt-0.5 italic">{row.code}</p>}
                           </div>
                           <div className="text-[10px] font-black text-primary bg-primary/5 px-2 py-1 rounded-md border border-primary/10 whitespace-nowrap">
-                            R$ {row.priceDailyVal.toFixed(2)}
+                            {form.itemType === 'sale'
+                              ? `Venda R$ ${row.priceSaleVal.toFixed(2)}`
+                              : `Diária R$ ${row.priceDailyVal.toFixed(2)}`}
                           </div>
                         </button>
                       ))}
