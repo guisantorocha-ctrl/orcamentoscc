@@ -25,6 +25,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Toaster } from '@/components/ui/toaster';
+import { toast } from '@/hooks/use-toast';
 import { formatCurrency, cn } from '@/lib/utils';
 import {
   DndContext,
@@ -156,12 +157,30 @@ export default function Index() {
       if (editEquipment) {
         await updateEquipment(editEquipment.id, data);
       } else {
-        await addEquipment(data);
+        const created = await addEquipment(data);
+        if (!created) {
+          toast({
+            variant: 'destructive',
+            title: 'Não foi possível salvar',
+            description: 'O item não foi cadastrado. Tente novamente.',
+          });
+          return;
+        }
+        // Garante que o novo item fique visível (limpa busca/filtros que o esconderiam)
+        setSearch('');
+        setCategoryFilter(null);
+        setTypeFilter(created.itemType === 'sale' ? 'sale' : 'rental');
+        toast({ title: 'Item cadastrado', description: created.name });
       }
       setEditEquipment(null);
       setShowForm(false);
     } catch (error) {
       console.error("Error saving equipment:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao salvar',
+        description: 'Verifique os dados e tente novamente.',
+      });
     }
   };
 
