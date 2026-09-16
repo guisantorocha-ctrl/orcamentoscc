@@ -638,6 +638,29 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
 
             {form.itemType === 'sale' ? (
               <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 block">
+                    Forma de cobrança
+                  </Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {SALE_BILLING_UNITS.map(u => {
+                      const active = ((SALE_BILLING_UNITS.some(x => x.value === form.unit) ? form.unit : 'un')) === u.value;
+                      return (
+                        <button
+                          key={u.value}
+                          type="button"
+                          onClick={() => setForm(f => ({ ...f, unit: u.value }))}
+                          aria-pressed={active}
+                          className={`p-3 rounded-xl border text-left transition-all active:scale-95 ${active ? 'border-primary bg-primary/10 shadow-sm' : 'border-white/5 bg-muted/30 hover:border-primary/30'}`}
+                        >
+                          <div className={`text-sm font-black ${active ? 'text-primary' : 'text-foreground'}`}>{u.suffix}</div>
+                          <div className="text-[10px] font-bold text-muted-foreground/70 leading-tight">{u.label}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
                   <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
                     Venda por {(SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit) || 'un'}
@@ -658,7 +681,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground/70 font-medium">
-                  Altere a forma de cobrança no campo acima (unidade, milímetro, centímetro ou metro). O valor informado é o preço por essa medida.
+                  Ex.: escovas cobradas por centímetro de cerda, pedras diamantadas por milímetro.
                 </p>
               </div>
             ) : (
