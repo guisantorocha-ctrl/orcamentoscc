@@ -640,7 +640,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
               <div className="space-y-3">
                 <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
                   <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
-                    Venda por {SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit || 'un'}
+                    Venda por {(SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit) || 'un'}
                   </div>
                   <div className="flex items-baseline gap-2">
                     <Input
@@ -653,7 +653,7 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                       className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
                     />
                     <span className="text-xs font-black text-muted-foreground whitespace-nowrap">
-                      /{SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit || 'un'}
+                      /{(SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit) || 'un'}
                     </span>
                   </div>
                 </div>
