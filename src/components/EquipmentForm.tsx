@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Package, Sparkles, Loader2 } from 'lucide-react';
 import { Equipment, BgRemovalMethod } from '@/types/equipment';
-import { PRICE_PERIODS } from '@/types/equipment';
+import { PRICE_PERIODS, SALE_BILLING_UNITS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
