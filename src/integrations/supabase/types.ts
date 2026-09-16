@@ -872,6 +872,7 @@ export type Database = {
       }
       store_settings: {
         Row: {
+          apply_discount_to_sale: boolean
           bg_removal_method: string
           card_style: string
           created_at: string | null
@@ -890,6 +891,7 @@ export type Database = {
           whatsapp_number: string | null
         }
         Insert: {
+          apply_discount_to_sale?: boolean
           bg_removal_method?: string
           card_style?: string
           created_at?: string | null
@@ -908,6 +910,7 @@ export type Database = {
           whatsapp_number?: string | null
         }
         Update: {
+          apply_discount_to_sale?: boolean
           bg_removal_method?: string
           card_style?: string
           created_at?: string | null
