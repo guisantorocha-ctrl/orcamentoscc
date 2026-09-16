@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { Package, Sparkles, Loader2 } from 'lucide-react';
 import { Equipment, BgRemovalMethod } from '@/types/equipment';
-import { PRICE_PERIODS } from '@/types/equipment';
+import { PRICE_PERIODS, SALE_BILLING_UNITS } from '@/types/equipment';
 import { ImportedPriceRow } from '@/hooks/useImportedPrices';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -420,13 +420,27 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Unidade</Label>
-                  <Input
-                    value={form.unit}
-                    onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
-                    placeholder="un, m2..."
-                    className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
-                  />
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                    {form.itemType === 'sale' ? 'Forma de cobrança' : 'Unidade'}
+                  </Label>
+                  {form.itemType === 'sale' ? (
+                    <select
+                      value={SALE_BILLING_UNITS.some(u => u.value === form.unit) ? form.unit : 'un'}
+                      onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                      className="h-10 w-full bg-muted/40 border border-white/5 font-bold focus:ring-primary/20 rounded-xl px-3 text-sm"
+                    >
+                      {SALE_BILLING_UNITS.map(u => (
+                        <option key={u.value} value={u.value}>{u.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      value={form.unit}
+                      onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                      placeholder="un, m2..."
+                      className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -601,7 +615,13 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setForm(f => ({ ...f, itemType: opt.id }))}
+                    onClick={() => setForm(f => ({
+                      ...f,
+                      itemType: opt.id,
+                      unit: opt.id === 'sale'
+                        ? (SALE_BILLING_UNITS.some(u => u.value === f.unit) ? f.unit : 'un')
+                        : f.unit,
+                    }))}
                     className={`text-left p-4 rounded-2xl border transition-all ${form.itemType === opt.id ? 'border-primary bg-primary/10 shadow-sm' : 'border-white/5 bg-muted/30 hover:border-primary/30'}`}
                   >
                     <span className="block text-xs font-black uppercase tracking-widest">{opt.label}</span>
@@ -617,19 +637,29 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
             </div>
 
             {form.itemType === 'sale' ? (
-              <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
-                <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
-                  Venda
+              <div className="space-y-3">
+                <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
+                  <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
+                    Venda por {(SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit) || 'un'}
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.salePrice || ''}
+                      onChange={e => setForm(f => ({ ...f, salePrice: parseFloat(e.target.value.replace(',', '.')) || 0 }))}
+                      placeholder="0,00"
+                      className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
+                    />
+                    <span className="text-xs font-black text-muted-foreground whitespace-nowrap">
+                      /{(SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit) || 'un'}
+                    </span>
+                  </div>
                 </div>
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.salePrice || ''}
-                  onChange={e => setForm(f => ({ ...f, salePrice: parseFloat(e.target.value.replace(',', '.')) || 0 }))}
-                  placeholder="0,00"
-                  className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
-                />
+                <p className="text-[10px] text-muted-foreground/70 font-medium">
+                  Altere a forma de cobrança no campo acima (unidade, milímetro, centímetro ou metro). O valor informado é o preço por essa medida.
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
