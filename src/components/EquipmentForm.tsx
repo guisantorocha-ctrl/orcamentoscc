@@ -631,19 +631,29 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
             </div>
 
             {form.itemType === 'sale' ? (
-              <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
-                <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
-                  Venda
+              <div className="space-y-3">
+                <div className="p-4 bg-muted/30 rounded-2xl border border-white/5 max-w-xs">
+                  <div className="text-[9px] font-black uppercase tracking-widest inline-flex px-2 py-0.5 rounded-md bg-primary/15 text-primary mb-2">
+                    Venda por {SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit || 'un'}
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.salePrice || ''}
+                      onChange={e => setForm(f => ({ ...f, salePrice: parseFloat(e.target.value.replace(',', '.')) || 0 }))}
+                      placeholder="0,00"
+                      className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
+                    />
+                    <span className="text-xs font-black text-muted-foreground whitespace-nowrap">
+                      /{SALE_BILLING_UNITS.find(u => u.value === form.unit)?.suffix ?? form.unit || 'un'}
+                    </span>
+                  </div>
                 </div>
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={form.salePrice || ''}
-                  onChange={e => setForm(f => ({ ...f, salePrice: parseFloat(e.target.value.replace(',', '.')) || 0 }))}
-                  placeholder="0,00"
-                  className="h-10 bg-transparent border-0 font-black focus:ring-0 text-lg p-0"
-                />
+                <p className="text-[10px] text-muted-foreground/70 font-medium">
+                  Altere a forma de cobrança no campo acima (unidade, milímetro, centímetro ou metro). O valor informado é o preço por essa medida.
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
