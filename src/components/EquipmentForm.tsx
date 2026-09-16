@@ -615,7 +615,13 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setForm(f => ({ ...f, itemType: opt.id }))}
+                    onClick={() => setForm(f => ({
+                      ...f,
+                      itemType: opt.id,
+                      unit: opt.id === 'sale'
+                        ? (SALE_BILLING_UNITS.some(u => u.value === f.unit) ? f.unit : 'un')
+                        : f.unit,
+                    }))}
                     className={`text-left p-4 rounded-2xl border transition-all ${form.itemType === opt.id ? 'border-primary bg-primary/10 shadow-sm' : 'border-white/5 bg-muted/30 hover:border-primary/30'}`}
                   >
                     <span className="block text-xs font-black uppercase tracking-widest">{opt.label}</span>
