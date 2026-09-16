@@ -192,6 +192,16 @@ export const CLIENT_DOC_LABEL: Record<ClientDocType, string> = {
 };
 
 
+// Formas de cobrança disponíveis para itens de VENDA
+export const SALE_BILLING_UNITS = [
+  { value: 'un', label: 'Por unidade', suffix: 'un' },
+  { value: 'mm', label: 'Por milímetro', suffix: 'mm' },
+  { value: 'cm', label: 'Por centímetro', suffix: 'cm' },
+  { value: 'm', label: 'Por metro', suffix: 'm' },
+] as const;
+
+export type SaleBillingUnit = typeof SALE_BILLING_UNITS[number]['value'];
+
 export const PRICE_PERIODS = [
   { key: 'daily' as const, label: 'Diária', short: 'Diária', colorClass: 'price-tag-daily' },
   { key: 'weekly' as const, label: 'Semana', short: 'Semana', colorClass: 'price-tag-weekly' },
