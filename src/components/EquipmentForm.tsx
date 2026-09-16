@@ -420,13 +420,27 @@ export function EquipmentForm({ open, equipment, onClose, onSave, importedPrices
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Unidade</Label>
-                  <Input
-                    value={form.unit}
-                    onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
-                    placeholder="un, m2..."
-                    className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
-                  />
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                    {form.itemType === 'sale' ? 'Forma de cobrança' : 'Unidade'}
+                  </Label>
+                  {form.itemType === 'sale' ? (
+                    <select
+                      value={SALE_BILLING_UNITS.some(u => u.value === form.unit) ? form.unit : 'un'}
+                      onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                      className="h-10 w-full bg-muted/40 border border-white/5 font-bold focus:ring-primary/20 rounded-xl px-3 text-sm"
+                    >
+                      {SALE_BILLING_UNITS.map(u => (
+                        <option key={u.value} value={u.value}>{u.label}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      value={form.unit}
+                      onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
+                      placeholder="un, m2..."
+                      className="h-10 bg-muted/40 border-white/5 font-bold focus:ring-primary/20 rounded-xl"
+                    />
+                  )}
                 </div>
               </div>
 
