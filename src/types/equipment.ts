@@ -45,6 +45,7 @@ export interface StoreSettings {
   messageTemplate?: string;
   saleMessageTemplate?: string;
   globalDiscount?: number; // 0-100, applied to all equipment prices
+  applyDiscountToSale?: boolean; // when false (default), sale items never receive the global discount
   quoteTemplate?: string;
   saleQuoteTemplate?: string;
   themeColors?: ThemeColors;

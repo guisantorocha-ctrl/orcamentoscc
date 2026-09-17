@@ -215,14 +215,15 @@ export default function Index() {
 
   const quoteTotal = useMemo(
     () => quoteItems.reduce((sum, item) => {
-      const discount = settings.globalDiscount ?? 0;
-      const unitPrice = item.equipment.itemType === 'sale'
+      const isSale = item.equipment.itemType === 'sale';
+      const discount = isSale && !settings.applyDiscountToSale ? 0 : (settings.globalDiscount ?? 0);
+      const unitPrice = isSale
         ? (item.equipment.salePrice ?? 0)
         : item.equipment.prices[item.period];
       const discountedPrice = unitPrice * (1 - discount / 100);
       return sum + discountedPrice * item.qty;
     }, 0),
-    [quoteItems, settings.globalDiscount],
+    [quoteItems, settings.globalDiscount, settings.applyDiscountToSale],
   );
 
   const quoteEquipmentIds = useMemo(() => new Set(quoteItems.map(i => i.equipment.id)), [quoteItems]);
@@ -581,7 +582,11 @@ export default function Index() {
                       key={eq.id}
                       equipment={eq}
                       currency={settings.currency}
-                      globalDiscount={settings.globalDiscount ?? 0}
+                      globalDiscount={
+                        eq.itemType === 'sale' && !settings.applyDiscountToSale
+                          ? 0
+                          : (settings.globalDiscount ?? 0)
+                      }
                       onEdit={handleEdit}
                       onDelete={id => setDeleteId(id)}
                       onWhatsApp={setWhatsAppEq}

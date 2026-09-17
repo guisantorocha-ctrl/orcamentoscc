@@ -537,6 +537,22 @@ export function SettingsModal({ open, settings, onClose, onSave }: SettingsModal
                   Zerar Desconto Global
                 </Button>
               )}
+
+              <div className="flex items-start justify-between gap-4 p-5 bg-muted/20 rounded-2xl border border-white/5">
+                <div className="space-y-1 flex-1">
+                  <Label htmlFor="apply-discount-sale" className="text-[11px] font-black uppercase tracking-widest text-muted-foreground/80">
+                    Aplicar desconto em itens de venda
+                  </Label>
+                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                    Por padrão, o desconto vale apenas para locação. Ative para aplicar também nos itens de venda (ex.: escovas, pedras diamantadas).
+                  </p>
+                </div>
+                <Switch
+                  id="apply-discount-sale"
+                  checked={form.applyDiscountToSale ?? false}
+                  onCheckedChange={(checked) => setForm(f => ({ ...f, applyDiscountToSale: checked }))}
+                />
+              </div>
             </TabsContent>
 
             <TabsContent value="layout" className="space-y-6 mt-0">

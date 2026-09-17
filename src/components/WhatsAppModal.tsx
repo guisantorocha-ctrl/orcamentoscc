@@ -37,6 +37,9 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
     ? (settings.saleMessageTemplate || DEFAULT_SALE_MESSAGE_TEMPLATE)
     : (settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE);
 
+  // Itens de venda só recebem desconto se a opção estiver ativada nas configurações
+  if (isSale && !settings.applyDiscountToSale) discount = 0;
+
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
   const precosBlock = isSale
@@ -86,6 +89,9 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     if (open) setDiscount(settings.globalDiscount ?? 0);
   }, [open, settings.globalDiscount]);
 
+  const saleDiscountBlocked = !!equipment && equipment.itemType === "sale" && !settings.applyDiscountToSale;
+  const effectiveDiscount = saleDiscountBlocked ? 0 : discount;
+
   const message = useMemo(
     () => (equipment ? buildMessage(equipment, settings, discount) : ""),
     [equipment, settings, discount],
@@ -124,7 +130,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   // Copy all info: prices for all periods + description + image URL
   const handleCopyAll = async () => {
     if (!equipment) return;
-    const d = (p: number) => p * (1 - discount / 100);
+    const d = (p: number) => p * (1 - effectiveDiscount / 100);
     const isSale = equipment.itemType === "sale";
     const lines: string[] = [];
     lines.push(` *${equipment.name}*`);
@@ -134,7 +140,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       const original = equipment.salePrice ?? 0;
       const final = d(original);
       lines.push("🏷️ *VENDA*");
-      if (discount > 0) {
+      if (effectiveDiscount > 0) {
         lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*`);
       } else {
         lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*`);
@@ -144,7 +150,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       PRICE_PERIODS.forEach((p) => {
         const original = equipment.prices[p.key];
         const final = d(original);
-        if (discount > 0) {
+        if (effectiveDiscount > 0) {
           lines.push(
             `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
           );
@@ -238,7 +244,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     toast({ title: "Cliente adicionado e selecionado!" });
   };
 
-  const discountedPrice = (price: number) => price * (1 - discount / 100);
+  const discountedPrice = (price: number) => price * (1 - effectiveDiscount / 100);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -267,7 +273,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 {equipment.itemType === "sale" ? (
                   <span className="price-tag bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-semibold">
                     VENDA:{" "}
-                    {discount > 0 ? (
+                    {effectiveDiscount > 0 ? (
                       <>
                         <span className="line-through opacity-60">
                           {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
@@ -281,7 +287,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 ) : (
                   PRICE_PERIODS.map((p) => (
                     <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
-                      {discount > 0 ? (
+                      {effectiveDiscount > 0 ? (
                         <span>
                           <span className="line-through opacity-60">
                             {formatCurrency(equipment.prices[p.key], settings.currency)}
@@ -321,6 +327,11 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 <span className="text-[10px] text-muted-foreground">Padrão global: {settings.globalDiscount}%</span>
               )}
             </div>
+            {saleDiscountBlocked ? (
+              <p className="text-[11px] text-muted-foreground bg-muted/40 border border-border/50 rounded-md px-2 py-1.5">
+                Itens de venda não recebem desconto. Ative em Configurações → Desconto, se desejar.
+              </p>
+            ) : (
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -335,11 +346,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 className="bg-background border-border h-8 text-sm w-20 text-center font-mono"
               />
               <span className="text-sm font-semibold text-muted-foreground">%</span>
-              {discount > 0 && (
-                <span className="text-xs text-primary font-semibold ml-1">{discount}% de desconto aplicado</span>
+              {effectiveDiscount > 0 && (
+                <span className="text-xs text-primary font-semibold ml-1">{effectiveDiscount}% de desconto aplicado</span>
               )}
             </div>
-            {discount > 0 && (
+            )}
+            {effectiveDiscount > 0 && (
               <div className="space-y-1 pt-1 border-t border-border/50">
                 {equipment.itemType === "sale" ? (
                   <div className="flex items-center justify-between text-xs">

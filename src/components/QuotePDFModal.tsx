@@ -90,10 +90,13 @@ export function QuotePDFModal({
   const set = (key: keyof QuotePDFData, value: string | number) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const d = (price: number) => price * (1 - discount / 100);
+  // Itens de venda só recebem desconto quando a opção está ativa nas configurações
+  const discountForItem = (item: QuoteItem) =>
+    item.equipment.itemType === "sale" && !settings.applyDiscountToSale ? 0 : discount;
+  const d = (price: number, item?: QuoteItem) => price * (1 - (item ? discountForItem(item) : discount) / 100);
 
   const subtotalLocacao = items.reduce(
-    (sum, item) => sum + d(item.equipment.prices[item.period]) * item.qty,
+    (sum, item) => sum + d(item.equipment.prices[item.period], item) * item.qty,
     0
   );
   const totalGeral =
@@ -234,7 +237,7 @@ export function QuotePDFModal({
     const tableRows = items.map((item) => {
       const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
       const unitPrice = item.equipment.prices[item.period];
-      const discountedUnit = d(unitPrice);
+      const discountedUnit = d(unitPrice, item);
       const subtotal = discountedUnit * item.qty;
       return [
         String(item.qty),
@@ -310,7 +313,8 @@ export function QuotePDFModal({
     if (form.movingPartsCost > 0) {
       y = drawTotalLine("Partes móveis:", formatCurrency(form.movingPartsCost, currency), y);
     }
-    if (discount > 0) {
+    const anyDiscounted = items.some((item) => discountForItem(item) > 0);
+    if (anyDiscounted) {
       const originalTotal = items.reduce(
         (sum, item) => sum + item.equipment.prices[item.period] * item.qty,
         0
