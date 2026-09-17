@@ -37,6 +37,9 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
     ? (settings.saleMessageTemplate || DEFAULT_SALE_MESSAGE_TEMPLATE)
     : (settings.messageTemplate || DEFAULT_MESSAGE_TEMPLATE);
 
+  // Itens de venda só recebem desconto se a opção estiver ativada nas configurações
+  if (isSale && !settings.applyDiscountToSale) discount = 0;
+
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
   const precosBlock = isSale
@@ -85,6 +88,9 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   useEffect(() => {
     if (open) setDiscount(settings.globalDiscount ?? 0);
   }, [open, settings.globalDiscount]);
+
+  const saleDiscountBlocked = !!equipment && equipment.itemType === "sale" && !settings.applyDiscountToSale;
+  const effectiveDiscount = saleDiscountBlocked ? 0 : discount;
 
   const message = useMemo(
     () => (equipment ? buildMessage(equipment, settings, discount) : ""),
