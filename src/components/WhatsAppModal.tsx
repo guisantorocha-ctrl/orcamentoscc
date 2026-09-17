@@ -327,6 +327,11 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 <span className="text-[10px] text-muted-foreground">Padrão global: {settings.globalDiscount}%</span>
               )}
             </div>
+            {saleDiscountBlocked ? (
+              <p className="text-[11px] text-muted-foreground bg-muted/40 border border-border/50 rounded-md px-2 py-1.5">
+                Itens de venda não recebem desconto. Ative em Configurações → Desconto, se desejar.
+              </p>
+            ) : (
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -341,11 +346,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 className="bg-background border-border h-8 text-sm w-20 text-center font-mono"
               />
               <span className="text-sm font-semibold text-muted-foreground">%</span>
-              {discount > 0 && (
+              {effectiveDiscount > 0 && (
                 <span className="text-xs text-primary font-semibold ml-1">{effectiveDiscount}% de desconto aplicado</span>
               )}
             </div>
-            {discount > 0 && (
+            )}
+            {effectiveDiscount > 0 && (
               <div className="space-y-1 pt-1 border-t border-border/50">
                 {equipment.itemType === "sale" ? (
                   <div className="flex items-center justify-between text-xs">
