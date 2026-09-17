@@ -130,7 +130,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
   // Copy all info: prices for all periods + description + image URL
   const handleCopyAll = async () => {
     if (!equipment) return;
-    const d = (p: number) => p * (1 - discount / 100);
+    const d = (p: number) => p * (1 - effectiveDiscount / 100);
     const isSale = equipment.itemType === "sale";
     const lines: string[] = [];
     lines.push(` *${equipment.name}*`);
@@ -244,7 +244,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     toast({ title: "Cliente adicionado e selecionado!" });
   };
 
-  const discountedPrice = (price: number) => price * (1 - discount / 100);
+  const discountedPrice = (price: number) => price * (1 - effectiveDiscount / 100);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
