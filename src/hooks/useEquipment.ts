@@ -28,6 +28,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   whatsappNumber: '',
   currency: 'R$',
   globalDiscount: 0,
+  applyDiscountToSale: false,
   bgRemovalMethod: 'removebg',
   cardStyle: 'modern',
 };
@@ -41,6 +42,7 @@ function defaultSettingsRow(userId: string) {
     global_discount: DEFAULT_SETTINGS.globalDiscount ?? 0,
     bg_removal_method: DEFAULT_SETTINGS.bgRemovalMethod ?? 'removebg',
     card_style: DEFAULT_SETTINGS.cardStyle ?? 'modern',
+    apply_discount_to_sale: DEFAULT_SETTINGS.applyDiscountToSale ?? false,
   };
 }
 
@@ -102,6 +104,7 @@ function rowToSettings(row: Record<string, unknown>): StoreSettings {
     messageTemplate: (row.message_template as string) ?? undefined,
     saleMessageTemplate: (row.sale_message_template as string) ?? undefined,
     globalDiscount: Number.isFinite(discount) ? discount : 0,
+    applyDiscountToSale: (row.apply_discount_to_sale as boolean) ?? false,
     logoUrl: (row.logo_url as string) ?? undefined,
     quoteTemplate: (row.quote_template as string) ?? undefined,
     saleQuoteTemplate: (row.sale_quote_template as string) ?? undefined,
@@ -315,6 +318,7 @@ export function useEquipment() {
         message_template: merged.messageTemplate ?? null,
         sale_message_template: merged.saleMessageTemplate ?? null,
         global_discount: merged.globalDiscount ?? 0,
+        apply_discount_to_sale: merged.applyDiscountToSale ?? false,
         logo_url: merged.logoUrl ?? null,
         quote_template: merged.quoteTemplate ?? null,
         sale_quote_template: merged.saleQuoteTemplate ?? null,
