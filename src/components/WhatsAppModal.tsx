@@ -140,7 +140,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       const original = equipment.salePrice ?? 0;
       const final = d(original);
       lines.push("🏷️ *VENDA*");
-      if (discount > 0) {
+      if (effectiveDiscount > 0) {
         lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*`);
       } else {
         lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*`);
@@ -150,7 +150,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
       PRICE_PERIODS.forEach((p) => {
         const original = equipment.prices[p.key];
         const final = d(original);
-        if (discount > 0) {
+        if (effectiveDiscount > 0) {
           lines.push(
             `  ${p.label}: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}/${equipment.unit}*`,
           );
@@ -273,7 +273,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 {equipment.itemType === "sale" ? (
                   <span className="price-tag bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-semibold">
                     VENDA:{" "}
-                    {discount > 0 ? (
+                    {effectiveDiscount > 0 ? (
                       <>
                         <span className="line-through opacity-60">
                           {formatCurrency(equipment.salePrice ?? 0, settings.currency)}
@@ -287,7 +287,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
                 ) : (
                   PRICE_PERIODS.map((p) => (
                     <span key={p.key} className={`price-tag ${p.colorClass} text-[10px] px-1.5 py-0.5 rounded`}>
-                      {discount > 0 ? (
+                      {effectiveDiscount > 0 ? (
                         <span>
                           <span className="line-through opacity-60">
                             {formatCurrency(equipment.prices[p.key], settings.currency)}
@@ -342,7 +342,7 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
               />
               <span className="text-sm font-semibold text-muted-foreground">%</span>
               {discount > 0 && (
-                <span className="text-xs text-primary font-semibold ml-1">{discount}% de desconto aplicado</span>
+                <span className="text-xs text-primary font-semibold ml-1">{effectiveDiscount}% de desconto aplicado</span>
               )}
             </div>
             {discount > 0 && (
