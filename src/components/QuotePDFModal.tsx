@@ -313,7 +313,8 @@ export function QuotePDFModal({
     if (form.movingPartsCost > 0) {
       y = drawTotalLine("Partes móveis:", formatCurrency(form.movingPartsCost, currency), y);
     }
-    if (discount > 0) {
+    const anyDiscounted = items.some((item) => discountForItem(item) > 0);
+    if (anyDiscounted) {
       const originalTotal = items.reduce(
         (sum, item) => sum + item.equipment.prices[item.period] * item.qty,
         0
