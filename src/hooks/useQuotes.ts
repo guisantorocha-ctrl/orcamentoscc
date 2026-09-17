@@ -48,6 +48,7 @@ export interface SaveQuotePayload {
   client: Client | null;
   items: QuoteItem[];
   discountPercent: number;
+  applyDiscountToSale?: boolean;
   deliveryCost?: number;
   pickupCost?: number;
   movingPartsCost?: number;
@@ -87,8 +88,11 @@ export function useQuotes() {
 
   const saveQuote = useCallback(async (payload: SaveQuotePayload): Promise<QuoteRecord | null> => {
     if (!user) return null;
-    const d = (p: number) => p * (1 - (payload.discountPercent || 0) / 100);
-    const itemsTotal = payload.items.reduce((s, i) => s + d(unitPriceFor(i)) * i.qty, 0);
+    // Itens de venda só recebem desconto quando applyDiscountToSale está ativo
+    const pctFor = (i: QuoteItem) =>
+      i.equipment.itemType === 'sale' && !payload.applyDiscountToSale ? 0 : (payload.discountPercent || 0);
+    const d = (p: number, i: QuoteItem) => p * (1 - pctFor(i) / 100);
+    const itemsTotal = payload.items.reduce((s, i) => s + d(unitPriceFor(i), i) * i.qty, 0);
     const extras = (payload.deliveryCost || 0) + (payload.pickupCost || 0) + (payload.movingPartsCost || 0);
     const total = itemsTotal + extras;
 
@@ -130,7 +134,7 @@ export function useQuotes() {
         period: it.equipment.itemType === 'sale' ? 'venda' : it.period,
         qty: it.qty,
         unit_price: unit,
-        subtotal: d(unit) * it.qty,
+        subtotal: d(unit, it) * it.qty,
         sort_order: idx,
       };
     });

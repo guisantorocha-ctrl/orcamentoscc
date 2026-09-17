@@ -159,6 +159,7 @@ export function QuoteModal({
       client: selectedClient,
       items,
       discountPercent: discount,
+      applyDiscountToSale: settings.applyDiscountToSale ?? false,
       startDate: startDate || undefined,
       endDate: endDate || undefined,
     });
