@@ -385,7 +385,7 @@ export function QuoteModal({
 
                       {/* Subtotal + remove */}
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                        {discount > 0 && (
+                        {discountForItem(item) > 0 && (
                           <span className="text-[10px] line-through text-muted-foreground">
                             {formatCurrency(unitPrice * item.qty, settings.currency)}
                           </span>
@@ -446,7 +446,9 @@ export function QuoteModal({
                   />
                   <span className="text-sm font-semibold text-muted-foreground">%</span>
                   {discount > 0 && (
-                    <span className="text-xs text-primary font-semibold ml-1">{discount}% aplicado</span>
+                    <span className="text-xs text-primary font-semibold ml-1">
+                      {discount}% aplicado{settings.applyDiscountToSale ? "" : " (somente locação)"}
+                    </span>
                   )}
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-border/50">
