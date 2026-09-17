@@ -61,18 +61,21 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
   const template = allSale
     ? (settings.saleQuoteTemplate || DEFAULT_SALE_QUOTE_TEMPLATE)
     : (settings.quoteTemplate || DEFAULT_QUOTE_TEMPLATE);
-  const d = (price: number) => price * (1 - discount / 100);
+  // Itens de venda só recebem desconto se a opção estiver ativada nas configurações
+  const itemDiscount = (item: QuoteItem) =>
+    item.equipment.itemType === "sale" && !settings.applyDiscountToSale ? 0 : discount;
+  const dItem = (item: QuoteItem, price: number) => price * (1 - itemDiscount(item) / 100);
 
 
 
   const renderRental = (item: QuoteItem) => {
     const period = PRICE_PERIODS.find((p) => p.key === item.period)!;
-    const subtotal = d(item.equipment.prices[item.period]) * item.qty;
+    const subtotal = dItem(item, item.equipment.prices[item.period]) * item.qty;
     return `*${item.equipment.name}*\n ${period.label} × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
   };
 
   const renderSale = (item: QuoteItem) => {
-    const subtotal = d(item.equipment.salePrice ?? 0) * item.qty;
+    const subtotal = dItem(item, item.equipment.salePrice ?? 0) * item.qty;
     return `*${item.equipment.name}*\n Venda × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
   };
 
@@ -85,9 +88,10 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
   }
   const itensBlock = sections.join("\n\n━━━━━━━━━━━━━━\n\n");
 
-  const total = items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0);
+  const total = items.reduce((sum, item) => sum + dItem(item, itemUnitPrice(item)) * item.qty, 0);
 
-  const descontoLine = discount > 0 ? `🏷️ *${discount}% de desconto aplicado em todos os itens*` : "";
+  const anyDiscounted = items.some((item) => itemDiscount(item) > 0);
+  const descontoLine = anyDiscounted ? `🏷️ *${discount}% de desconto aplicado${settings.applyDiscountToSale ? " em todos os itens" : " nos itens de locação"}*` : "";
 
   return template
     .replace("{loja}", settings.storeName || "")
@@ -171,11 +175,15 @@ export function QuoteModal({
     if (open) setDiscount(settings.globalDiscount ?? 0);
   }, [open, settings.globalDiscount]);
 
+  // Itens de venda só recebem desconto se a opção estiver ativada nas configurações
+  const discountForItem = (item: QuoteItem) =>
+    item.equipment.itemType === "sale" && !settings.applyDiscountToSale ? 0 : discount;
   const d = (price: number) => price * (1 - discount / 100);
+  const dItem = (item: QuoteItem, price: number) => price * (1 - discountForItem(item) / 100);
 
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + d(itemUnitPrice(item)) * item.qty, 0),
-    [items, discount],
+    () => items.reduce((sum, item) => sum + dItem(item, itemUnitPrice(item)) * item.qty, 0),
+    [items, discount, settings.applyDiscountToSale],
   );
 
   const message = useMemo(() => buildQuoteMessage(items, settings, discount), [items, settings, discount]);
