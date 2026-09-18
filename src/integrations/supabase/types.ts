@@ -196,6 +196,7 @@ export type Database = {
         Row: {
           contract_id: string
           created_at: string
+          discount_percent: number
           equipment_id: string | null
           equipment_snapshot: Json | null
           id: string
@@ -208,6 +209,7 @@ export type Database = {
         Insert: {
           contract_id: string
           created_at?: string
+          discount_percent?: number
           equipment_id?: string | null
           equipment_snapshot?: Json | null
           id?: string
@@ -220,6 +222,7 @@ export type Database = {
         Update: {
           contract_id?: string
           created_at?: string
+          discount_percent?: number
           equipment_id?: string | null
           equipment_snapshot?: Json | null
           id?: string
@@ -248,58 +251,97 @@ export type Database = {
       }
       contracts: {
         Row: {
+          billing_period: string | null
           canceled_at: string | null
           client_id: string | null
           client_snapshot: Json | null
           created_at: string
           deleted_at: string | null
+          delivery_cost: number
+          discount_percent: number
           end_date: string | null
           finalized_at: string | null
           id: string
+          interest_rate: number
+          items_total: number
           number: string
           observations: string | null
+          payment_method: string | null
+          pickup_cost: number
           quote_id: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
           total: number | null
           updated_at: string
           user_id: string
+          work_address: string | null
+          work_contact: string | null
+          work_lat: number | null
+          work_lng: number | null
+          work_name: string | null
+          work_phone: string | null
         }
         Insert: {
+          billing_period?: string | null
           canceled_at?: string | null
           client_id?: string | null
           client_snapshot?: Json | null
           created_at?: string
           deleted_at?: string | null
+          delivery_cost?: number
+          discount_percent?: number
           end_date?: string | null
           finalized_at?: string | null
           id?: string
+          interest_rate?: number
+          items_total?: number
           number: string
           observations?: string | null
+          payment_method?: string | null
+          pickup_cost?: number
           quote_id?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
           updated_at?: string
           user_id?: string
+          work_address?: string | null
+          work_contact?: string | null
+          work_lat?: number | null
+          work_lng?: number | null
+          work_name?: string | null
+          work_phone?: string | null
         }
         Update: {
+          billing_period?: string | null
           canceled_at?: string | null
           client_id?: string | null
           client_snapshot?: Json | null
           created_at?: string
           deleted_at?: string | null
+          delivery_cost?: number
+          discount_percent?: number
           end_date?: string | null
           finalized_at?: string | null
           id?: string
+          interest_rate?: number
+          items_total?: number
           number?: string
           observations?: string | null
+          payment_method?: string | null
+          pickup_cost?: number
           quote_id?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
           updated_at?: string
           user_id?: string
+          work_address?: string | null
+          work_contact?: string | null
+          work_lat?: number | null
+          work_lng?: number | null
+          work_name?: string | null
+          work_phone?: string | null
         }
         Relationships: [
           {
