@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE } from "@/types/equipment";
+import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE, saleBillingPhrase } from "@/types/equipment";
 import { StoreSettings } from "@/types/equipment";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
