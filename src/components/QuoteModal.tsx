@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE, DEFAULT_SALE_QUOTE_TEMPLATE } from "@/types/equipment";
+import { QuoteItem, PRICE_PERIODS, Client, StoreSettings, DEFAULT_QUOTE_TEMPLATE, DEFAULT_SALE_QUOTE_TEMPLATE, saleBillingPhrase } from "@/types/equipment";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,7 @@ function buildQuoteMessage(items: QuoteItem[], settings: StoreSettings, discount
 
   const renderSale = (item: QuoteItem) => {
     const subtotal = dItem(item, item.equipment.salePrice ?? 0) * item.qty;
-    return `*${item.equipment.name}*\n Venda × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
+    return `*${item.equipment.name}*\n Venda (${saleBillingPhrase(item.equipment.unit)}) × ${item.qty} = *${formatCurrency(subtotal, settings.currency)}*`;
   };
 
   const sections: string[] = [];

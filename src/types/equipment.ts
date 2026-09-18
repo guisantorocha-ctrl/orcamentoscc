@@ -203,6 +203,20 @@ export const SALE_BILLING_UNITS = [
 
 export type SaleBillingUnit = typeof SALE_BILLING_UNITS[number]['value'];
 
+// Frase usada nas mensagens de WhatsApp para indicar a base de cobrança de um item de VENDA
+export function saleBillingPhrase(unit?: string): string {
+  switch ((unit ?? 'un').toLowerCase()) {
+    case 'mm':
+      return 'valor cobrado por milímetro';
+    case 'cm':
+      return 'valor cobrado por centímetro';
+    case 'm':
+      return 'valor cobrado por metro';
+    default:
+      return 'valor por unidade';
+  }
+}
+
 export const PRICE_PERIODS = [
   { key: 'daily' as const, label: 'Diária', short: 'Diária', colorClass: 'price-tag-daily' },
   { key: 'weekly' as const, label: 'Semana', short: 'Semana', colorClass: 'price-tag-weekly' },

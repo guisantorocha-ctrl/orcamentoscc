@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE } from "@/types/equipment";
+import { Equipment, PRICE_PERIODS, Client, DEFAULT_MESSAGE_TEMPLATE, DEFAULT_SALE_MESSAGE_TEMPLATE, saleBillingPhrase } from "@/types/equipment";
 import { StoreSettings } from "@/types/equipment";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,7 +43,7 @@ function buildMessage(equipment: Equipment, settings: StoreSettings, discount: n
   const finalPrice = (price: number) => price * (1 - discount / 100);
 
   const precosBlock = isSale
-    ? ` *Valor de venda: ${formatCurrency(finalPrice(equipment.salePrice ?? 0), settings.currency)}*`
+    ? ` *Valor de venda: ${formatCurrency(finalPrice(equipment.salePrice ?? 0), settings.currency)}*\n _(${saleBillingPhrase(equipment.unit)})_`
     : PRICE_PERIODS.map((p) => {
         const price = finalPrice(equipment.prices[p.key]);
         return ` *${p.label}: ${formatCurrency(price, settings.currency)}*`;
@@ -139,11 +139,12 @@ export function WhatsAppModal({ open, equipment, settings, clients, onClose, onA
     if (isSale) {
       const original = equipment.salePrice ?? 0;
       const final = d(original);
+      const billing = ` (${saleBillingPhrase(equipment.unit)})`;
       lines.push("🏷️ *VENDA*");
       if (effectiveDiscount > 0) {
-        lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*`);
+        lines.push(`  Valor: ~${formatCurrency(original, settings.currency)}~ *${formatCurrency(final, settings.currency)}*${billing}`);
       } else {
-        lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*`);
+        lines.push(`  Valor: *${formatCurrency(original, settings.currency)}*${billing}`);
       }
     } else {
       lines.push("💰 *Valores de Locação:*");
