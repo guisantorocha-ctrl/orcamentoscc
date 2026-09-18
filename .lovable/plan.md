@@ -1,40 +1,36 @@
-# Etapa 2 — Autenticação (Admin Único)
+# Emissão direta de contrato
 
-A base de auth já existe (`/login`, `useAuth`, rotas protegidas). Vamos consolidá-la como **admin único**, fechando cadastros públicos e adicionando os controles que faltam.
+Nova tela para emitir contrato para o cliente sem precisar criar orçamento antes, com endereço da obra no mapa, itens de locação e venda, período e descontos.
 
-## O que será feito
+## Botão no topo
 
-1. **Fechar cadastros públicos**
-   - Desabilitar signup no backend (apenas o admin existente entra).
-   - Remover a aba "Cadastre sua loja" da tela `/login`.
-   - Manter "Esqueci a senha" funcional.
+Na barra superior da tela principal (e no Dashboard) entra o botão **Emitir contrato**, levando para `/contratos/novo`.
 
-2. **Sistema de roles (preparado para o futuro)**
-   - Criar enum `app_role` (`admin`, `vendedor`, `financeiro`, `operacional`).
-   - Criar tabela `user_roles` (separada do profile, padrão seguro).
-   - Função `has_role()` SECURITY DEFINER para checagens em RLS.
-   - Atribuir automaticamente `admin` ao primeiro usuário (você).
-   - Hook `useUserRole()` no frontend para uso futuro nos módulos.
+## Tela "Emitir contrato"
 
-3. **Página de Perfil / Conta**
-   - Nova rota `/conta`: trocar senha, ver e-mail, sair.
-   - Botão "Sair" e atalho para `/conta` no header.
+Um fluxo em blocos, tudo na mesma página:
 
-4. **Página de Reset de Senha**
-   - Nova rota pública `/reset-password` (necessária para o fluxo "Esqueci a senha" funcionar de verdade).
+1. **Cliente** — buscar cliente já cadastrado ou cadastrar rapidamente (nome, telefone, CPF/CNPJ, endereço).
+2. **Obra / residência** — nome da obra, contato e telefone no local, endereço completo com busca por CEP e campo de busca de endereço no Google Maps; mapa interativo onde é possível arrastar o marcador para ajustar o ponto exato. As coordenadas ficam salvas e aparecem no contrato, igual ao modelo enviado.
+3. **Equipamentos** — busca no catálogo, com abas Locação e Venda. Para locação: quantidade e período (Diária, Semana, Quinzena, Mensal). Para venda: quantidade na forma de cobrança do item (unidade, mm, cm, m). Mostra o estoque disponível no período escolhido.
+4. **Descontos** — desconto em porcentagem por item, direto na linha, mais um desconto geral do contrato. O preço final aparece já com desconto aplicado.
+5. **Período e valores** — data de início e fim, período de cobrança, deslocamento de entrega e retirada, forma de pagamento, juros por atraso e observações. Resumo lateral com Subtotal locação, Total venda, deslocamentos e Total geral.
+6. **Emitir** — gera o contrato numerado (CTR-ANO-0000), reserva os itens e abre a visualização do contrato.
 
-5. **Proteção das tabelas existentes**
-   - Revisar RLS de `equipments`, `clients`, `store_settings`, `imported_price_rows`: hoje várias estão em modo público (sem auth). Vou trocá-las para exigir usuário autenticado, mantendo o comportamento atual de "admin único" (todos os dados pertencem ao admin logado).
+## Contrato gerado (modelo baseado no PDF enviado)
+
+Documento em duas vias (Via Loja e Via Cliente), com: cabeçalho da loja com logo, dados e horário; número do contrato, data e responsável; dados do cliente; quadro do endereço da obra com coordenadas; tabela de itens com código, descrição, valor unitário e total; bloco de totais; juros e correção monetária; cláusulas de recebimento e responsabilidade do locatário; observações e forma de pagamento; campos de assinatura do locatário e da locadora; e nota promissória no rodapé. Botões para imprimir/salvar em PDF e enviar por WhatsApp.
+
+Os textos fixos do contrato (cláusulas, juros, correção, avisos) ficam editáveis em Configurações, para cada loja ajustar ao seu negócio.
+
+## Lista de contratos
+
+Tela `/contratos` com os contratos emitidos, busca, filtros por situação (ativo, finalizado, cancelado) e acesso ao documento.
 
 ## Detalhes técnicos
 
-- Backend: `supabase.auth.admin` não é usado no client — uso a função `configure_auth` para `disable_signup: true`.
-- Migração SQL: enum + `user_roles` + grants + RLS + função `has_role` + trigger que insere `admin` no primeiro signup (caso precise recriar conta).
-- Frontend: editar `Login.tsx`, `App.tsx` (novas rotas), criar `AccountPage.tsx`, `ResetPasswordPage.tsx`, hook `useUserRole.ts`.
-- Sem mudanças visuais nos módulos atuais — só novos elementos no header.
-
-## Fora do escopo (próximas etapas)
-- Criar usuários adicionais com perfis distintos (vendedor/financeiro/operacional) — fica para quando você quiser sair do admin único.
-- Permissões granulares por módulo.
-
-Posso seguir?
+- Migração: adicionar em `contracts` os campos de obra (nome, contato, telefone, endereço, latitude, longitude), `discount_percent`, `delivery_cost`, `pickup_cost`, `payment_method`, `billing_period`, `interest_rate`, `observations`; em `contract_items`, `discount_percent`. GRANTs e RLS por `user_id` seguindo o padrão atual.
+- Novo hook `useContracts` (listar, criar contrato direto com itens, atualizar situação) reaproveitando a RPC `next_doc_number` com prefixo `CTR`.
+- Novos arquivos: `src/pages/ContractNewPage.tsx`, `src/pages/ContractsPage.tsx`, `src/components/ContractPDFModal.tsx`, `src/hooks/useContracts.ts`; rotas protegidas em `App.tsx` com `RoleGuard`.
+- Google Maps: conectar o conector Google Maps Platform; autocomplete e geocodificação por função de backend, mapa renderizado com a chave de navegador.
+- Disponibilidade dos itens via RPC `equipment_reserved_qty` já existente.
