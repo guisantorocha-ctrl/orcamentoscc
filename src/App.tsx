@@ -20,6 +20,8 @@ import UsersPage from "./pages/UsersPage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import ContractsPage from "./pages/ContractsPage.tsx";
+import ContractNewPage from "./pages/ContractNewPage.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -96,6 +98,16 @@ const App = () => (
           <Route path="/conta" element={
             <ProtectedRoute>
               <AccountPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/contratos" element={
+            <ProtectedRoute>
+              <RoleGuard module="quotes"><ContractsPage /></RoleGuard>
+            </ProtectedRoute>
+          } />
+          <Route path="/contratos/novo" element={
+            <ProtectedRoute>
+              <RoleGuard module="quotes"><ContractNewPage /></RoleGuard>
             </ProtectedRoute>
           } />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
