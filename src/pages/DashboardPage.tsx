@@ -156,6 +156,9 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link to="/contratos/novo">
+              <Button size="sm" className="gap-1 font-bold"><FileText className="w-4 h-4" /><span className="hidden sm:inline">Emitir contrato</span></Button>
+            </Link>
             <NotificationsBell />
             <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-secondary/70 border border-border">
               {([7, 30, 90] as Range[]).map(r => (

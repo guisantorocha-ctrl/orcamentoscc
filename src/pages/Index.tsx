@@ -326,6 +326,22 @@ export default function Index() {
                 </Button>
               </Link>
             )}
+            {canAccess('quotes') && (
+              <Link to="/contratos">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <ClipboardList className="w-4 h-4" />
+                  <span>Contratos</span>
+                </Button>
+              </Link>
+            )}
+            {canAccess('quotes') && (
+              <Link to="/contratos/novo">
+                <Button size="sm" className="gap-2 font-bold px-3 whitespace-nowrap">
+                  <ClipboardList className="w-4 h-4" />
+                  <span>Emitir contrato</span>
+                </Button>
+              </Link>
+            )}
             {canAccess('returns') && (
               <Link to="/devolucoes">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
