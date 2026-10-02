@@ -172,6 +172,7 @@ export function useQuotes() {
     if (!user) return null;
     const { data: numberData, error: numErr } = await supabase.rpc('next_doc_number', { _prefix: 'CTR' });
     if (numErr || !numberData) return null;
+    const qa = quote as any;
     const { data: contract, error } = await supabase
       .from('contracts')
       .insert({
@@ -180,9 +181,19 @@ export function useQuotes() {
         quote_id: quote.id,
         client_id: quote.client_id,
         client_snapshot: quote.client_snapshot,
+        work_name: qa.work_name ?? null,
+        work_address: qa.work_address ?? null,
+        work_contact: qa.work_contact ?? null,
+        work_phone: qa.work_phone ?? null,
         start_date: quote.start_date,
         end_date: quote.end_date,
+        payment_method: quote.payment_method,
+        discount_percent: Number(quote.discount_percent || 0),
+        delivery_cost: Number(quote.delivery_cost || 0),
+        pickup_cost: Number(quote.pickup_cost || 0) + Number(quote.moving_parts_cost || 0),
+        items_total: Number(quote.items_total || 0),
         total: quote.total,
+        observations: quote.observations,
         status: 'ativo',
       } as any)
       .select('*')
@@ -199,6 +210,9 @@ export function useQuotes() {
         period: it.period,
         qty: it.qty,
         unit_price: it.unit_price,
+        discount_percent: it.unit_price * it.qty > 0
+          ? Math.max(0, Math.round((1 - it.subtotal / (it.unit_price * it.qty)) * 10000) / 100)
+          : 0,
         subtotal: it.subtotal,
         sort_order: it.sort_order,
       }));

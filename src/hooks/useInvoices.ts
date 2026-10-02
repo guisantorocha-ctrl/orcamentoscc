@@ -19,6 +19,10 @@ export interface InvoiceRecord {
   payment_method: PaymentMethod | null;
   status: InvoiceStatus;
   notes: string | null;
+  boleto_line: string | null;
+  boleto_url: string | null;
+  period_start: string | null;
+  period_end: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -45,6 +49,10 @@ export interface CreateInvoicePayload {
   due_date?: string | null;
   payment_method?: PaymentMethod | null;
   notes?: string;
+  boleto_line?: string | null;
+  boleto_url?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
 }
 
 const client = supabase as any;
@@ -94,6 +102,10 @@ export function useInvoices() {
         due_date: payload.due_date ?? null,
         payment_method: payload.payment_method ?? null,
         notes: payload.notes ?? null,
+        boleto_line: payload.boleto_line ?? null,
+        boleto_url: payload.boleto_url ?? null,
+        period_start: payload.period_start ?? null,
+        period_end: payload.period_end ?? null,
         status: 'pendente',
         created_by: user?.id ?? null,
       })

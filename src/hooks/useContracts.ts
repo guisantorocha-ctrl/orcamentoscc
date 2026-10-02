@@ -28,6 +28,9 @@ export interface ContractRecord {
   total: number;
   observations: string | null;
   status: ContractStatus;
+  quote_id?: string | null;
+  renewal_count?: number;
+  finalized_at?: string | null;
   created_at: string;
 }
 
@@ -197,10 +200,32 @@ export function useContracts() {
     await load();
   }, [load]);
 
+  /** Estende o contrato pelo mesmo prazo original. Retorna o novo período e o valor da locação. */
+  const renewContract = useCallback(async (c: ContractRecord) => {
+    if (!c.start_date || !c.end_date) throw new Error('Contrato sem período definido.');
+    const start = new Date(c.start_date + 'T00:00:00');
+    const end = new Date(c.end_date + 'T00:00:00');
+    const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
+    const newStart = new Date(end.getTime() + 86400000);
+    const newEnd = new Date(end.getTime() + days * 86400000);
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const items = await getItems(c.id);
+    const rentalAmount = items
+      .filter(i => i.period !== 'venda')
+      .reduce((s, i) => s + Number(i.subtotal || 0), 0);
+    const { error } = await supabase
+      .from('contracts')
+      .update({ end_date: iso(newEnd), renewal_count: (c.renewal_count || 0) + 1 } as any)
+      .eq('id', c.id);
+    if (error) throw error;
+    await load();
+    return { periodStart: iso(newStart), periodEnd: iso(newEnd), rentalAmount };
+  }, [getItems, load]);
+
   const softDelete = useCallback(async (id: string) => {
     await supabase.from('contracts').update({ deleted_at: new Date().toISOString() } as any).eq('id', id);
     await load();
   }, [load]);
 
-  return { contracts, loading, createContract, getItems, updateStatus, softDelete, reload: load };
+  return { contracts, loading, createContract, getItems, updateStatus, renewContract, softDelete, reload: load };
 }
