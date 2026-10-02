@@ -269,6 +269,8 @@ export type Database = {
           payment_method: string | null
           pickup_cost: number
           quote_id: string | null
+          renewal_count: number
+          renewed_from: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
           total: number | null
@@ -300,6 +302,8 @@ export type Database = {
           payment_method?: string | null
           pickup_cost?: number
           quote_id?: string | null
+          renewal_count?: number
+          renewed_from?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
@@ -331,6 +335,8 @@ export type Database = {
           payment_method?: string | null
           pickup_cost?: number
           quote_id?: string | null
+          renewal_count?: number
+          renewed_from?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
@@ -570,6 +576,8 @@ export type Database = {
       invoices: {
         Row: {
           amount: number
+          boleto_line: string | null
+          boleto_url: string | null
           client_id: string | null
           client_snapshot: Json | null
           contract_id: string | null
@@ -582,12 +590,16 @@ export type Database = {
           notes: string | null
           paid_at: string | null
           payment_method: Database["public"]["Enums"]["payment_method"] | null
+          period_end: string | null
+          period_start: string | null
           quote_id: string | null
           status: Database["public"]["Enums"]["invoice_status"]
           updated_at: string
         }
         Insert: {
           amount?: number
+          boleto_line?: string | null
+          boleto_url?: string | null
           client_id?: string | null
           client_snapshot?: Json | null
           contract_id?: string | null
@@ -600,12 +612,16 @@ export type Database = {
           notes?: string | null
           paid_at?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          period_end?: string | null
+          period_start?: string | null
           quote_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           updated_at?: string
         }
         Update: {
           amount?: number
+          boleto_line?: string | null
+          boleto_url?: string | null
           client_id?: string | null
           client_snapshot?: Json | null
           contract_id?: string | null
@@ -618,6 +634,8 @@ export type Database = {
           notes?: string | null
           paid_at?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          period_end?: string | null
+          period_start?: string | null
           quote_id?: string | null
           status?: Database["public"]["Enums"]["invoice_status"]
           updated_at?: string

@@ -1,0 +1,2 @@
+ALTER TABLE public.contracts ADD COLUMN IF NOT EXISTS renewed_from uuid, ADD COLUMN IF NOT EXISTS renewal_count integer NOT NULL DEFAULT 0;
+ALTER TABLE public.invoices ADD COLUMN IF NOT EXISTS boleto_line text, ADD COLUMN IF NOT EXISTS boleto_url text, ADD COLUMN IF NOT EXISTS period_start date, ADD COLUMN IF NOT EXISTS period_end date;
