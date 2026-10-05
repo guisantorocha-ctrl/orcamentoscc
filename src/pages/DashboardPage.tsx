@@ -18,6 +18,7 @@ import {
 import { subDays, format, startOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { NotificationsBell } from '@/components/NotificationsBell';
+import { ContractsDueCard } from '@/components/ContractsDueCard';
 
 type Range = 7 | 30 | 90;
 
@@ -180,6 +181,7 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-4">
+        <ContractsDueCard />
         {/* KPI cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuotes, QuoteStatus, QuoteRecord } from '@/hooks/useQuotes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +40,7 @@ const STATUS_FILTERS: (QuoteStatus | 'all')[] = ['all', 'rascunho', 'enviado', '
 export default function QuotesPage() {
   const { quotes, loading, updateStatus, softDelete, generateContract } = useQuotes();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<QuoteStatus | 'all'>('all');
   const [toDelete, setToDelete] = useState<QuoteRecord | null>(null);
@@ -64,6 +65,7 @@ export default function QuotesPage() {
     const c = await generateContract(q);
     if (c) {
       toast({ title: 'Contrato gerado', description: `Número ${(c as any).number}` });
+      navigate(`/contratos/${(c as any).id}`);
     } else {
       toast({ title: 'Erro ao gerar contrato', variant: 'destructive' });
     }
