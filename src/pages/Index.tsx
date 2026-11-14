@@ -50,6 +50,8 @@ const SettingsModal = lazy(() => import('@/components/SettingsModal').then(m => 
 const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({ default: m.ClientsModal })));
 const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
 import { NotificationsBell } from '@/components/NotificationsBell';
+import { WhatsAppInboxPanel } from '@/components/whatsapp/WhatsAppInboxPanel';
+import { MessageCircle } from 'lucide-react';
 
 const mainPageState = {
   search: '',
@@ -70,6 +72,7 @@ export default function Index() {
   const { clients, addClient, updateClient, deleteClient } = useClients();
   const { importedRows, saveImportedRows } = useImportedPrices();
 
+  const [showInbox, setShowInbox] = useState(false);
   const [search, setSearch] = useState(mainPageState.search);
   const [categoryFilter, setCategoryFilter] = useState(mainPageState.categoryFilter);
   const [typeFilter, setTypeFilter] = useState<'all' | 'rental' | 'sale'>(mainPageState.typeFilter);
@@ -266,6 +269,11 @@ export default function Index() {
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
             </Button>
+
+            <Button variant="ghost" size="icon" onClick={() => setShowInbox(true)} title="Atendimento WhatsApp" className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+              <MessageCircle className="w-4 h-4 text-primary" />
+            </Button>
+            <WhatsAppInboxPanel open={showInbox} onOpenChange={setShowInbox} equipments={equipments} clients={clients} />
 
             <NotificationsBell />
 

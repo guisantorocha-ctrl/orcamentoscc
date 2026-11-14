@@ -1011,6 +1011,95 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_conversations: {
+        Row: {
+          client_id: string | null
+          contact_name: string
+          created_at: string
+          id: string
+          last_message_at: string
+          last_message_preview: string | null
+          owner_id: string
+          phone: string
+          unread_count: number
+        }
+        Insert: {
+          client_id?: string | null
+          contact_name?: string
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string | null
+          owner_id?: string
+          phone: string
+          unread_count?: number
+        }
+        Update: {
+          client_id?: string | null
+          contact_name?: string
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          last_message_preview?: string | null
+          owner_id?: string
+          phone?: string
+          unread_count?: number
+        }
+        Relationships: []
+      }
+      whatsapp_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          direction: string
+          equipment_id: string | null
+          error: string | null
+          id: string
+          kind: string
+          media_url: string | null
+          owner_id: string
+          status: string
+          wa_message_id: string | null
+        }
+        Insert: {
+          body?: string
+          conversation_id: string
+          created_at?: string
+          direction?: string
+          equipment_id?: string | null
+          error?: string | null
+          id?: string
+          kind?: string
+          media_url?: string | null
+          owner_id?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          direction?: string
+          equipment_id?: string | null
+          error?: string | null
+          id?: string
+          kind?: string
+          media_url?: string | null
+          owner_id?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
