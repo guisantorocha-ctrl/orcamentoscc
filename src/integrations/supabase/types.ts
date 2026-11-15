@@ -366,6 +366,121 @@ export type Database = {
           },
         ]
       }
+      crm_interactions: {
+        Row: {
+          created_at: string
+          id: string
+          lead_id: string
+          next_contact_at: string | null
+          summary: string
+          type: Database["public"]["Enums"]["interaction_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lead_id: string
+          next_contact_at?: string | null
+          summary: string
+          type: Database["public"]["Enums"]["interaction_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lead_id?: string
+          next_contact_at?: string | null
+          summary?: string
+          type?: Database["public"]["Enums"]["interaction_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_interactions_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_leads: {
+        Row: {
+          address: string | null
+          city: string | null
+          company_name: string
+          contact_name: string | null
+          converted_client_id: string | null
+          created_at: string
+          email: string | null
+          id: string
+          last_contact_at: string | null
+          lat: number | null
+          lng: number | null
+          neighborhood: string | null
+          next_contact_at: string | null
+          notes: string | null
+          phone: string | null
+          segment: Database["public"]["Enums"]["lead_segment"]
+          status: Database["public"]["Enums"]["lead_status"]
+          unit: Database["public"]["Enums"]["store_unit"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          company_name: string
+          contact_name?: string | null
+          converted_client_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          last_contact_at?: string | null
+          lat?: number | null
+          lng?: number | null
+          neighborhood?: string | null
+          next_contact_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          segment?: Database["public"]["Enums"]["lead_segment"]
+          status?: Database["public"]["Enums"]["lead_status"]
+          unit: Database["public"]["Enums"]["store_unit"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          company_name?: string
+          contact_name?: string | null
+          converted_client_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          last_contact_at?: string | null
+          lat?: number | null
+          lng?: number | null
+          neighborhood?: string | null
+          next_contact_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          segment?: Database["public"]["Enums"]["lead_segment"]
+          status?: Database["public"]["Enums"]["lead_status"]
+          unit?: Database["public"]["Enums"]["store_unit"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_converted_client_id_fkey"
+            columns: ["converted_client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       damage_charges: {
         Row: {
           amount: number
@@ -1144,7 +1259,21 @@ export type Database = {
     Enums: {
       app_role: "admin" | "vendedor" | "financeiro" | "operacional"
       contract_status: "ativo" | "finalizado" | "cancelado"
+      interaction_type: "ligacao" | "whatsapp" | "visita" | "email" | "outro"
       invoice_status: "pendente" | "pago" | "vencido" | "cancelado"
+      lead_segment:
+        | "construtora"
+        | "condominio"
+        | "imobiliaria"
+        | "industria"
+        | "prefeitura"
+        | "outro"
+      lead_status:
+        | "novo"
+        | "em_prospeccao"
+        | "orcamento_enviado"
+        | "convertido"
+        | "perdido"
       payment_method:
         | "pix"
         | "boleto"
@@ -1164,6 +1293,12 @@ export type Database = {
         | "avaria_grave"
         | "extraviado"
       return_status: "parcial" | "total" | "cancelada"
+      store_unit:
+        | "pontal_do_parana"
+        | "paranagua"
+        | "matinhos"
+        | "guaratuba"
+        | "morretes"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1293,7 +1428,23 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "vendedor", "financeiro", "operacional"],
       contract_status: ["ativo", "finalizado", "cancelado"],
+      interaction_type: ["ligacao", "whatsapp", "visita", "email", "outro"],
       invoice_status: ["pendente", "pago", "vencido", "cancelado"],
+      lead_segment: [
+        "construtora",
+        "condominio",
+        "imobiliaria",
+        "industria",
+        "prefeitura",
+        "outro",
+      ],
+      lead_status: [
+        "novo",
+        "em_prospeccao",
+        "orcamento_enviado",
+        "convertido",
+        "perdido",
+      ],
       payment_method: [
         "pix",
         "boleto",
@@ -1310,6 +1461,13 @@ export const Constants = {
         "extraviado",
       ],
       return_status: ["parcial", "total", "cancelada"],
+      store_unit: [
+        "pontal_do_parana",
+        "paranagua",
+        "matinhos",
+        "guaratuba",
+        "morretes",
+      ],
     },
   },
 } as const
