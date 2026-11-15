@@ -326,6 +326,14 @@ export default function Index() {
                 </Button>
               </Link>
             )}
+            {canAccess('crm') && (
+              <Link to="/crm">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <Target className="w-4 h-4" />
+                  <span>CRM</span>
+                </Button>
+              </Link>
+            )}
             {canAccess('quotes') && (
               <Link to="/orcamentos">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
