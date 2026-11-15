@@ -11,6 +11,7 @@ export type ModuleKey =
   | 'returns'
   | 'finance'
   | 'dashboard'
+  | 'crm'
   | 'users';
 
 // Access matrix: admin sees everything; other roles are scoped to their area.
@@ -21,6 +22,7 @@ const ACCESS: Record<ModuleKey, AppRole[]> = {
   returns:   ['admin', 'operacional'],
   finance:   ['admin', 'financeiro'],
   dashboard: ['admin', 'financeiro'],
+  crm:       ['admin', 'vendedor'],
   users:     ['admin'],
 };
 

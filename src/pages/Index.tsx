@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3, UserCog
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3, UserCog, Target
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -323,6 +323,14 @@ export default function Index() {
                       {clients.length}
                     </span>
                   )}
+                </Button>
+              </Link>
+            )}
+            {canAccess('crm') && (
+              <Link to="/crm">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <Target className="w-4 h-4" />
+                  <span>CRM</span>
                 </Button>
               </Link>
             )}
