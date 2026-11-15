@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Plus, Search, FileSpreadsheet, Settings, Package, Users, ClipboardList, GripVertical, Filter, Loader2, Sparkles,
-  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3, UserCog
+  LayoutGrid, List, Grid3X3, LogOut, ShoppingCart, Tag, Layers, PackageCheck, DollarSign, BarChart3, UserCog, Target
 } from 'lucide-react';
 import {
   AlertDialog,
