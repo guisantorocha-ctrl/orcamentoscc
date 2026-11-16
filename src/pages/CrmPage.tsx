@@ -24,6 +24,7 @@ import {
   MessageCircle, CalendarClock, Building2, History, Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CrmLeadsMap } from '@/components/crm/CrmLeadsMap';
 
 const STATUS_COLOR: Record<LeadStatus, string> = {
   novo: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
@@ -92,6 +93,7 @@ export default function CrmPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useState<'list' | 'map'>('list');
 
   const detailLead = leads.find(l => l.id === detailId) ?? null;
 
@@ -223,8 +225,18 @@ export default function CrmPage() {
           </Select>
         </div>
 
+        <div className="inline-flex rounded-lg border border-border p-1 bg-card">
+          {(['list', 'map'] as const).map(v => (
+            <Button key={v} size="sm" variant={view === v ? 'default' : 'ghost'} className="font-bold" onClick={() => setView(v)}>
+              {v === 'list' ? 'Lista' : 'Mapa'}
+            </Button>
+          ))}
+        </div>
+
         {/* Lead list */}
-        {!isLoaded ? (
+        {view === 'map' && isLoaded ? (
+          <CrmLeadsMap leads={filtered} onOpen={setDetailId} />
+        ) : !isLoaded ? (
           <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
