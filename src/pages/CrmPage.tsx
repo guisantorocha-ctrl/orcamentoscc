@@ -16,7 +16,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Toaster } from '@/components/ui/toaster';
 import { WorkLocationPicker } from '@/components/WorkLocationPicker';
 import { NotificationsBell } from '@/components/NotificationsBell';
 import {
@@ -25,6 +24,9 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CrmLeadsMap } from '@/components/crm/CrmLeadsMap';
+import { CrmPipeline } from '@/components/crm/CrmPipeline';
+import { CrmAgenda } from '@/components/crm/CrmAgenda';
+import { OFFICIAL_STAGES, isOverdue, pipelineStatus, validContact } from '@/lib/crmFlow';
 
 const STATUS_COLOR: Record<LeadStatus, string> = {
   novo: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
@@ -32,6 +34,12 @@ const STATUS_COLOR: Record<LeadStatus, string> = {
   orcamento_enviado: 'bg-violet-500/10 text-violet-400 border-violet-500/30',
   convertido: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
   perdido: 'bg-destructive/10 text-destructive border-destructive/30',
+  primeiro_contato_pendente: 'bg-secondary text-secondary-foreground border-border',
+  primeiro_contato_realizado: 'bg-secondary text-secondary-foreground border-border',
+  qualificado: 'bg-primary/10 text-primary border-primary/30',
+  em_negociacao: 'bg-primary/10 text-primary border-primary/30',
+  aguardando_retorno: 'bg-secondary text-secondary-foreground border-border',
+  inativo: 'bg-muted text-muted-foreground border-border',
 };
 
 interface FormState {
@@ -81,7 +89,7 @@ function waLink(phone?: string) {
 
 export default function CrmPage() {
   const { toast } = useToast();
-  const { leads, isLoaded, addLead, updateLead, deleteLead } = useCrmLeads();
+  const { leads, isLoaded, addLead, updateLead, deleteLead, refreshLeads } = useCrmLeads();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | LeadStatus>('all');
@@ -93,12 +101,12 @@ export default function CrmPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
-  const [view, setView] = useState<'list' | 'map'>('list');
+  const [view, setView] = useState<'list' | 'map' | 'pipeline' | 'agenda'>('list');
 
   const detailLead = leads.find(l => l.id === detailId) ?? null;
 
   const filtered = useMemo(() => leads.filter(l => {
-    if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+    if (statusFilter !== 'all' && pipelineStatus(l.status) !== statusFilter) return false;
     if (unitFilter !== 'all' && l.unit !== unitFilter) return false;
     if (segmentFilter !== 'all' && l.segment !== segmentFilter) return false;
     if (!search) return true;
@@ -108,15 +116,23 @@ export default function CrmPage() {
   }), [leads, search, statusFilter, unitFilter, segmentFilter]);
 
   const counts = useMemo(() => {
-    const c: Record<LeadStatus, number> = {
-      novo: 0, em_prospeccao: 0, orcamento_enviado: 0, convertido: 0, perdido: 0,
-    };
-    leads.forEach(l => { c[l.status] += 1; });
+    const c = Object.fromEntries(OFFICIAL_STAGES.map(s => [s, 0])) as Record<LeadStatus, number>;
+    leads.forEach(l => { c[pipelineStatus(l.status)] += 1; });
     return c;
   }, [leads]);
 
   const openNew = () => { setEditId(null); setForm(emptyForm); setShowForm(true); };
   const openEdit = (l: CrmLead) => { setEditId(l.id); setForm(leadToForm(l)); setShowForm(true); };
+  const moveLead = async (id: string, status: LeadStatus) => {
+    const ok = Boolean(await updateLead(id, { status }));
+    toast({ title: ok ? 'Etapa atualizada' : 'Não foi possível atualizar a etapa', variant: ok ? 'default' : 'destructive' });
+    return ok;
+  };
+  const reschedule = async (id: string, date: string) => {
+    const ok = Boolean(await updateLead(id, { nextContactAt: date }));
+    toast({ title: ok ? 'Contato reagendado' : 'Não foi possível reagendar', variant: ok ? 'default' : 'destructive' });
+    return ok;
+  };
 
   const save = async () => {
     if (!form.companyName.trim()) {
@@ -151,7 +167,6 @@ export default function CrmPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Toaster />
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
         <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 h-14 flex items-center gap-2">
           <Link to="/">
@@ -177,12 +192,14 @@ export default function CrmPage() {
       <main className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 py-6 space-y-5">
         {/* Status summary */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {(Object.keys(LEAD_STATUS_LABEL) as LeadStatus[]).map(s => (
-            <button
+          {OFFICIAL_STAGES.map(s => (
+            <Button
+              variant="outline"
+              aria-pressed={statusFilter === s}
               key={s}
               onClick={() => setStatusFilter(statusFilter === s ? 'all' : s)}
               className={cn(
-                'rounded-xl border p-3 text-left transition-all',
+                'rounded-lg border p-3 h-auto min-h-20 flex-col items-start gap-1 whitespace-normal text-left transition-colors',
                 statusFilter === s ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/40',
               )}
             >
@@ -190,7 +207,7 @@ export default function CrmPage() {
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-bold">
                 {LEAD_STATUS_LABEL[s]}
               </p>
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -225,16 +242,20 @@ export default function CrmPage() {
           </Select>
         </div>
 
-        <div className="inline-flex rounded-lg border border-border p-1 bg-card">
-          {(['list', 'map'] as const).map(v => (
+        <div className="flex flex-wrap gap-1 border-b border-border pb-2">
+          {(['list', 'map', 'pipeline', 'agenda'] as const).map(v => (
             <Button key={v} size="sm" variant={view === v ? 'default' : 'ghost'} className="font-bold" onClick={() => setView(v)}>
-              {v === 'list' ? 'Lista' : 'Mapa'}
+              {{ list: 'Lista', map: 'Mapa', pipeline: 'Pipeline', agenda: 'Agenda' }[v]}
             </Button>
           ))}
         </div>
 
         {/* Lead list */}
-        {view === 'map' && isLoaded ? (
+        {view === 'pipeline' && isLoaded ? (
+          <CrmPipeline leads={filtered} onOpen={setDetailId} onMove={moveLead} />
+        ) : view === 'agenda' && isLoaded ? (
+          <CrmAgenda leads={filtered} onOpen={setDetailId} onReschedule={reschedule} />
+        ) : view === 'map' && isLoaded ? (
           <CrmLeadsMap leads={filtered} onOpen={setDetailId} />
         ) : !isLoaded ? (
           <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
@@ -247,8 +268,7 @@ export default function CrmPage() {
         ) : (
           <div className="grid gap-2">
             {filtered.map(l => {
-              const overdue = l.nextContactAt && l.nextContactAt < new Date().toISOString().slice(0, 10)
-                && l.status !== 'convertido' && l.status !== 'perdido';
+              const overdue = isOverdue(l);
               return (
                 <div
                   key={l.id}
@@ -281,7 +301,7 @@ export default function CrmPage() {
                   </div>
                   <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                     {waLink(l.phone) && (
-                      <a href={waLink(l.phone)!} target="_blank" rel="noreferrer">
+                      <a href={waLink(l.phone) ?? undefined} target="_blank" rel="noreferrer">
                         <Button variant="ghost" size="icon" title="Abrir WhatsApp">
                           <MessageCircle className="w-4 h-4 text-emerald-400" />
                         </Button>
@@ -349,10 +369,10 @@ export default function CrmPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Status</Label>
-                <Select value={form.status} onValueChange={v => setForm(f => ({ ...f, status: v as LeadStatus }))}>
+                <Select value={pipelineStatus(form.status)} onValueChange={v => setForm(f => ({ ...f, status: v as LeadStatus }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(LEAD_STATUS_LABEL) as LeadStatus[]).map(s => (
+                    {OFFICIAL_STAGES.map(s => (
                       <SelectItem key={s} value={s}>{LEAD_STATUS_LABEL[s]}</SelectItem>
                     ))}
                   </SelectContent>
@@ -401,7 +421,7 @@ export default function CrmPage() {
       {/* Detail dialog with interactions */}
       <Dialog open={!!detailId} onOpenChange={o => !o && setDetailId(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {detailLead && <LeadDetail lead={detailLead} onEdit={() => { setDetailId(null); openEdit(detailLead); }} />}
+          {detailLead && <LeadDetail key={detailLead.id} lead={detailLead} onSaved={refreshLeads} onEdit={() => { setDetailId(null); openEdit(detailLead); }} />}
         </DialogContent>
       </Dialog>
 
@@ -429,24 +449,26 @@ export default function CrmPage() {
   );
 }
 
-function LeadDetail({ lead, onEdit }: { lead: CrmLead; onEdit: () => void }) {
+function LeadDetail({ lead, onEdit, onSaved }: { lead: CrmLead; onEdit: () => void; onSaved: () => Promise<void> }) {
   const { toast } = useToast();
   const { interactions, addInteraction } = useCrmInteractions(lead.id);
   const [type, setType] = useState<InteractionType>('ligacao');
   const [summary, setSummary] = useState('');
+  const [result, setResult] = useState('');
   const [nextContact, setNextContact] = useState('');
   const [saving, setSaving] = useState(false);
 
   const saveInteraction = async () => {
-    if (!summary.trim()) {
-      toast({ title: 'Descreva a interação', variant: 'destructive' });
+    if (!validContact(summary, result)) {
+      toast({ title: 'Informe o resumo e o resultado do contato', variant: 'destructive' });
       return;
     }
     setSaving(true);
-    const ok = await addInteraction({ type, summary: summary.trim(), nextContactAt: nextContact || null });
+    const ok = await addInteraction({ type, summary: summary.trim(), result: result.trim(), nextContactAt: nextContact || null });
     setSaving(false);
     if (ok) {
-      setSummary(''); setNextContact('');
+      setSummary(''); setResult(''); setNextContact('');
+      await onSaved();
       toast({ title: 'Interação registrada' });
     } else {
       toast({ title: 'Erro ao registrar interação', variant: 'destructive' });
@@ -470,7 +492,7 @@ function LeadDetail({ lead, onEdit }: { lead: CrmLead; onEdit: () => void }) {
           <p className="flex items-center gap-2">
             <Phone className="w-4 h-4 text-muted-foreground" />{lead.phone}
             {waLink(lead.phone) && (
-              <a href={waLink(lead.phone)!} target="_blank" rel="noreferrer">
+              <a href={waLink(lead.phone) ?? undefined} target="_blank" rel="noreferrer">
                 <Button variant="ghost" size="icon" className="h-6 w-6"><MessageCircle className="w-3.5 h-3.5 text-emerald-400" /></Button>
               </a>
             )}
@@ -504,6 +526,8 @@ function LeadDetail({ lead, onEdit }: { lead: CrmLead; onEdit: () => void }) {
           <Input type="date" value={nextContact} onChange={e => setNextContact(e.target.value)} title="Próximo contato" />
         </div>
         <Textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} placeholder="Resumo do contato..." />
+        <Label htmlFor="crm-contact-result">Resultado do contato *</Label>
+        <Input id="crm-contact-result" value={result} onChange={e => setResult(e.target.value)} placeholder="Ex.: solicitou orçamento, pediu retorno..." />
         <div className="flex justify-end">
           <Button size="sm" onClick={saveInteraction} disabled={saving} className="font-bold">
             {saving && <Loader2 className="w-4 h-4 animate-spin mr-2" />} Registrar
@@ -531,6 +555,7 @@ function LeadDetail({ lead, onEdit }: { lead: CrmLead; onEdit: () => void }) {
                   )}
                 </div>
                 <p className="text-sm mt-1 whitespace-pre-wrap">{i.summary}</p>
+                {i.result && <p className="text-sm mt-2"><strong>Resultado:</strong> {i.result}</p>}
               </div>
             ))}
           </div>

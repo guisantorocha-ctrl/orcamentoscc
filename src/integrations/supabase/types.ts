@@ -372,6 +372,7 @@ export type Database = {
           id: string
           lead_id: string
           next_contact_at: string | null
+          result: string | null
           summary: string
           type: Database["public"]["Enums"]["interaction_type"]
           user_id: string
@@ -381,6 +382,7 @@ export type Database = {
           id?: string
           lead_id: string
           next_contact_at?: string | null
+          result?: string | null
           summary: string
           type: Database["public"]["Enums"]["interaction_type"]
           user_id: string
@@ -390,6 +392,7 @@ export type Database = {
           id?: string
           lead_id?: string
           next_contact_at?: string | null
+          result?: string | null
           summary?: string
           type?: Database["public"]["Enums"]["interaction_type"]
           user_id?: string
@@ -1274,6 +1277,12 @@ export type Database = {
         | "orcamento_enviado"
         | "convertido"
         | "perdido"
+        | "primeiro_contato_pendente"
+        | "primeiro_contato_realizado"
+        | "qualificado"
+        | "em_negociacao"
+        | "aguardando_retorno"
+        | "inativo"
       payment_method:
         | "pix"
         | "boleto"
@@ -1444,6 +1453,12 @@ export const Constants = {
         "orcamento_enviado",
         "convertido",
         "perdido",
+        "primeiro_contato_pendente",
+        "primeiro_contato_realizado",
+        "qualificado",
+        "em_negociacao",
+        "aguardando_retorno",
+        "inativo",
       ],
       payment_method: [
         "pix",

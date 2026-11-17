@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
 export type StoreUnit = 'pontal_do_parana' | 'paranagua' | 'matinhos' | 'guaratuba' | 'morretes';
-export type LeadStatus = 'novo' | 'em_prospeccao' | 'orcamento_enviado' | 'convertido' | 'perdido';
+export type LeadStatus = 'novo' | 'em_prospeccao' | 'primeiro_contato_pendente' | 'primeiro_contato_realizado' | 'qualificado' | 'em_negociacao' | 'orcamento_enviado' | 'aguardando_retorno' | 'convertido' | 'perdido' | 'inativo';
 export type LeadSegment = 'construtora' | 'condominio' | 'imobiliaria' | 'industria' | 'prefeitura' | 'outro';
 export type InteractionType = 'ligacao' | 'whatsapp' | 'visita' | 'email' | 'outro';
 
@@ -21,6 +21,12 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   orcamento_enviado: 'Orçamento enviado',
   convertido: 'Convertido',
   perdido: 'Perdido',
+  primeiro_contato_pendente: 'Primeiro contato pendente',
+  primeiro_contato_realizado: 'Primeiro contato realizado',
+  qualificado: 'Cliente qualificado',
+  em_negociacao: 'Em negociação',
+  aguardando_retorno: 'Aguardando retorno',
+  inativo: 'Inativo',
 };
 
 export const LEAD_SEGMENT_LABEL: Record<LeadSegment, string> = {
@@ -69,6 +75,7 @@ export interface CrmInteraction {
   userId: string;
   type: InteractionType;
   summary: string;
+  result?: string | null;
   nextContactAt?: string | null;
   createdAt: string;
 }
@@ -213,6 +220,7 @@ export function useCrmInteractions(leadId: string | null) {
         userId: r.user_id,
         type: r.type,
         summary: r.summary ?? '',
+        result: r.result ?? null,
         nextContactAt: r.next_contact_at ?? null,
         createdAt: r.created_at,
       })));
@@ -222,9 +230,9 @@ export function useCrmInteractions(leadId: string | null) {
   useEffect(() => { load(); }, [load]);
 
   const addInteraction = useCallback(async (
-    input: { type: InteractionType; summary: string; nextContactAt?: string | null },
+    input: { type: InteractionType; summary: string; result: string; nextContactAt?: string | null },
   ) => {
-    if (!user || !leadId) return null;
+    if (!user || !leadId || !input.summary.trim() || !input.result.trim()) return null;
     const { data, error } = await supabase
       .from('crm_interactions')
       .insert([{
@@ -232,19 +240,13 @@ export function useCrmInteractions(leadId: string | null) {
         user_id: user.id,
         type: input.type,
         summary: input.summary,
+        result: input.result,
         next_contact_at: input.nextContactAt || null,
       } as any])
       .select()
       .single();
     if (error) { console.error('Error adding interaction:', error); return null; }
-    // Mark last contact on the lead
-    await supabase
-      .from('crm_leads')
-      .update({
-        last_contact_at: new Date().toISOString(),
-        ...(input.nextContactAt ? { next_contact_at: input.nextContactAt } : {}),
-      } as any)
-      .eq('id', leadId);
+    // The database trigger updates contact dates atomically with this insert.
     await load();
     return data;
   }, [user, leadId, load]);

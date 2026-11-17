@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CrmLead, LEAD_STATUS_LABEL, LeadStatus, STORE_UNIT_LABEL } from '@/hooks/useCrmLeads';
+import { isOverdue } from '@/lib/crmFlow';
 
 declare global {
   interface Window { google?: any; __crmMapInit?: () => void }
@@ -12,6 +13,12 @@ const PIN_COLOR: Record<LeadStatus | 'vencido', string> = {
   convertido: '#10b981',
   perdido: '#6b7280',
   vencido: '#ef4444',
+  primeiro_contato_pendente: '#3b82f6',
+  primeiro_contato_realizado: '#3b82f6',
+  qualificado: '#10b981',
+  em_negociacao: '#f59e0b',
+  aguardando_retorno: '#8b5cf6',
+  inativo: '#6b7280',
 };
 
 const DARK_STYLE = [
@@ -46,8 +53,7 @@ function loadMaps(): Promise<void> {
 }
 
 export function leadPinKey(l: CrmLead): LeadStatus | 'vencido' {
-  const overdue = l.nextContactAt && l.nextContactAt < new Date().toISOString().slice(0, 10)
-    && l.status !== 'convertido' && l.status !== 'perdido';
+  const overdue = isOverdue(l);
   return overdue ? 'vencido' : l.status;
 }
 
