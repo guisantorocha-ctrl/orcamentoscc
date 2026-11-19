@@ -1,0 +1,12 @@
+ALTER TABLE public.crm_leads ADD COLUMN IF NOT EXISTS google_place_id text, ADD COLUMN IF NOT EXISTS ai_score integer, ADD COLUMN IF NOT EXISTS ai_reason text;
+CREATE UNIQUE INDEX IF NOT EXISTS crm_leads_owner_place_idx ON public.crm_leads(user_id, google_place_id) WHERE google_place_id IS NOT NULL;
+CREATE TABLE public.crm_agent_state (user_id uuid PRIMARY KEY, blocked_reason text, updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE ON public.crm_agent_state TO authenticated;
+GRANT ALL ON public.crm_agent_state TO service_role;
+ALTER TABLE public.crm_agent_state ENABLE ROW LEVEL SECURITY;
+CREATE POLICY crm_agent_state_owner ON public.crm_agent_state FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE TABLE public.crm_agent_cache (user_id uuid NOT NULL, cache_key text NOT NULL, results jsonb NOT NULL, expires_at timestamptz NOT NULL, PRIMARY KEY (user_id, cache_key));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.crm_agent_cache TO authenticated;
+GRANT ALL ON public.crm_agent_cache TO service_role;
+ALTER TABLE public.crm_agent_cache ENABLE ROW LEVEL SECURITY;
+CREATE POLICY crm_agent_cache_owner ON public.crm_agent_cache FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());

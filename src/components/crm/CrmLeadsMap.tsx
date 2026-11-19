@@ -57,9 +57,9 @@ export function leadPinKey(l: CrmLead): LeadStatus | 'vencido' {
   return overdue ? 'vencido' : l.status;
 }
 
-interface Props { leads: CrmLead[]; onOpen: (id: string) => void }
+interface Props { leads: CrmLead[]; onOpen: (id: string) => void; priorityMode?: boolean }
 
-export function CrmLeadsMap({ leads, onOpen }: Props) {
+export function CrmLeadsMap({ leads, onOpen, priorityMode = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
@@ -97,7 +97,9 @@ export function CrmLeadsMap({ leads, onOpen }: Props) {
       const pos = { lat: Number(l.lat), lng: Number(l.lng) };
       const m = new g.maps.Marker({
         position: pos, map: mapRef.current, title: l.companyName,
-        icon: { path: g.maps.SymbolPath.CIRCLE, scale: 9, fillColor: PIN_COLOR[k], fillOpacity: 1, strokeColor: '#111', strokeWeight: 2 },
+        icon: { path: g.maps.SymbolPath.CIRCLE, scale: (l.aiScore ?? 0) >= 75 ? 14 : 9, fillColor: priorityMode ? ((l.aiScore ?? 0) >= 75 ? PIN_COLOR.em_negociacao : PIN_COLOR.novo) : PIN_COLOR[k], fillOpacity: 1, strokeColor: '#111', strokeWeight: 2 },
+        zIndex: l.aiScore ?? 0,
+        label: priorityMode ? { text: String(l.aiScore ?? 0), color: '#111', fontWeight: '700', fontSize: '10px' } : undefined,
       });
       m.addListener('click', () => {
         const div = document.createElement('div');
@@ -107,8 +109,13 @@ export function CrmLeadsMap({ leads, onOpen }: Props) {
         (div.children[0] as HTMLElement).textContent = l.companyName;
         (div.children[1] as HTMLElement).textContent = `${status} · ${STORE_UNIT_LABEL[l.unit]}`;
         (div.children[2] as HTMLElement).textContent = [l.contactName, l.phone, l.city].filter(Boolean).join(' · ');
+        if (l.aiScore != null) {
+          const reason = document.createElement('p');
+          reason.textContent = `Prioridade IA: ${l.aiScore}/100 · ${l.aiReason ?? ''}`;
+          div.appendChild(reason);
+        }
         const btn = document.createElement('button');
-        btn.textContent = 'Abrir ficha';
+        btn.textContent = priorityMode ? 'Ver análise' : 'Abrir ficha';
         btn.style.cssText = 'margin-top:8px;padding:4px 10px;border-radius:6px;background:#f59e0b;color:#111;font-weight:700;font-size:12px';
         btn.onclick = () => onOpenRef.current(l.id);
         div.appendChild(btn);
@@ -120,11 +127,17 @@ export function CrmLeadsMap({ leads, onOpen }: Props) {
     });
     if (withCoords.length > 1) mapRef.current.fitBounds(bounds, 60);
     else if (withCoords.length === 1) { mapRef.current.setCenter(bounds.getCenter()); mapRef.current.setZoom(14); }
-  }, [ready, leads]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      markersRef.current.forEach(m => { g.maps.event.clearInstanceListeners(m); m.setMap(null); });
+      markersRef.current = [];
+      infoRef.current?.close();
+    };
+  }, [ready, leads, priorityMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+        {priorityMode && <span className="font-bold text-primary">Pinos maiores: alta prioridade · Número: pontuação IA</span>}
         {(['novo', 'em_prospeccao', 'orcamento_enviado', 'convertido', 'perdido', 'vencido'] as const).map(k => (
           <span key={k} className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-full border border-border" style={{ background: PIN_COLOR[k] }} />

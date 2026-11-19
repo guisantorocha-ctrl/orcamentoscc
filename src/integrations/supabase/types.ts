@@ -366,6 +366,45 @@ export type Database = {
           },
         ]
       }
+      crm_agent_cache: {
+        Row: {
+          cache_key: string
+          expires_at: string
+          results: Json
+          user_id: string
+        }
+        Insert: {
+          cache_key: string
+          expires_at: string
+          results: Json
+          user_id: string
+        }
+        Update: {
+          cache_key?: string
+          expires_at?: string
+          results?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      crm_agent_state: {
+        Row: {
+          blocked_reason: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          blocked_reason?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          blocked_reason?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       crm_interactions: {
         Row: {
           created_at: string
@@ -410,12 +449,15 @@ export type Database = {
       crm_leads: {
         Row: {
           address: string | null
+          ai_reason: string | null
+          ai_score: number | null
           city: string | null
           company_name: string
           contact_name: string | null
           converted_client_id: string | null
           created_at: string
           email: string | null
+          google_place_id: string | null
           id: string
           last_contact_at: string | null
           lat: number | null
@@ -432,12 +474,15 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          ai_reason?: string | null
+          ai_score?: number | null
           city?: string | null
           company_name: string
           contact_name?: string | null
           converted_client_id?: string | null
           created_at?: string
           email?: string | null
+          google_place_id?: string | null
           id?: string
           last_contact_at?: string | null
           lat?: number | null
@@ -454,12 +499,15 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          ai_reason?: string | null
+          ai_score?: number | null
           city?: string | null
           company_name?: string
           contact_name?: string | null
           converted_client_id?: string | null
           created_at?: string
           email?: string | null
+          google_place_id?: string | null
           id?: string
           last_contact_at?: string | null
           lat?: number | null

@@ -67,6 +67,9 @@ export interface CrmLead {
   convertedClientId?: string | null;
   createdAt: string;
   updatedAt?: string;
+  googlePlaceId?: string | null;
+  aiScore?: number | null;
+  aiReason?: string | null;
 }
 
 export interface CrmInteraction {
@@ -102,6 +105,9 @@ function rowToLead(r: Record<string, any>): CrmLead {
     convertedClientId: r.converted_client_id ?? null,
     createdAt: r.created_at,
     updatedAt: r.updated_at ?? undefined,
+    googlePlaceId: r.google_place_id ?? null,
+    aiScore: r.ai_score ?? null,
+    aiReason: r.ai_reason ?? null,
   };
 }
 
@@ -121,6 +127,9 @@ function leadToRow(d: Partial<CrmLead>) {
   if (d.lng !== undefined) out.lng = d.lng ?? null;
   if (d.notes !== undefined) out.notes = d.notes ?? null;
   if (d.nextContactAt !== undefined) out.next_contact_at = d.nextContactAt || null;
+  if (d.googlePlaceId !== undefined) out.google_place_id = d.googlePlaceId;
+  if (d.aiScore !== undefined) out.ai_score = d.aiScore;
+  if (d.aiReason !== undefined) out.ai_reason = d.aiReason;
   return out;
 }
 

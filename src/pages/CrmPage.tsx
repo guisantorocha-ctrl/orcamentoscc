@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { CrmLeadsMap } from '@/components/crm/CrmLeadsMap';
 import { CrmPipeline } from '@/components/crm/CrmPipeline';
 import { CrmAgenda } from '@/components/crm/CrmAgenda';
+import { CrmProspectAgent } from '@/components/crm/CrmProspectAgent';
 import { OFFICIAL_STAGES, isOverdue, pipelineStatus, validContact } from '@/lib/crmFlow';
 
 const STATUS_COLOR: Record<LeadStatus, string> = {
@@ -101,7 +102,7 @@ export default function CrmPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
-  const [view, setView] = useState<'list' | 'map' | 'pipeline' | 'agenda'>('list');
+  const [view, setView] = useState<'list' | 'map' | 'pipeline' | 'agenda' | 'agent'>('agent');
 
   const detailLead = leads.find(l => l.id === detailId) ?? null;
 
@@ -243,15 +244,17 @@ export default function CrmPage() {
         </div>
 
         <div className="flex flex-wrap gap-1 border-b border-border pb-2">
-          {(['list', 'map', 'pipeline', 'agenda'] as const).map(v => (
+          {(['agent', 'list', 'map', 'pipeline', 'agenda'] as const).map(v => (
             <Button key={v} size="sm" variant={view === v ? 'default' : 'ghost'} className="font-bold" onClick={() => setView(v)}>
-              {{ list: 'Lista', map: 'Mapa', pipeline: 'Pipeline', agenda: 'Agenda' }[v]}
+              {{ agent: 'Agente IA', list: 'Lista', map: 'Mapa', pipeline: 'Pipeline', agenda: 'Agenda' }[v]}
             </Button>
           ))}
         </div>
 
         {/* Lead list */}
-        {view === 'pipeline' && isLoaded ? (
+        {view === 'agent' && isLoaded ? (
+          <CrmProspectAgent leads={leads} onAdd={addLead} onUpdate={updateLead} onOpen={setDetailId} />
+        ) : view === 'pipeline' && isLoaded ? (
           <CrmPipeline leads={filtered} onOpen={setDetailId} onMove={moveLead} />
         ) : view === 'agenda' && isLoaded ? (
           <CrmAgenda leads={filtered} onOpen={setDetailId} onReschedule={reschedule} />
@@ -278,6 +281,7 @@ export default function CrmPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-black truncate">{l.companyName}</p>
+                      {l.aiScore != null && <Badge variant={l.aiScore >= 75 ? 'default' : 'secondary'}>IA: {l.aiScore}/100</Badge>}
                       <Badge variant="outline" className={cn('text-[10px] font-bold', STATUS_COLOR[l.status])}>
                         {LEAD_STATUS_LABEL[l.status]}
                       </Badge>
@@ -506,6 +510,8 @@ function LeadDetail({ lead, onEdit, onSaved }: { lead: CrmLead; onEdit: () => vo
       {lead.notes && (
         <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm whitespace-pre-wrap">{lead.notes}</div>
       )}
+
+      {lead.aiScore != null && <div className="border-l-2 border-primary pl-3 space-y-1"><p className="font-bold text-sm">Prioridade IA: {lead.aiScore}/100</p><p className="text-sm whitespace-pre-wrap">{lead.aiReason}</p><p className="text-xs text-muted-foreground">Estimativa comercial; demanda não confirmada.</p></div>}
 
       <Button variant="secondary" size="sm" onClick={onEdit} className="gap-2">
         <Pencil className="w-3.5 h-3.5" /> Editar cadastro
