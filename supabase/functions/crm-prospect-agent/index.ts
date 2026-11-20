@@ -4,11 +4,12 @@ import { createOpenAI } from 'npm:@ai-sdk/openai@3';
 import { Output, streamText } from 'npm:ai@6';
 import { z } from 'npm:zod@3';
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, getLovableAiGatewayResponseHeaders } from '../_shared/run-id.ts';
+import { searchSegments, searchPageSize, deduplicatePlaces, balanceSegments } from '../_shared/prospect-rules.ts';
 
 const bodySchema = z.object({
   action: z.enum(['discover', 'rank']),
   city: z.enum(['Pontal do Paraná', 'Paranaguá', 'Matinhos', 'Guaratuba', 'Morretes']),
-  segment: z.enum(['construtora', 'condominio', 'imobiliaria', 'industria', 'prefeitura', 'outro']),
+  segment: z.enum(['all', 'construtora', 'condominio', 'imobiliaria', 'industria', 'prefeitura', 'outro']),
   focus: z.string().trim().max(300),
 });
 const queryLabel = { construtora: 'construtoras e empreiteiras', condominio: 'condomínios e administradoras de condomínios', imobiliaria: 'imobiliárias', industria: 'indústrias', prefeitura: 'prefeitura e órgãos públicos', outro: 'empresas de construção e manutenção' };
@@ -72,10 +73,12 @@ Deno.serve(async req => {
         emit({ status: action === 'discover' ? 'Buscando empresas no Google Maps...' : 'Selecionando leads cadastrados...' });
         let places: Array<Record<string, any>> = [];
         if (action === 'discover') {
+          const groups: Array<Array<Record<string, any> & { id: string }>> = [];
+          for (const currentSegment of searchSegments(segment)) {
           const res = await fetch('https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText', {
             method: 'POST', signal: req.signal,
             headers: { Authorization: `Bearer ${key}`, 'X-Connection-Api-Key': mapsKey ?? '', 'Content-Type': 'application/json', 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.websiteUri,places.types,places.businessStatus' },
-            body: JSON.stringify({ textQuery: `${queryLabel[segment]} em ${city}, Paraná, Brasil`, pageSize: 20, languageCode: 'pt-BR', regionCode: 'BR' }),
+            body: JSON.stringify({ textQuery: `${queryLabel[currentSegment]} em ${city}, Paraná, Brasil`, pageSize: searchPageSize(segment), languageCode: 'pt-BR', regionCode: 'BR' }),
           });
           if (!res.ok) {
             const details = await res.text();
@@ -87,13 +90,16 @@ Deno.serve(async req => {
             emit({ error: message, statusCode: res.status, details }); return;
           }
           const data = await res.json();
-          places = (data.places ?? []).filter((p: any) => p.id && p.displayName?.text && p.businessStatus !== 'CLOSED_PERMANENTLY').slice(0, 20).map((p: any) => ({
+          groups.push((data.places ?? []).filter((p: any) => p.id && p.displayName?.text && p.businessStatus !== 'CLOSED_PERMANENTLY').slice(0, searchPageSize(segment)).map((p: any) => ({
             id: p.id, companyName: p.displayName.text, address: p.formattedAddress ?? '', phone: p.nationalPhoneNumber ?? null, website: p.websiteUri ?? null, lat: p.location?.latitude ?? null, lng: p.location?.longitude ?? null, types: p.types ?? [],
             leadId: existing?.find(l => l.google_place_id === p.id)?.id,
-          }));
+            segment: currentSegment,
+          })));
+          }
+          places = deduplicatePlaces(balanceSegments(groups));
         } else {
-          places = (existing ?? []).filter(l => l.segment === segment && !['convertido', 'perdido', 'inativo'].includes(l.status) && (l.city?.toLocaleLowerCase('pt-BR') === city.toLocaleLowerCase('pt-BR') || l.address?.toLocaleLowerCase('pt-BR').includes(city.toLocaleLowerCase('pt-BR')))).slice(0, 20).map(l => ({
-            id: l.id, companyName: l.company_name, address: l.address ?? '', phone: l.phone, website: null, lat: l.lat, lng: l.lng, types: [], leadId: l.id,
+          places = (existing ?? []).filter(l => (segment === 'all' || l.segment === segment) && !['convertido', 'perdido', 'inativo'].includes(l.status) && (l.city?.toLocaleLowerCase('pt-BR') === city.toLocaleLowerCase('pt-BR') || l.address?.toLocaleLowerCase('pt-BR').includes(city.toLocaleLowerCase('pt-BR')))).slice(0, 20).map(l => ({
+            id: l.id, companyName: l.company_name, address: l.address ?? '', phone: l.phone, website: null, lat: l.lat, lng: l.lng, types: [], leadId: l.id, segment: l.segment,
           }));
         }
         if (!places.length) { emit({ results: [] }); return; }

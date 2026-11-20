@@ -1,10 +1,11 @@
 # CRM Comercial
 
-- [ ] Entrega atual: pipeline com dez etapas, movimentação e persistência.
-- [ ] Entrega atual: agenda em lista/calendário e registro obrigatório do resultado.
-- [ ] Validar o fluxo autenticado e salvar as alterações.
-- [ ] Agente IA: buscar empresas reais por cidade/segmento, priorizar com justificativa e destacar no mapa.
-- [ ] Validar análise IA, cadastro dos resultados e estados de erro; Maps depende de validação na origem publicada.
+- [x] Pipeline com dez etapas, movimentação e persistência após recarregar.
+- [x] Agenda em lista/calendário, resultado obrigatório e reagendamento persistente.
+- [x] Fluxo autenticado: cadastro, etapa, contato, agenda e prioridade IA salva na ficha; registros temporários removidos.
+- [x] Agente IA implementado: busca real por cidade/segmento, justificativa, equipamentos do catálogo e destaque no mapa.
+- [x] Todos os segmentos por padrão, classificação individual e limite de 20 empresas sem duplicatas.
+- [ ] Validar busca real e pinos do Google Maps na origem publicada autorizada — chamadas Maps não são suportadas no ambiente de testes.
 
 ## Próximas entregas por etapas
 - Recuperação de clientes e equipamentos de interesse.

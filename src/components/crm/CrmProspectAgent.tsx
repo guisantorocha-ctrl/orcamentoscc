@@ -21,11 +21,12 @@ interface Props {
 export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
   const { toast } = useToast();
   const [unit, setUnit] = useState<StoreUnit>('pontal_do_parana');
-  const [segment, setSegment] = useState<LeadSegment>('construtora');
+  const [segment, setSegment] = useState<LeadSegment | 'all'>('all');
   const [focus, setFocus] = useState('');
   const [results, setResults] = useState<Prospect[]>([]);
   const [resultSegment, setResultSegment] = useState<LeadSegment>('construtora');
   const [resultUnit, setResultUnit] = useState<StoreUnit>('pontal_do_parana');
+  const [source, setSource] = useState<'discover' | 'rank'>('discover');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -53,7 +54,8 @@ export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
         if (event.error) throw new Error(event.error);
         if (event.status) setStatus(event.status);
         if (event.results) {
-          setResults(event.results); setResultSegment(segment); setResultUnit(unit); setSelected(null); setPriority('all');
+          setResults(event.results); setResultSegment(segment === 'all' ? 'outro' : segment); setResultUnit(unit); setSelected(null); setPriority('all');
+          setSource(action);
           setStatus(`${event.results.length} empresas analisadas`);
         }
       };
@@ -91,7 +93,7 @@ export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
       const existing = leads.find(l => l.id === p.leadId) ?? matchProspect(p, leads);
       const rating = { aiScore: p.score, aiReason: `${p.reason}${p.equipment.length ? `\nEquipamentos sugeridos: ${p.equipment.join(', ')}` : ''}` };
       const lead = existing ? await onUpdate(existing.id, rating) : await onAdd({
-        companyName: p.companyName, unit: resultUnit, segment: resultSegment, status: 'novo',
+        companyName: p.companyName, unit: resultUnit, segment: p.segment ?? resultSegment, status: 'novo',
         address: p.address, city: STORE_UNIT_LABEL[resultUnit], lat: p.lat, lng: p.lng,
         phone: p.phone ?? undefined, googlePlaceId: p.id, ...rating,
       });
@@ -111,7 +113,7 @@ export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
     <div className="flex items-center gap-3"><Bot className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Agente comercial IA</h2></div>
     <div className="grid gap-3 md:grid-cols-[200px_200px_minmax(0,1fr)]">
       <div className="space-y-2"><Label>Cidade / unidade</Label><Select value={unit} onValueChange={v => setUnit(v as StoreUnit)} disabled={busy}><SelectTrigger aria-label="Cidade da prospecção"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(STORE_UNIT_LABEL).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
-      <div className="space-y-2"><Label>Segmento prioritário</Label><Select value={segment} onValueChange={v => setSegment(v as LeadSegment)} disabled={busy}><SelectTrigger aria-label="Segmento da prospecção"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(LEAD_SEGMENT_LABEL).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
+      <div className="space-y-2"><Label>Segmento prioritário</Label><Select value={segment} onValueChange={v => setSegment(v as LeadSegment | 'all')} disabled={busy}><SelectTrigger aria-label="Segmento da prospecção"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os segmentos</SelectItem>{Object.entries(LEAD_SEGMENT_LABEL).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
       <div className="space-y-2"><Label htmlFor="agent-focus">Perfil comercial desejado</Label><Input id="agent-focus" value={focus} maxLength={300} onChange={e => setFocus(e.target.value)} disabled={busy} placeholder="Ex.: reforma de condomínios, construção civil" /></div>
     </div>
     <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +134,7 @@ export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
           const lead = leads.find(l => l.id === p.leadId) ?? matchProspect(p, leads);
           return <article key={p.id} ref={el => { itemRefs.current[p.id] = el; }} className={`border rounded-lg p-4 min-w-0 space-y-3 bg-card ${selected === p.id ? 'border-primary ring-1 ring-primary' : 'border-border'}`}>
             <div className="flex items-start justify-between gap-3"><h3 className="font-bold break-words min-w-0">{p.companyName}</h3><span className="font-bold text-primary shrink-0">{p.score}/100</span></div>
-            <div className="flex flex-wrap gap-2"><Badge variant={p.score >= 75 ? 'default' : 'secondary'}>{priorityLabel(p.score)}</Badge>{lead && <Badge variant="outline">Já no CRM</Badge>}</div>
+            <div className="flex flex-wrap gap-2"><Badge variant={p.score >= 75 ? 'default' : 'secondary'}>{priorityLabel(p.score)}</Badge>{p.segment && <Badge variant="outline">{LEAD_SEGMENT_LABEL[p.segment]}</Badge>}{lead && <Badge variant="outline">Já no CRM</Badge>}</div>
             <p className="text-xs text-muted-foreground break-words">{p.address || 'Endereço não informado'}</p>
             <p className="text-sm break-words">{p.reason}</p>
             {p.equipment.length > 0 && <div className="flex flex-wrap gap-1">{p.equipment.map(name => <Badge key={name} variant="outline" className="whitespace-normal">{name}</Badge>)}</div>}
@@ -146,6 +148,6 @@ export function CrmProspectAgent({ leads, onAdd, onUpdate, onOpen }: Props) {
         })}
       </div>
     </div>
-    <p className="text-xs text-muted-foreground">Fonte: Google Maps · Prioridade estimada por Lovable AI; demanda não confirmada.</p>
+    <p className="text-xs text-muted-foreground">Fonte: {source === 'discover' ? 'Google Maps' : 'Cadastros do CRM'} · Prioridade estimada por Lovable AI; demanda não confirmada.</p>
   </section>;
 }

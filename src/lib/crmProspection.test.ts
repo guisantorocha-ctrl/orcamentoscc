@@ -21,4 +21,7 @@ describe('Prospecção comercial', () => {
     expect(priorityLabel(45)).toBe('Média prioridade');
     expect(priorityLabel(44)).toBe('Baixa prioridade');
   });
+  it('mantém o segmento individual em uma busca com todos os segmentos', () => {
+    expect(prospectToLead({ ...p, segment: 'industria' }, 'outro').segment).toBe('industria');
+  });
 });

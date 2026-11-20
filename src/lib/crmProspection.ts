@@ -13,6 +13,7 @@ export interface Prospect {
   reason: string;
   equipment: string[];
   leadId?: string;
+  segment?: LeadSegment;
 }
 
 export function matchProspect(p: Prospect, leads: CrmLead[]) {
@@ -30,7 +31,7 @@ export function prospectToLead(p: Prospect, segment: LeadSegment): CrmLead {
   return {
     id: p.id, userId: '', unit: 'pontal_do_parana', companyName: p.companyName,
     phone: p.phone ?? undefined, address: p.address, lat: p.lat, lng: p.lng,
-    segment, status: 'novo', createdAt: '', aiScore: p.score, aiReason: p.reason,
+    segment: p.segment ?? segment, status: 'novo', createdAt: '', aiScore: p.score, aiReason: p.reason,
     googlePlaceId: p.id,
   };
 }
