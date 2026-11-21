@@ -625,6 +625,57 @@ export type Database = {
         }
         Relationships: []
       }
+      equipment_maintenance: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          equipment_id: string
+          id: string
+          qty: number
+          reason: string | null
+          return_item_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          equipment_id: string
+          id?: string
+          qty?: number
+          reason?: string | null
+          return_item_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          equipment_id?: string
+          id?: string
+          qty?: number
+          reason?: string | null
+          return_item_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_maintenance_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipment_maintenance_return_item_id_fkey"
+            columns: ["return_item_id"]
+            isOneToOne: false
+            referencedRelation: "return_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equipments: {
         Row: {
           available: boolean | null
