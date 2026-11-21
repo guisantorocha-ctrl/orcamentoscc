@@ -24,6 +24,7 @@ import ContractsPage from "./pages/ContractsPage.tsx";
 import ContractNewPage from "./pages/ContractNewPage.tsx";
 import ContractDetailPage from "./pages/ContractDetailPage.tsx";
 import CrmPage from "./pages/CrmPage.tsx";
+import PriceListPage from "./pages/PriceListPage.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -111,6 +112,9 @@ const App = () => (
             <ProtectedRoute>
               <RoleGuard module="quotes"><ContractNewPage /></RoleGuard>
             </ProtectedRoute>
+          } />
+          <Route path="/precos" element={
+            <ProtectedRoute><PriceListPage /></ProtectedRoute>
           } />
           <Route path="/crm" element={
             <ProtectedRoute>
