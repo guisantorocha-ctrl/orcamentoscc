@@ -271,6 +271,10 @@ export type Database = {
           quote_id: string | null
           renewal_count: number
           renewed_from: string | null
+          signature_data: string | null
+          signed_at: string | null
+          signer_doc: string | null
+          signer_name: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
           total: number | null
@@ -304,6 +308,10 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_doc?: string | null
+          signer_name?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
@@ -337,6 +345,10 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_doc?: string | null
+          signer_name?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null

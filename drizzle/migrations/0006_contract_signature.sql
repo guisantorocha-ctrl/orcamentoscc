@@ -1,0 +1,1 @@
+ALTER TABLE public.contracts ADD COLUMN IF NOT EXISTS signature_data text, ADD COLUMN IF NOT EXISTS signer_name text, ADD COLUMN IF NOT EXISTS signer_doc text, ADD COLUMN IF NOT EXISTS signed_at timestamptz;
