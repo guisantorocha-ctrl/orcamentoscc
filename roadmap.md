@@ -12,3 +12,5 @@
 - Visão geral e relatórios comerciais.
 - Captação, importação CSV e mensagens comerciais.
 - Revisar acesso por unidade e responsáveis quando houver vínculo de usuários com unidades.
+- [ ] Fase 4: Pix/boleto via Mercado Pago (aguardando conexão da conta)
+- [ ] Fase 4: assinatura digital via ZapSign (aguardando token da conta)
