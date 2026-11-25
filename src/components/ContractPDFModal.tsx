@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Printer, MessageCircle, Loader2 } from 'lucide-react';
+import { Printer, MessageCircle, Loader2, PenLine } from 'lucide-react';
+import { SignaturePad } from '@/components/contracts/SignaturePad';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 import { ContractRecord, ContractItemRecord, useContracts } from '@/hooks/useContracts';
 import { useEquipment } from '@/hooks/useEquipment';
 import { formatCurrency } from '@/lib/utils';
@@ -18,6 +21,14 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const { settings } = useEquipment();
   const [items, setItems] = useState<ContractItemRecord[] | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+  const [signOpen, setSignOpen] = useState(false);
+  const [sig, setSig] = useState<{ image: string; name: string; doc: string; at: string } | null>(null);
+
+  useEffect(() => {
+    const x: any = contract;
+    setSig(x?.signature_data ? { image: x.signature_data, name: x.signer_name || '', doc: x.signer_doc || '', at: x.signed_at } : null);
+  }, [contract]);
 
   useEffect(() => {
     setItems(null);
@@ -115,13 +126,19 @@ export function ContractPDFModal({ contract, onClose }: Props) {
       </>}
       {contract.observations && <p><strong>Observações:</strong> {contract.observations}</p>}
 
-      <div className="sig"><div>LOCATÁRIO</div><div>LOCADORA</div></div>
+      <div className="sig">
+        <div>
+          {sig && <img src={sig.image} alt="Assinatura" style={{ height: 60, display: 'block', margin: '0 auto -4px' }} />}
+          LOCATÁRIO{sig && <><br /><span style={{ fontSize: 9 }}>{sig.name}{sig.doc && ` — ${sig.doc}`} — assinado em {new Date(sig.at).toLocaleString('pt-BR')}</span></>}
+        </div>
+        <div>LOCADORA</div>
+      </div>
 
       <div className="box" style={{ marginTop: 20 }}>
         <strong>NOTA PROMISSÓRIA</strong> — Nº {contract.number} — Valor: {formatCurrency(Number(contract.total))}<br />
         Pagarei por esta única via de NOTA PROMISSÓRIA a {settings.storeName || 'LOCADORA'} a quantia de {formatCurrency(Number(contract.total))}.<br />
         Emitente: {c.legalName || c.name || '—'} {doc && `— ${doc}`}
-        <div className="sig"><div>Assinatura do emitente</div></div>
+        <div className="sig"><div>{sig && <img src={sig.image} alt="Assinatura" style={{ height: 50, display: 'block', margin: '0 auto -4px' }} />}Assinatura do emitente</div></div>
       </div>
     </div>
   );
@@ -133,7 +150,24 @@ export function ContractPDFModal({ contract, onClose }: Props) {
         <div className="flex gap-2 flex-wrap">
           <Button onClick={print} className="gap-2"><Printer className="w-4 h-4" />Imprimir / PDF</Button>
           <Button variant="outline" onClick={sendWhats} className="gap-2"><MessageCircle className="w-4 h-4" />WhatsApp</Button>
+          <Button variant={sig ? 'outline' : 'secondary'} onClick={() => setSignOpen(true)} className="gap-2"><PenLine className="w-4 h-4" />{sig ? 'Assinar novamente' : 'Assinar na tela'}</Button>
+          {sig && <span className="text-xs text-muted-foreground self-center">Assinado por {sig.name} em {new Date(sig.at).toLocaleString('pt-BR')}</span>}
         </div>
+        <SignaturePad
+          open={signOpen}
+          defaultName={c.contactPerson || c.name || ''}
+          defaultDoc={doc}
+          onClose={() => setSignOpen(false)}
+          onSave={async ({ image, name, doc: d }) => {
+            const at = new Date().toISOString();
+            const { error } = await supabase.from('contracts').update({ signature_data: image, signer_name: name, signer_doc: d || null, signed_at: at }).eq('id', contract.id);
+            if (error) { toast({ title: 'Erro ao salvar assinatura', description: error.message, variant: 'destructive' }); return; }
+            Object.assign(contract as any, { signature_data: image, signer_name: name, signer_doc: d, signed_at: at });
+            setSig({ image, name, doc: d, at });
+            setSignOpen(false);
+            toast({ title: 'Contrato assinado' });
+          }}
+        />
         {items === null ? (
           <div className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin" /></div>
         ) : (
