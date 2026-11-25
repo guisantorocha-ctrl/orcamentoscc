@@ -893,6 +893,142 @@ export type Database = {
           },
         ]
       }
+      organization_invites: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          org_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          org_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_invites_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          created_at: string
+          org_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          org_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          org_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          cnpj: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          paid_until: string | null
+          payment_notified_at: string | null
+          plan: string
+          status: string
+          trial_ends_at: string
+        }
+        Insert: {
+          cnpj?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          paid_until?: string | null
+          payment_notified_at?: string | null
+          plan?: string
+          status?: string
+          trial_ends_at?: string
+        }
+        Update: {
+          cnpj?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          paid_until?: string | null
+          payment_notified_at?: string | null
+          plan?: string
+          status?: string
+          trial_ends_at?: string
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          user_id: string
+        }
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          id: number
+          pix_city: string | null
+          pix_key: string | null
+          pix_name: string | null
+          prices: Json
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          pix_city?: string | null
+          pix_key?: string | null
+          pix_name?: string | null
+          prices?: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          pix_city?: string | null
+          pix_key?: string | null
+          pix_name?: string | null
+          prices?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       quote_items: {
         Row: {
           created_at: string
@@ -1351,6 +1487,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      cancel_invite: { Args: { _id: string }; Returns: undefined }
       equipment_reserved_qty: {
         Args: {
           _end: string
@@ -1367,8 +1504,37 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_member: { Args: { _email: string }; Returns: undefined }
+      is_org_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       mark_overdue_invoices: { Args: never; Returns: undefined }
+      my_org_id: { Args: never; Returns: string }
       next_doc_number: { Args: { _prefix: string }; Returns: string }
+      notify_org_payment: { Args: { _plan: string }; Returns: undefined }
+      platform_update_org: {
+        Args: {
+          _org: string
+          _paid_until: string
+          _plan: string
+          _status: string
+          _trial_ends_at: string
+        }
+        Returns: undefined
+      }
+      platform_update_settings: {
+        Args: {
+          _pix_city: string
+          _pix_key: string
+          _pix_name: string
+          _prices: Json
+        }
+        Returns: undefined
+      }
+      same_org: { Args: { _uid: string }; Returns: boolean }
+      update_my_org: {
+        Args: { _cnpj: string; _name: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "vendedor" | "financeiro" | "operacional"
