@@ -12,6 +12,8 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [company, setCompany] = useState('');
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -27,6 +29,15 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: window.location.origin, data: { company_name: company.trim() } },
+        });
+        if (error) throw error;
+        if (!data.session) toast({ title: 'Conta criada', description: 'Confirme o cadastro pelo link enviado ao seu e-mail para entrar.' });
+        return;
+      }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
     } catch (error: any) {
@@ -75,14 +86,20 @@ export default function Login() {
       <Card className="w-full max-w-md bg-card border-white/5 shadow-2xl">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-black italic uppercase tracking-tight text-center">
-            Entrar
+            {mode === 'login' ? 'Entrar' : 'Testar grátis por 14 dias'}
           </CardTitle>
           <CardDescription className="text-center">
-            Acesse o painel com seu e-mail e senha.
+            {mode === 'login' ? 'Acesse o painel com seu e-mail e senha.' : 'Crie a conta da sua locadora. Se você recebeu um convite, use o e-mail convidado.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAuth} className="space-y-4">
+            {mode === 'signup' && (
+              <div className="space-y-2">
+                <Label htmlFor="company">Nome da locadora</Label>
+                <Input id="company" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Ex.: Locadora Litoral" className="bg-muted/30 border-white/5" />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input
@@ -100,6 +117,7 @@ export default function Login() {
               <Input
                 id="password"
                 type="password"
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -108,7 +126,7 @@ export default function Login() {
             </div>
             <Button type="submit" className="w-full font-bold uppercase italic" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Entrar
+              {mode === 'login' ? 'Entrar' : 'Criar conta'}
             </Button>
 
             <div className="text-center">
@@ -120,6 +138,11 @@ export default function Login() {
               >
                 Esqueceu a senha?
               </button>
+              <div className="mt-3 text-sm">
+                <button type="button" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')} className="text-primary font-semibold hover:underline">
+                  {mode === 'login' ? 'Não tem conta? Teste grátis' : 'Já tenho conta. Entrar'}
+                </button>
+              </div>
             </div>
           </form>
         </CardContent>

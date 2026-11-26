@@ -14,3 +14,5 @@
 - Revisar acesso por unidade e responsáveis quando houver vínculo de usuários com unidades.
 - [ ] Fase 4: Pix/boleto via Mercado Pago (aguardando conexão da conta)
 - [ ] Fase 4: assinatura digital via ZapSign (aguardando token da conta)
+- [x] SaaS etapas 1-4: empresas, teste grátis, Pix manual, painel da plataforma, cadastro "Teste grátis"
+- [ ] SaaS etapa 5: página pública de vendas

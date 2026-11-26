@@ -25,6 +25,9 @@ import ContractNewPage from "./pages/ContractNewPage.tsx";
 import ContractDetailPage from "./pages/ContractDetailPage.tsx";
 import CrmPage from "./pages/CrmPage.tsx";
 import PriceListPage from "./pages/PriceListPage.tsx";
+import PlanPage from "./pages/PlanPage.tsx";
+import PlatformAdminPage from "./pages/PlatformAdminPage.tsx";
+import { SubscriptionGate } from "./components/saas/SubscriptionGate";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -49,7 +52,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <Navigate to="/login" replace />;
   }
 
-  return <>{children}</>;
+  return <SubscriptionGate>{children}</SubscriptionGate>;
 };
 
 const App = () => (
@@ -126,6 +129,8 @@ const App = () => (
               <RoleGuard module="quotes"><ContractDetailPage /></RoleGuard>
             </ProtectedRoute>
           } />
+          <Route path="/plano" element={<ProtectedRoute><PlanPage /></ProtectedRoute>} />
+          <Route path="/plataforma" element={<ProtectedRoute><PlatformAdminPage /></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
 

@@ -51,7 +51,8 @@ const ClientsModal = lazy(() => import('@/components/ClientsModal').then(m => ({
 const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ default: m.QuoteModal })));
 import { NotificationsBell } from '@/components/NotificationsBell';
 import { WhatsAppInboxPanel } from '@/components/whatsapp/WhatsAppInboxPanel';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, CreditCard, Building2 } from 'lucide-react';
+import { useOrganization } from '@/hooks/useOrganization';
 
 const mainPageState = {
   search: '',
@@ -63,6 +64,7 @@ const mainPageState = {
 export default function Index() {
   const { signOut } = useAuth();
   const { canAccess, isAdmin } = useUserRole();
+  const { isPlatformAdmin } = useOrganization();
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
@@ -332,6 +334,20 @@ export default function Index() {
                 <span>Tabela de Preços</span>
               </Button>
             </Link>
+            <Link to="/plano">
+              <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                <CreditCard className="w-4 h-4" />
+                <span>Meu plano</span>
+              </Button>
+            </Link>
+            {isPlatformAdmin && (
+              <Link to="/plataforma">
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
+                  <Building2 className="w-4 h-4" />
+                  <span>Plataforma</span>
+                </Button>
+              </Link>
+            )}
             {canAccess('crm') && (
               <Link to="/crm">
                 <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
