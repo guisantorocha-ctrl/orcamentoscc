@@ -271,10 +271,17 @@ export type Database = {
           quote_id: string | null
           renewal_count: number
           renewed_from: string | null
+          sign_token: string | null
+          sign_token_expires_at: string | null
           signature_data: string | null
+          signature_method: string | null
           signed_at: string | null
+          signed_content_hash: string | null
           signer_doc: string | null
+          signer_ip: string | null
           signer_name: string | null
+          signer_selfie_path: string | null
+          signer_user_agent: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
           total: number | null
@@ -308,10 +315,17 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          sign_token?: string | null
+          sign_token_expires_at?: string | null
           signature_data?: string | null
+          signature_method?: string | null
           signed_at?: string | null
+          signed_content_hash?: string | null
           signer_doc?: string | null
+          signer_ip?: string | null
           signer_name?: string | null
+          signer_selfie_path?: string | null
+          signer_user_agent?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
@@ -345,10 +359,17 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          sign_token?: string | null
+          sign_token_expires_at?: string | null
           signature_data?: string | null
+          signature_method?: string | null
           signed_at?: string | null
+          signed_content_hash?: string | null
           signer_doc?: string | null
+          signer_ip?: string | null
           signer_name?: string | null
+          signer_selfie_path?: string | null
+          signer_user_agent?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
           total?: number | null
