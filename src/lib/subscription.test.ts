@@ -32,4 +32,24 @@ describe('pix copia e cola', () => {
     expect(code).toContain('5406249.00');
     expect(code.slice(-4)).toBe(crc16(code.slice(0, -4)));
   });
+  it('nome curto do recebedor é mantido inteiro', () => {
+    const code = buildPixCode({ key: '01390998916', name: 'Loja', city: 'Curitiba', amount: 149 });
+    expect(code).toContain('5904LOJA');
+  });
+  it('nome do recebedor acima de 25 caracteres não é cortado no meio da palavra', () => {
+    const code = buildPixCode({
+      key: '01390998916',
+      name: 'Sistema operacional - Locação de equipamentos GSA',
+      city: 'Curitiba',
+      amount: 149,
+    });
+    expect(code).toContain('5919SISTEMA OPERACIONAL');
+    expect(code).not.toContain('LOCAC');
+    expect(code.slice(-4)).toBe(crc16(code.slice(0, -4)));
+  });
+  it('cidade acima de 15 caracteres dispensa o conector em vez de cortar a palavra', () => {
+    const code = buildPixCode({ key: '01390998916', name: 'Loja', city: 'Pontal do Paraná', amount: 149 });
+    expect(code).toContain('6013PONTAL PARANA');
+    expect(code).not.toContain('PONTAL DO');
+  });
 });

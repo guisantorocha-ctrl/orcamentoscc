@@ -85,6 +85,7 @@ export default function PlanPage() {
               <div className="bg-white p-3 rounded-lg"><QRCodeSVG value={pix} size={180} /></div>
               <div className="flex-1 space-y-2 w-full">
                 <div className="text-sm">Valor: <strong>{formatCurrency(price)}</strong> — plano {PLANS.find(p => p.key === plan)?.label}</div>
+                <div className="text-xs text-muted-foreground">Recebedor: {settings?.pix_name || 'não informado'}{settings?.pix_city ? ` — ${settings.pix_city}` : ''}{settings?.pix_key ? ` · Chave: ${settings.pix_key}` : ''}</div>
                 <Input readOnly value={pix} className="text-xs" />
                 <div className="flex gap-2 flex-wrap">
                   <Button variant="outline" className="gap-2" onClick={() => { navigator.clipboard.writeText(pix); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>
