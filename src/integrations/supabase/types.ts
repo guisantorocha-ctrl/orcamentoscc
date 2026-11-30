@@ -277,6 +277,7 @@ export type Database = {
           signature_method: string | null
           signed_at: string | null
           signed_content_hash: string | null
+          signed_snapshot: Json | null
           signer_doc: string | null
           signer_ip: string | null
           signer_name: string | null
@@ -321,6 +322,7 @@ export type Database = {
           signature_method?: string | null
           signed_at?: string | null
           signed_content_hash?: string | null
+          signed_snapshot?: Json | null
           signer_doc?: string | null
           signer_ip?: string | null
           signer_name?: string | null
@@ -365,6 +367,7 @@ export type Database = {
           signature_method?: string | null
           signed_at?: string | null
           signed_content_hash?: string | null
+          signed_snapshot?: Json | null
           signer_doc?: string | null
           signer_ip?: string | null
           signer_name?: string | null
@@ -1517,6 +1520,19 @@ export type Database = {
           _start: string
         }
         Returns: number
+      }
+      finish_contract_signature: {
+        Args: {
+          _agent: string
+          _doc: string
+          _hash: string
+          _image: string
+          _ip: string
+          _name: string
+          _selfie: string
+          _token: string
+        }
+        Returns: string
       }
       has_role: {
         Args: {

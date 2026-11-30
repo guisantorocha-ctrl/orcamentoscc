@@ -64,6 +64,20 @@
       "when": 1795968710364,
       "tag": "0008_contract_client_signature_link",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796068583606,
+      "tag": "0009_contract_signature_atomic_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796068690480,
+      "tag": "0010_signature_snapshot_hash_guard",
+      "breakpoints": true
     }
   ]
 }
