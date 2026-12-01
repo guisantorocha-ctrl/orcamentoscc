@@ -12,6 +12,7 @@ import { useContracts, ContractItemRecord } from '@/hooks/useContracts';
 import { useInvoices, PaymentMethod, InvoiceRecord } from '@/hooks/useInvoices';
 import { ContractPDFModal } from '@/components/ContractPDFModal';
 import ReturnModal from '@/components/ReturnModal';
+import { ContractSignatureSection } from '@/components/contracts/ContractSignatureSection';
 import { formatCurrency, cn } from '@/lib/utils';
 import { daysToEnd, dueLabel, dueMessage, waLink } from '@/lib/contractFlow';
 import { ArrowLeft, Check, FileText, Receipt, MessageCircle, RefreshCw, PackageCheck, Loader2 } from 'lucide-react';
@@ -166,6 +167,8 @@ export default function ContractDetailPage() {
             </p>
           </Card>
         )}
+
+        <ContractSignatureSection contractId={contract.id} phone={contract.client_snapshot?.phone} onSigned={reload} />
 
         <div className="grid md:grid-cols-2 gap-4">
           <Card className="p-4 space-y-1 text-sm">

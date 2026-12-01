@@ -9,6 +9,7 @@ import { ContractRecord, ContractItemRecord, useContracts } from '@/hooks/useCon
 import { useEquipment } from '@/hooks/useEquipment';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
+import { signatureDate, SignatureEvidence } from '@/lib/contractSignature';
 
 const fmtDate = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '—');
 const periodLabel = (p?: string | null) =>
@@ -24,10 +25,29 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const { toast } = useToast();
   const [signOpen, setSignOpen] = useState(false);
   const [sig, setSig] = useState<{ image: string; name: string; doc: string; at: string } | null>(null);
+  const [evidence, setEvidence] = useState<SignatureEvidence | null>(null);
+  const [selfie, setSelfie] = useState('');
 
   useEffect(() => {
     const x: any = contract;
     setSig(x?.signature_data ? { image: x.signature_data, name: x.signer_name || '', doc: x.signer_doc || '', at: x.signed_at } : null);
+  }, [contract]);
+
+  useEffect(() => {
+    setEvidence(null); setSelfie('');
+    if (!contract) return;
+    let alive = true;
+    supabase.from('contracts').select('signature_data,signer_name,signer_doc,signed_at,signature_method,signer_selfie_path,signer_ip,signer_user_agent,signed_content_hash').eq('id', contract.id).single()
+      .then(async ({ data }) => {
+        if (!alive || !data) return;
+        const e = data as SignatureEvidence; setEvidence(e);
+        if (e.signature_data) setSig({ image: e.signature_data, name: e.signer_name || '', doc: e.signer_doc || '', at: e.signed_at || '' });
+        if (e.signer_selfie_path) {
+          const { data: file } = await supabase.storage.from('contract-signatures').download(e.signer_selfie_path);
+          if (file && alive) { const r = new FileReader(); r.onload = () => alive && setSelfie(String(r.result)); r.readAsDataURL(file); }
+        }
+      });
+    return () => { alive = false; };
   }, [contract]);
 
   useEffect(() => {
@@ -150,7 +170,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
         <div className="flex gap-2 flex-wrap">
           <Button onClick={print} className="gap-2"><Printer className="w-4 h-4" />Imprimir / PDF</Button>
           <Button variant="outline" onClick={sendWhats} className="gap-2"><MessageCircle className="w-4 h-4" />WhatsApp</Button>
-          <Button variant={sig ? 'outline' : 'secondary'} onClick={() => setSignOpen(true)} className="gap-2"><PenLine className="w-4 h-4" />{sig ? 'Assinar novamente' : 'Assinar na tela'}</Button>
+          {evidence?.signature_method !== 'link' && <Button variant={sig ? 'outline' : 'secondary'} onClick={() => setSignOpen(true)} className="gap-2"><PenLine className="w-4 h-4" />{sig ? 'Assinar novamente' : 'Assinar na tela'}</Button>}
           {sig && <span className="text-xs text-muted-foreground self-center">Assinado por {sig.name} em {new Date(sig.at).toLocaleString('pt-BR')}</span>}
         </div>
         <SignaturePad
@@ -160,7 +180,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
           onClose={() => setSignOpen(false)}
           onSave={async ({ image, name, doc: d }) => {
             const at = new Date().toISOString();
-            const { error } = await supabase.from('contracts').update({ signature_data: image, signer_name: name, signer_doc: d || null, signed_at: at }).eq('id', contract.id);
+            const { error } = await supabase.from('contracts').update({ signature_data: image, signer_name: name, signer_doc: d || null, signed_at: at, signature_method: 'loja', sign_token: null, sign_token_expires_at: null }).eq('id', contract.id);
             if (error) { toast({ title: 'Erro ao salvar assinatura', description: error.message, variant: 'destructive' }); return; }
             Object.assign(contract as any, { signature_data: image, signer_name: name, signer_doc: d, signed_at: at });
             setSig({ image, name, doc: d, at });
@@ -174,6 +194,21 @@ export function ContractPDFModal({ contract, onClose }: Props) {
           <div ref={ref} className="bg-card text-card-foreground rounded-lg p-4 text-xs space-y-2 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:p-1 [&_th]:border [&_th]:border-border [&_th]:p-1 [&_th]:text-left [&_.box]:border [&_.box]:border-border [&_.box]:p-2 [&_.box]:my-2 [&_.sig]:flex [&_.sig]:gap-10 [&_.sig]:mt-10 [&_.sig>div]:flex-1 [&_.sig>div]:border-t [&_.sig>div]:border-foreground [&_.sig>div]:text-center">
             <Via label="Via Loja" />
             <Via label="Via Cliente" />
+            {evidence?.signature_method === 'link' && evidence.signed_at && (
+              <div className="via">
+                <h3>FOLHA DE EVIDÊNCIAS DA ASSINATURA ELETRÔNICA</h3>
+                <div className="box">
+                  Contrato: {contract.number}<br />Signatário: {evidence.signer_name} — CPF/CNPJ: {evidence.signer_doc}<br />
+                  Data/hora: {signatureDate(evidence.signed_at)} (horário de Brasília)<br />IP: {evidence.signer_ip || 'não informado'}<br />
+                  Dispositivo: {evidence.signer_user_agent || 'não informado'}<br />Código de integridade (SHA-256): {evidence.signed_content_hash}
+                </div>
+                <p>A assinatura foi registrada pelo link individual enviado ao cliente, após aceite das cláusulas e envio de selfie com documento.</p>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                  {selfie && <img src={selfie} alt="Selfie com documento" style={{ maxHeight: 260, maxWidth: '48%', objectFit: 'contain' }} />}
+                  {evidence.signature_data && <img src={evidence.signature_data} alt="Assinatura" style={{ maxHeight: 120, maxWidth: '48%', objectFit: 'contain', background: '#fff' }} />}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </DialogContent>
