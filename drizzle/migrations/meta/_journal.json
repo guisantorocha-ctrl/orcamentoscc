@@ -78,6 +78,13 @@
       "when": 1796068690480,
       "tag": "0010_signature_snapshot_hash_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796083600238,
+      "tag": "0011_restrict_platform_settings_read",
+      "breakpoints": true
     }
   ]
 }
