@@ -16,3 +16,9 @@
 - [ ] Fase 4: assinatura digital via ZapSign (aguardando token da conta)
 - [x] SaaS etapas 1-4: empresas, teste grátis, Pix manual, painel da plataforma, cadastro "Teste grátis"
 - [ ] SaaS etapa 5: página pública de vendas
+
+## Cadastro digital de clientes
+- [ ] Link geral por login da loja, envio WhatsApp e QR Code.
+- [ ] Cadastro público PF/PJ com documentos opcionais e consentimento.
+- [ ] Recebimento privado, análise e identificação dos cadastros digitais.
+- [ ] Testes de envio, persistência e conferência autenticada.

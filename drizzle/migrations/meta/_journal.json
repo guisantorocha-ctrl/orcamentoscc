@@ -85,6 +85,13 @@
       "when": 1796083600238,
       "tag": "0011_restrict_platform_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796085227072,
+      "tag": "0012_client_digital_registration",
+      "breakpoints": true
     }
   ]
 }

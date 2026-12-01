@@ -124,6 +124,8 @@ export type Database = {
           name: string
           person_type: string
           phone: string | null
+          registration_consent_at: string | null
+          registration_source: string
           rg: string | null
           state_registration: string | null
           trade_name: string | null
@@ -154,6 +156,8 @@ export type Database = {
           name: string
           person_type?: string
           phone?: string | null
+          registration_consent_at?: string | null
+          registration_source?: string
           rg?: string | null
           state_registration?: string | null
           trade_name?: string | null
@@ -184,6 +188,8 @@ export type Database = {
           name?: string
           person_type?: string
           phone?: string | null
+          registration_consent_at?: string | null
+          registration_source?: string
           rg?: string | null
           state_registration?: string | null
           trade_name?: string | null
@@ -1208,6 +1214,24 @@ export type Database = {
           },
         ]
       }
+      registration_rate_limits: {
+        Row: {
+          attempts: number
+          key_hash: string
+          window_start: string
+        }
+        Insert: {
+          attempts?: number
+          key_hash: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key_hash?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       return_items: {
         Row: {
           condition: Database["public"]["Enums"]["return_item_condition"]
@@ -1331,6 +1355,7 @@ export type Database = {
           logo_url: string | null
           message_template: string | null
           quote_template: string | null
+          registration_token: string
           sale_message_template: string | null
           sale_quote_template: string | null
           store_name: string | null
@@ -1350,6 +1375,7 @@ export type Database = {
           logo_url?: string | null
           message_template?: string | null
           quote_template?: string | null
+          registration_token?: string
           sale_message_template?: string | null
           sale_quote_template?: string | null
           store_name?: string | null
@@ -1369,6 +1395,7 @@ export type Database = {
           logo_url?: string | null
           message_template?: string | null
           quote_template?: string | null
+          registration_token?: string
           sale_message_template?: string | null
           sale_quote_template?: string | null
           store_name?: string | null
@@ -1512,6 +1539,7 @@ export type Database = {
         Returns: undefined
       }
       cancel_invite: { Args: { _id: string }; Returns: undefined }
+      claim_registration_attempt: { Args: { _key: string }; Returns: boolean }
       equipment_reserved_qty: {
         Args: {
           _end: string
@@ -1568,6 +1596,10 @@ export type Database = {
         Returns: undefined
       }
       same_org: { Args: { _uid: string }; Returns: boolean }
+      submit_digital_registration: {
+        Args: { _data: Json; _docs: Json; _id: string; _token: string }
+        Returns: string
+      }
       update_my_org: {
         Args: { _cnpj: string; _name: string }
         Returns: undefined
