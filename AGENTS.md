@@ -10,3 +10,4 @@
 - SaaS tenancy: organizations + organization_members (one org per user); rows stay owned by user_id and only equipments and admin overrides widen to the org via security-definer `same_org()`, preserving per-login store privacy inside a company.
 - Subscription status, trial and paid-until change only through security-definer RPCs (platform admins confirm Pix payments), so tenants cannot grant themselves access; access rules live in `src/lib/subscription.ts` with tests.
 - Client contract signing uses a single-use 7-day link served only by the `contract-sign` edge function from a frozen, hashed contract snapshot; completion runs in a service-only DB function and link-signed evidence is immutable, so clients never touch tables directly and signed terms cannot drift.
+- Dashboard sector navigation shares one entry list for desktop hover/click menus and mobile accordions, preserving existing visibility checks and preventing divergent destinations.

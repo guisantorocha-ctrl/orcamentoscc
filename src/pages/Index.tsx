@@ -52,7 +52,7 @@ const QuoteModal = lazy(() => import('@/components/QuoteModal').then(m => ({ def
 import { NotificationsBell } from '@/components/NotificationsBell';
 import { WhatsAppInboxPanel } from '@/components/whatsapp/WhatsAppInboxPanel';
 import { MessageCircle, CreditCard, Building2 } from 'lucide-react';
-import { useOrganization } from '@/hooks/useOrganization';
+import { DashboardNavigation } from '@/components/DashboardNavigation';
 
 const mainPageState = {
   search: '',
@@ -64,7 +64,6 @@ const mainPageState = {
 export default function Index() {
   const { signOut } = useAuth();
   const { canAccess, isAdmin } = useUserRole();
-  const { isPlatformAdmin } = useOrganization();
   const {
     equipments, settings, isLoaded,
     addEquipment, updateEquipment, deleteEquipment,
@@ -241,9 +240,9 @@ export default function Index() {
         onSelectCategory={setCategoryFilter}
       />
       {/* Header — two-tier: actions on top, nav links below */}
-      <header className="sticky top-0 z-[70] w-full glass border-b border-white/5">
+      <header className="sticky top-0 z-[70] w-full glass border-b border-border">
         {/* Top bar: brand + actions */}
-        <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 h-14 flex items-center justify-between gap-2">
+        <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 min-h-14 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow overflow-hidden relative group"
               style={{ background: settings.logoUrl ? 'transparent' : 'var(--gradient-brand)' }}>
@@ -262,48 +261,14 @@ export default function Index() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowImport(true)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-              title="Importar Planilha"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
-            </Button>
-
-            <Button variant="ghost" size="icon" onClick={() => setShowInbox(true)} title="Atendimento WhatsApp" className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-              <MessageCircle className="w-4 h-4 text-primary" />
-            </Button>
-            <WhatsAppInboxPanel open={showInbox} onOpenChange={setShowInbox} equipments={equipments} clients={clients} />
-
             <NotificationsBell />
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setShowSettings(true)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-              title="Configurações"
-            >
-              <Settings className="w-4 h-4" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              className="text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors rounded-xl"
-              title="Minha Conta"
-            >
-              <Link to="/conta"><LogOut className="w-4 h-4" /></Link>
-            </Button>
 
             <div className="w-px h-6 bg-border/50 mx-0.5 hidden sm:block" />
 
             <Button
               size="sm"
               className="gap-1.5 font-black uppercase tracking-tighter bg-primary text-primary-foreground shadow-glow hover:scale-105 active:scale-95 transition-all"
+              aria-label="Cadastrar novo item"
               onClick={() => { setEditEquipment(null); setShowForm(true); }}
             >
               <Plus className="w-4 h-4 stroke-[3px]" />
@@ -312,109 +277,15 @@ export default function Index() {
           </div>
         </div>
 
-        {/* Nav bar: module links */}
-        <div className="border-t border-white/5">
-          <nav className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 flex items-center gap-1 overflow-x-auto scrollbar-hide h-11">
-            {canAccess('clients') && (
-              <Link to="/clientes">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <Users className="w-4 h-4" />
-                  <span>Clientes</span>
-                  {clients.length > 0 && (
-                    <span className="bg-primary/15 text-primary text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">
-                      {clients.length}
-                    </span>
-                  )}
-                </Button>
-              </Link>
-            )}
-            <Link to="/precos">
-              <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                <DollarSign className="w-4 h-4" />
-                <span>Tabela de Preços</span>
-              </Button>
-            </Link>
-            <Link to="/plano">
-              <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                <CreditCard className="w-4 h-4" />
-                <span>Meu plano</span>
-              </Button>
-            </Link>
-            {isPlatformAdmin && (
-              <Link to="/plataforma">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <Building2 className="w-4 h-4" />
-                  <span>Plataforma</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('crm') && (
-              <Link to="/crm">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <Target className="w-4 h-4" />
-                  <span>CRM</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('quotes') && (
-              <Link to="/orcamentos">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <ClipboardList className="w-4 h-4" />
-                  <span>Orçamentos</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('quotes') && (
-              <Link to="/contratos">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <ClipboardList className="w-4 h-4" />
-                  <span>Contratos</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('quotes') && (
-              <Link to="/contratos/novo">
-                <Button size="sm" className="gap-2 font-bold px-3 whitespace-nowrap">
-                  <ClipboardList className="w-4 h-4" />
-                  <span>Emitir contrato</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('returns') && (
-              <Link to="/devolucoes">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <PackageCheck className="w-4 h-4" />
-                  <span>Devoluções</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('finance') && (
-              <Link to="/financeiro">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <DollarSign className="w-4 h-4" />
-                  <span>Financeiro</span>
-                </Button>
-              </Link>
-            )}
-            {canAccess('dashboard') && (
-              <Link to="/dashboard">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <BarChart3 className="w-4 h-4" />
-                  <span>Dashboard</span>
-                </Button>
-              </Link>
-            )}
-            {isAdmin && (
-              <Link to="/usuarios">
-                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground font-bold px-3 whitespace-nowrap">
-                  <UserCog className="w-4 h-4" />
-                  <span>Usuários</span>
-                </Button>
-              </Link>
-            )}
-          </nav>
-        </div>
+        <DashboardNavigation
+          onNewItem={() => { setEditEquipment(null); setShowForm(true); }}
+          onImport={() => setShowImport(true)}
+          onInbox={() => setShowInbox(true)}
+          onSettings={() => setShowSettings(true)}
+        />
       </header>
+
+      <WhatsAppInboxPanel open={showInbox} onOpenChange={setShowInbox} equipments={equipments} clients={clients} />
 
       {/* Toolbar */}
       <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-8 pt-6 sm:pt-8 pb-4 space-y-6">
