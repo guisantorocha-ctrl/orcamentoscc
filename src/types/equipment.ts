@@ -116,7 +116,7 @@ export interface QuoteItem {
 
 export type PersonType = 'pf' | 'pj';
 export type ClientAnalysisStatus = 'pendente' | 'em_analise' | 'aprovado' | 'reprovado';
-export type ClientDocType = 'contrato_social' | 'cnh' | 'rg' | 'cpf' | 'comprovante_endereco' | 'outro';
+export type ClientDocType = 'contrato_social' | 'cnh' | 'rg' | 'cpf' | 'comprovante_endereco' | 'outro' | 'selfie_doc' | 'cartao_cnpj' | 'doc_socio' | 'selfie_socio';
 
 export interface ClientAddress {
   zip?: string;
@@ -190,6 +190,10 @@ export const CLIENT_DOC_LABEL: Record<ClientDocType, string> = {
   cpf: 'CPF',
   comprovante_endereco: 'Comprovante de Endereço',
   outro: 'Outro',
+  selfie_doc: 'Selfie com documento',
+  cartao_cnpj: 'Cartão CNPJ',
+  doc_socio: 'Documento do sócio',
+  selfie_socio: 'Selfie do sócio com documento',
 };
 
 

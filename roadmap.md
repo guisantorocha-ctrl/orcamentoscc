@@ -18,7 +18,7 @@
 - [ ] SaaS etapa 5: página pública de vendas
 
 ## Cadastro digital de clientes
-- [ ] Link geral por login da loja, envio WhatsApp e QR Code.
-- [ ] Cadastro público PF/PJ com documentos opcionais e consentimento.
-- [ ] Recebimento privado, análise e identificação dos cadastros digitais.
+- [x] Link geral por login da loja, envio WhatsApp e QR Code.
+- [x] Cadastro público PF/PJ com documentos opcionais e consentimento.
+- [x] Recebimento privado, análise e identificação dos cadastros digitais.
 - [ ] Testes de envio, persistência e conferência autenticada.

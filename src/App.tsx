@@ -28,6 +28,7 @@ import PriceListPage from "./pages/PriceListPage.tsx";
 import PlanPage from "./pages/PlanPage.tsx";
 import PlatformAdminPage from "./pages/PlatformAdminPage.tsx";
 import SignContractPage from "./pages/SignContractPage.tsx";
+import RegisterClientPage from "./pages/RegisterClientPage.tsx";
 import { SubscriptionGate } from "./components/saas/SubscriptionGate";
 
 const queryClient = new QueryClient({
@@ -68,6 +69,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/assinar/:token" element={<SignContractPage />} />
+          <Route path="/cadastro/:token" element={<RegisterClientPage />} />
           <Route path="/" element={
             <ProtectedRoute>
               <RoleGuard module="catalog"><Index /></RoleGuard>

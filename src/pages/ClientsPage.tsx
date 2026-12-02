@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NotificationsBell } from '@/components/NotificationsBell';
+import { RegistrationLinkButton } from '@/components/clients/RegistrationLinkButton';
 
 const STATUS_COLOR: Record<ClientAnalysisStatus, string> = {
   pendente: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
@@ -237,6 +238,7 @@ export default function ClientsPage() {
           </div>
           <div className="flex items-center gap-2">
             <NotificationsBell />
+            <RegistrationLinkButton />
             <Button onClick={handleOpenNew} className="gap-2 bg-primary text-primary-foreground font-black uppercase tracking-tight">
               <Plus className="w-4 h-4 stroke-[3]" />
               <span className="hidden sm:inline">Novo Cliente</span>
