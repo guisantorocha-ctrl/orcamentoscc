@@ -11,3 +11,4 @@
 - Subscription status, trial and paid-until change only through security-definer RPCs (platform admins confirm Pix payments), so tenants cannot grant themselves access; access rules live in `src/lib/subscription.ts` with tests.
 - Client contract signing uses a single-use 7-day link served only by the `contract-sign` edge function from a frozen, hashed contract snapshot; completion runs in a service-only DB function and link-signed evidence is immutable, so clients never touch tables directly and signed terms cannot drift.
 - Dashboard sector navigation shares one entry list for desktop hover/click menus and mobile accordions, preserving existing visibility checks and preventing divergent destinations.
+- Driver routes are computed client-side (nearest-neighbour + 2-opt on contract work coordinates, `src/lib/routeOptimizer.ts`) and opened in Google Maps links split into ≤10-stop legs, avoiding paid routing APIs.

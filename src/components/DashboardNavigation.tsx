@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Building2, ClipboardList, CreditCard, DollarSign, FileSpreadsheet, LogOut, Menu, MessageCircle, Package, PackageCheck, Plus, Settings, Tag, Target, UserCog, Users, X, type LucideIcon } from 'lucide-react';
+import { BarChart3, Building2, ClipboardList, CreditCard, DollarSign, FileSpreadsheet, LogOut, Menu, MessageCircle, Package, PackageCheck, Plus, Settings, Tag, Target, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useOrganization } from '@/hooks/useOrganization';
 import { Button } from '@/components/ui/button';
@@ -38,6 +38,7 @@ export function DashboardNavigation({ onNewItem, onImport, onInbox, onSettings }
       { label: 'Emitir contrato', icon: Plus, href: '/contratos/novo', visible: canAccess('quotes') },
       { label: 'Contratos', icon: ClipboardList, href: '/contratos', visible: canAccess('quotes') },
       { label: 'Devoluções', icon: PackageCheck, href: '/devolucoes', visible: canAccess('returns') },
+      { label: 'Rota do motorista', icon: Truck, href: '/rotas', visible: canAccess('returns') },
     ] },
     { label: 'Catálogo', icon: Package, entries: [
       { label: 'Cadastrar item', icon: Plus, action: onNewItem },

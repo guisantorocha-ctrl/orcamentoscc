@@ -18,6 +18,7 @@ import FinancePage from "./pages/FinancePage.tsx";
 import DashboardPage from "./pages/DashboardPage.tsx";
 import UsersPage from "./pages/UsersPage.tsx";
 import AccountPage from "./pages/AccountPage.tsx";
+import RoutesPage from "./pages/RoutesPage.tsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ContractsPage from "./pages/ContractsPage.tsx";
@@ -118,6 +119,11 @@ const App = () => (
           <Route path="/contratos/novo" element={
             <ProtectedRoute>
               <RoleGuard module="quotes"><ContractNewPage /></RoleGuard>
+            </ProtectedRoute>
+          } />
+          <Route path="/rotas" element={
+            <ProtectedRoute>
+              <RoleGuard module="returns"><RoutesPage /></RoleGuard>
             </ProtectedRoute>
           } />
           <Route path="/precos" element={

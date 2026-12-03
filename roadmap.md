@@ -22,3 +22,10 @@
 - [x] Cadastro público PF/PJ com documentos opcionais e consentimento.
 - [x] Recebimento privado, análise e identificação dos cadastros digitais.
 - [ ] Testes de envio, persistência e conferência autenticada.
+
+## Operação diária da locadora
+- [x] Fase 1: Rota do motorista — entregas/retiradas do dia, ordem mais curta, ajuste manual e abertura no Maps.
+- [ ] Fase 2: Cobrança automática de dias de atraso na devolução.
+- [ ] Fase 3: Patrimônio / nº de série por unidade de equipamento.
+- [ ] Fase 4: Troca rápida de equipamento com defeito (envia o antigo para manutenção).
+- [ ] Fase 5: Disponibilidade por data futura e fechamento de caixa diário.
