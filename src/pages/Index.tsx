@@ -366,7 +366,7 @@ export default function Index() {
           </div>
 
           {/* Type filter buttons: Locação | Venda | Todos */}
-          <div className="flex bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner">
+          <div className="flex max-w-full flex-wrap justify-center bg-muted/30 p-1 rounded-2xl border border-white/5 shadow-inner">
             {([
               { id: 'rental' as const, label: 'Locação', icon: Tag, count: rentalCount, color: 'text-blue-400' },
               { id: 'sale' as const, label: 'Venda', icon: ShoppingCart, count: saleCount, color: 'text-emerald-400' },
