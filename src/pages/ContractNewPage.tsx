@@ -16,6 +16,7 @@ import { ContractPDFModal } from '@/components/ContractPDFModal';
 import { PRICE_PERIODS, PricePeriodKey, Client } from '@/types/equipment';
 import { formatCurrency } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
+import { localToday, rentalEnd } from '@/lib/rentalRules';
 
 const num = (v: string) => Number(v.replace(',', '.')) || 0;
 
@@ -32,8 +33,8 @@ export default function ContractNewPage() {
   const [tab, setTab] = useState<'rental' | 'sale'>('rental');
   const [eqQ, setEqQ] = useState('');
   const [items, setItems] = useState<ContractCartItem[]>([]);
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(localToday());
+  const [endDate, setEndDate] = useState(() => rentalEnd(localToday(), 'monthly'));
   const [billing, setBilling] = useState<PricePeriodKey>('monthly');
   const [discount, setDiscount] = useState('0');
   const [delivery, setDelivery] = useState('0');
@@ -56,10 +57,15 @@ export default function ContractNewPage() {
   const totals = contractTotals(items, { generalDiscount: num(discount), deliveryCost: num(delivery), pickupCost: num(pickup) });
 
   const addItem = (eqId: string) => {
-    const equipment = equipments.find(e => e.id === eqId)!;
+    const equipment = equipments.find(e => e.id === eqId);
+    if (!equipment) return;
     setItems(p => [...p, { id: crypto.randomUUID(), equipment, period: billing, qty: 1, discountPercent: 0 }]);
   };
-  const upd = (id: string, patch: Partial<ContractCartItem>) => setItems(p => p.map(i => i.id === id ? { ...i, ...patch } : i));
+  const changePeriod = (period: PricePeriodKey) => { setBilling(period); setEndDate(rentalEnd(startDate || localToday(), period)); if (!startDate) setStartDate(localToday()); };
+  const upd = (id: string, patch: Partial<ContractCartItem>) => {
+    setItems(p => p.map(i => i.id === id ? { ...i, ...patch } : i));
+    if (patch.period) changePeriod(patch.period);
+  };
 
   const pickClient = (c: Client) => {
     setClient(c); setClientQ('');
@@ -68,6 +74,8 @@ export default function ContractNewPage() {
 
   const submit = async () => {
     if (!client) return toast({ title: 'Selecione o cliente', variant: 'destructive' });
+    if (!startDate || !endDate || endDate <= startDate) return toast({ title: 'Informe um período válido', variant: 'destructive' });
+    if (items.some(i => i.qty <= 0)) return toast({ title: 'Informe quantidades maiores que zero', variant: 'destructive' });
     if (!items.length) return toast({ title: 'Adicione ao menos um item', variant: 'destructive' });
     setSaving(true);
     const c = await createContract({
@@ -173,10 +181,10 @@ export default function ContractNewPage() {
           <Card className="card-equipment p-4 space-y-3">
             <h2 className="font-black uppercase text-sm">5. Período e valores</h2>
             <div className="grid sm:grid-cols-3 gap-2">
-              <div><Label>Início</Label><Input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></div>
+              <div><Label>Início</Label><Input type="date" value={startDate} onChange={e => { setStartDate(e.target.value); setEndDate(rentalEnd(e.target.value, billing)); }} /></div>
               <div><Label>Fim</Label><Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></div>
               <div><Label>Período de cobrança</Label>
-                <select className="w-full h-10 rounded-md border border-input bg-background px-2 text-sm" value={billing} onChange={e => setBilling(e.target.value as PricePeriodKey)}>
+                <select className="w-full h-10 rounded-md border border-input bg-background px-2 text-sm" value={billing} onChange={e => changePeriod(e.target.value as PricePeriodKey)}>
                   {PRICE_PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
                 </select></div>
               <div><Label>Desconto geral %</Label><Input type="number" value={discount} onChange={e => setDiscount(e.target.value)} /></div>

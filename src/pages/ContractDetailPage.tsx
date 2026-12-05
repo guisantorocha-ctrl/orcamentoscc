@@ -12,6 +12,8 @@ import { useContracts, ContractItemRecord } from '@/hooks/useContracts';
 import { useInvoices, PaymentMethod, InvoiceRecord } from '@/hooks/useInvoices';
 import { ContractPDFModal } from '@/components/ContractPDFModal';
 import ReturnModal from '@/components/ReturnModal';
+import { RenewContractDialog } from '@/components/contracts/RenewContractDialog';
+import { ContractOperationsPanel } from '@/components/contracts/ContractOperationsPanel';
 import { ContractSignatureSection } from '@/components/contracts/ContractSignatureSection';
 import { formatCurrency, cn } from '@/lib/utils';
 import { daysToEnd, dueLabel, dueMessage, waLink } from '@/lib/contractFlow';
@@ -30,6 +32,7 @@ export default function ContractDetailPage() {
   const contract = contracts.find(c => c.id === id) || null;
   const [items, setItems] = useState<ContractItemRecord[]>([]);
   const [pdf, setPdf] = useState(false);
+  const [renewOpen, setRenewOpen] = useState(false);
   const [ret, setRet] = useState(false);
   const [invOpen, setInvOpen] = useState(false);
   const [payInv, setPayInv] = useState<InvoiceRecord | null>(null);
@@ -61,23 +64,25 @@ export default function ContractDetailPage() {
   const current = steps.findIndex(s => !s.done);
 
   function openInvoice(prefill?: { amount: number; ps?: string; pe?: string; desc?: string; due?: string }) {
+    if (!contract) return;
     setForm({
-      amount: String((prefill?.amount ?? Number(contract!.total)).toFixed(2)),
-      due: prefill?.due || contract!.start_date || new Date().toISOString().slice(0, 10),
-      method: (contract!.payment_method as PaymentMethod) in METHODS ? (contract!.payment_method as PaymentMethod) : 'pix',
+      amount: String((prefill?.amount ?? Number(contract.total)).toFixed(2)),
+      due: prefill?.due || contract.start_date || new Date().toISOString().slice(0, 10),
+      method: (contract.payment_method as PaymentMethod) in METHODS ? (contract.payment_method as PaymentMethod) : 'pix',
       line: '', url: '',
-      ps: prefill?.ps ?? contract!.start_date ?? '', pe: prefill?.pe ?? contract!.end_date ?? '',
-      desc: prefill?.desc ?? `Locação — contrato ${contract!.number}`,
+      ps: prefill?.ps ?? contract.start_date ?? '', pe: prefill?.pe ?? contract.end_date ?? '',
+      desc: prefill?.desc ?? `Locação — contrato ${contract.number}`,
     });
     setInvOpen(true);
   }
 
   async function saveInvoice() {
+    if (!contract) return;
     setBusy(true);
     try {
       await createInvoice({
-        contract_id: contract!.id, quote_id: contract!.quote_id ?? null, client_id: contract!.client_id,
-        client_snapshot: contract!.client_snapshot, description: form.desc, amount: Number(form.amount) || 0,
+        contract_id: contract.id, quote_id: contract.quote_id ?? null, client_id: contract.client_id,
+        client_snapshot: contract.client_snapshot, description: form.desc, amount: Number(form.amount) || 0,
         due_date: form.due || null, payment_method: form.method,
         boleto_line: form.method === 'boleto' ? form.line || null : null,
         boleto_url: form.method === 'boleto' ? form.url || null : null,
@@ -90,18 +95,6 @@ export default function ContractDetailPage() {
     } finally { setBusy(false); }
   }
 
-  async function doRenew() {
-    setBusy(true);
-    try {
-      const oldEnd = contract!.end_date || undefined;
-      const r = await renewContract(contract!);
-      toast({ title: 'Contrato renovado', description: `Novo vencimento: ${fmtDate(r.periodEnd)}` });
-      openInvoice({ amount: r.rentalAmount, ps: r.periodStart, pe: r.periodEnd, due: oldEnd, desc: `Renovação — contrato ${contract!.number}` });
-    } catch (e: any) {
-      toast({ title: 'Não foi possível renovar', description: e.message, variant: 'destructive' });
-    } finally { setBusy(false); }
-  }
-
   async function confirmPay() {
     if (!payInv) return;
     await markPaid(payInv.id, payMethod);
@@ -110,9 +103,10 @@ export default function ContractDetailPage() {
   }
 
   function sendBoleto(inv: InvoiceRecord) {
-    const txt = `Olá ${contract!.client_snapshot?.name || ''}, segue a cobrança ${inv.invoice_number} do contrato ${contract!.number}.\nValor: ${formatCurrency(Number(inv.amount))}\nVencimento: ${fmtDate(inv.due_date)}` +
+    if (!contract) return;
+    const txt = `Olá ${contract.client_snapshot?.name || ''}, segue a cobrança ${inv.invoice_number} do contrato ${contract.number}.\nValor: ${formatCurrency(Number(inv.amount))}\nVencimento: ${fmtDate(inv.due_date)}` +
       (inv.boleto_line ? `\nLinha digitável: ${inv.boleto_line}` : '') + (inv.boleto_url ? `\nBoleto: ${inv.boleto_url}` : '');
-    window.open(waLink(contract!.client_snapshot?.phone, txt), '_blank');
+    window.open(waLink(contract.client_snapshot?.phone, txt), '_blank');
   }
 
   return (
@@ -159,7 +153,7 @@ export default function ContractDetailPage() {
               <Button variant="outline" className="gap-1" onClick={() => window.open(waLink(contract.client_snapshot?.phone, dueMessage(contract)), '_blank')}>
                 <MessageCircle className="w-4 h-4" />Avisar vencimento
               </Button>
-              <Button variant="outline" className="gap-1" disabled={busy} onClick={doRenew}><RefreshCw className="w-4 h-4" />Renovar</Button>
+              <Button variant="outline" className="gap-1" disabled={busy} onClick={()=>setRenewOpen(true)}><RefreshCw className="w-4 h-4" />Renovar</Button>
               <Button variant="secondary" className="gap-1" onClick={() => setRet(true)}><PackageCheck className="w-4 h-4" />Registrar devolução</Button>
             </div>
             <p className={cn('text-sm font-semibold', days !== null && days < 0 ? 'text-destructive' : days !== null && days <= 7 ? 'text-primary' : '')}>
@@ -168,6 +162,7 @@ export default function ContractDetailPage() {
           </Card>
         )}
 
+        <ContractOperationsPanel contract={contract} items={items} onChanged={()=>{reload();getItems(contract.id).then(setItems);}} />
         <ContractSignatureSection contractId={contract.id} phone={contract.client_snapshot?.phone} onSigned={reload} />
 
         <div className="grid md:grid-cols-2 gap-4">
@@ -207,6 +202,7 @@ export default function ContractDetailPage() {
         </Card>
       </main>
 
+      {renewOpen && <RenewContractDialog contract={contract} onClose={()=>setRenewOpen(false)} onSaved={()=>{reload();refresh();}}/>}
       <ContractPDFModal contract={pdf ? contract : null} onClose={() => setPdf(false)} />
 
       {ret && (

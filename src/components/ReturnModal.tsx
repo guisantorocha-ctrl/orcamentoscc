@@ -8,6 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useInvoices } from '@/hooks/useInvoices';
+import { useRentalOperations } from '@/hooks/useRentalOperations';
+import { lateCharge, overdueDays, localToday } from '@/lib/rentalRules';
 import {
   useReturns, ContractRecord, ContractItemRecord, ReturnItemCondition, NewReturnItem,
 } from '@/hooks/useReturns';
@@ -44,16 +48,21 @@ interface Row {
   damage_cost: number;
   damage_description: string;
   photoFiles: File[];
+  asset_ids: string[];
 }
 
 export default function ReturnModal({ contract, open, onOpenChange, onSaved }: Props) {
   const { toast } = useToast();
   const { getContractItems, registerReturn } = useReturns();
+  const { invoices } = useInvoices();
+  const { assets, allocations } = useRentalOperations(contract.id);
+  const [chargeLate, setChargeLate] = useState(false);
+  const [invoiceId, setInvoiceId] = useState('new');
   const [items, setItems] = useState<ContractItemRecord[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [responsible, setResponsible] = useState('');
   const [observations, setObservations] = useState('');
-  const [returnDate, setReturnDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [returnDate, setReturnDate] = useState(() => localToday());
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -72,12 +81,14 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
         damage_cost: 0,
         damage_description: '',
         photoFiles: [],
+        asset_ids: [],
       })));
       setLoading(false);
-    });
+    }).catch(e=>{ setLoading(false); toast({title:'Erro ao carregar itens',description:e.message,variant:'destructive'}); });
+    setChargeLate(false); setInvoiceId('new');
     setResponsible('');
     setObservations('');
-    setReturnDate(new Date().toISOString().slice(0, 10));
+    setReturnDate(localToday());
   }, [open, contract.id, getContractItems]);
 
   const totals = useMemo(() => {
@@ -87,6 +98,10 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     const isTotal = totalReturned >= totalExpected && rows.every((r) => r.qty_returned >= r.qty_max);
     return { totalReturned, totalExpected, damage, isTotal };
   }, [rows]);
+
+  const daysLate = overdueDays(contract.end_date, returnDate);
+  const lateTotal = rows.reduce((sum,row) => { const item = items.find(i=>i.id===row.contract_item_id); return sum + (item ? lateCharge(item,row.qty_returned,daysLate) : 0); },0);
+  const openInvoices = invoices.filter(i=>i.contract_id===contract.id && ['pendente','vencido'].includes(i.status));
 
   function updateRow(idx: number, patch: Partial<Row>) {
     setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
@@ -121,6 +136,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
         damage_cost: r.damage_cost || 0,
         damage_description: r.damage_description || undefined,
         photoFiles: r.photoFiles,
+        asset_ids: r.asset_ids,
       }));
 
     if (payload.length === 0) {
@@ -129,6 +145,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
       return;
     }
 
+    try {
     const result = await registerReturn({
       contract_id: contract.id,
       return_date: returnDate,
@@ -136,6 +153,8 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
       observations: observations || undefined,
       status: totals.isTotal ? 'total' : 'parcial',
       items: payload,
+      charge_late: chargeLate,
+      invoice_id: invoiceId === 'new' ? undefined : invoiceId,
     });
     setSaving(false);
     if (result) {
@@ -148,6 +167,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     } else {
       toast({ title: 'Erro ao registrar devolução', variant: 'destructive' });
     }
+    } catch(e) { toast({title:'Não foi possível devolver',description:(e as {message?:string}).message,variant:'destructive'}); } finally {setSaving(false);}
   }
 
   return (
@@ -234,6 +254,8 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
                     </div>
                   </div>
 
+                  {allocations.some(l=>l.contract_item_id===r.contract_item_id) && <div className="flex flex-wrap gap-3">{allocations.filter(l=>l.contract_item_id===r.contract_item_id).map(l=><Label key={l.asset_id} className="flex items-center gap-2 text-sm"><Checkbox checked={r.asset_ids.includes(l.asset_id)} onCheckedChange={v=>updateRow(idx,{asset_ids:v===true?[...r.asset_ids,l.asset_id]:r.asset_ids.filter(id=>id!==l.asset_id)})}/>{assets.find(a=>a.id===l.asset_id)?.asset_code || 'Patrimônio'}</Label>)}</div>}
+
                   {r.condition !== 'ok' && (
                     <>
                       <div>
@@ -281,6 +303,11 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
             </div>
           )}
 
+          {daysLate > 0 && <div className="border border-destructive/30 bg-destructive/5 rounded-lg p-3 space-y-3">
+            <p className="font-semibold text-sm">Atraso: {daysLate} dia(s) · Diárias excedentes: {formatCurrency(lateTotal)}</p>
+            <Label className="flex items-center gap-2"><Checkbox checked={chargeLate} onCheckedChange={v=>setChargeLate(v===true)}/>Adicionar diárias excedentes à fatura</Label>
+            {chargeLate && <Select value={invoiceId} onValueChange={setInvoiceId}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="new">Emitir nova fatura de atraso</SelectItem>{openInvoices.map(i=><SelectItem key={i.id} value={i.id}>{i.invoice_number} · {formatCurrency(Number(i.amount))}</SelectItem>)}</SelectContent></Select>}
+          </div>}
           <div>
             <Label className="text-xs">Observações gerais</Label>
             <Textarea rows={2} value={observations} onChange={(e) => setObservations(e.target.value)} />

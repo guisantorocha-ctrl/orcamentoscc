@@ -50,11 +50,13 @@ export function DashboardNavigation({ onNewItem, onImport, onInbox, onSettings }
     { label: 'Locação', icon: PackageCheck, entries: [
       { label: 'Emitir contrato', icon: Plus, href: '/contratos/novo', visible: canAccess('quotes') },
       { label: 'Contratos', icon: ClipboardList, href: '/contratos', visible: canAccess('quotes') },
+      { label: 'Renovações', icon: ClipboardList, href: '/renovacoes', visible: canAccess('quotes') },
       { label: 'Devoluções', icon: PackageCheck, href: '/devolucoes', visible: canAccess('returns') },
       { label: 'Rota do motorista', icon: Truck, href: '/rotas', visible: canAccess('returns') },
     ] },
     { label: 'Catálogo', icon: Package, entries: [
       { label: 'Cadastrar item', icon: Plus, action: onNewItem },
+      { label: 'Patrimônio e manutenção', icon: Package, href: '/patrimonio', visible: canAccess('catalog') },
       { label: 'Preços e quantidades', icon: Tag, href: '/precos' },
       { label: 'Importar planilha', icon: FileSpreadsheet, action: onImport },
     ] },

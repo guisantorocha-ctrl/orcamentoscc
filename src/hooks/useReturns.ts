@@ -27,6 +27,7 @@ export interface ContractItemRecord {
   period: string | null;
   qty: number;
   unit_price: number;
+  discount_percent: number;
   subtotal: number;
   sort_order: number;
 }
@@ -64,6 +65,7 @@ export interface NewReturnItem {
   damage_cost: number;
   damage_description?: string;
   photoFiles?: File[];
+  asset_ids?: string[];
 }
 
 export function useReturns() {
@@ -92,7 +94,10 @@ export function useReturns() {
       .select('*')
       .eq('contract_id', contractId)
       .order('sort_order');
-    return (data as any) || [];
+    if (!data?.length) return [];
+    const { data: returned, error } = await supabase.from('return_items').select('contract_item_id,qty_returned,returns!inner(status)').in('contract_item_id',data.map(i=>i.id)).neq('returns.status','cancelada');
+    if (error) throw error;
+    return data.filter(i=>i.period!=='venda').map(i=>({ ...i, qty: Math.max(0,Number(i.qty)-(returned || []).filter(r=>r.contract_item_id===i.id).reduce((sum,r)=>sum+Number(r.qty_returned),0)) })).filter(i=>i.qty>0) as unknown as ContractItemRecord[];
   }, []);
 
   const getReturnItems = useCallback(async (returnId: string): Promise<ReturnItemRecord[]> => {
@@ -127,60 +132,34 @@ export function useReturns() {
     observations?: string;
     status: ReturnStatus;
     items: NewReturnItem[];
+    charge_late?: boolean;
+    invoice_id?: string;
   }): Promise<ReturnRecord | null> => {
     if (!user) return null;
-    const damage_total = params.items.reduce((s, i) => s + (i.damage_cost || 0), 0);
-    const { data: ret, error } = await supabase
-      .from('returns')
-      .insert({
-        user_id: user.id,
-        contract_id: params.contract_id,
-        return_date: params.return_date,
-        responsible: params.responsible ?? null,
-        observations: params.observations ?? null,
-        status: params.status,
-        damage_total,
-      } as any)
-      .select('*')
-      .single();
-    if (error || !ret) return null;
-
-    const retRow = ret as any as ReturnRecord;
-
-    // Upload photos and build items
-    const rows: any[] = [];
-    for (const it of params.items) {
-      const paths: string[] = [];
-      if (it.photoFiles && it.photoFiles.length) {
-        for (const f of it.photoFiles) {
-          const p = await uploadPhoto(retRow.id, f);
-          if (p) paths.push(p);
+    const id = crypto.randomUUID();
+    const uploaded: string[] = [];
+    try {
+      const rows = [];
+      for (const it of params.items) {
+        const photos = [];
+        for (const file of it.photoFiles || []) {
+          const path = await uploadPhoto(id,file);
+          if (!path) throw new Error('Não foi possível enviar a foto da vistoria.');
+          uploaded.push(path); photos.push(path);
         }
+        rows.push({...it,photoFiles:undefined,photos});
       }
-      rows.push({
-        return_id: retRow.id,
-        contract_item_id: it.contract_item_id,
-        equipment_id: it.equipment_id,
-        equipment_name: it.equipment_name,
-        qty_returned: it.qty_returned,
-        condition: it.condition,
-        damage_cost: it.damage_cost || 0,
-        damage_description: it.damage_description ?? null,
-        photos: paths,
-      });
+      const { error } = await supabase.rpc('register_rental_return', { _id:id,_contract:params.contract_id,_date:params.return_date,_responsible:params.responsible || '',_observations:params.observations || '',_items:rows as any,_charge:params.charge_late || false,_invoice:params.invoice_id || undefined });
+      if (error) throw error;
+      const {data,error:readError} = await supabase.from('returns').select('*').eq('id',id).single();
+      if(readError) throw readError;
+      await load(); return data as unknown as ReturnRecord;
+    } catch(error) {
+      // Only remove uploads when the transaction did not persist.
+      const {data} = await supabase.from('returns').select('id').eq('id',id).maybeSingle();
+      if(!data && uploaded.length) await supabase.storage.from('return-photos').remove(uploaded);
+      throw error;
     }
-    if (rows.length) await supabase.from('return_items').insert(rows as any);
-
-    // If total return, close contract to release stock reservations
-    if (params.status === 'total') {
-      await supabase
-        .from('contracts')
-        .update({ status: 'finalizado', finalized_at: new Date().toISOString() } as any)
-        .eq('id', params.contract_id);
-    }
-
-    await load();
-    return retRow;
   }, [user, uploadPhoto, load]);
 
   const cancelReturn = useCallback(async (id: string) => {

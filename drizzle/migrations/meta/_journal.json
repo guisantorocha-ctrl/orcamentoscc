@@ -92,6 +92,20 @@
       "when": 1796085227072,
       "tag": "0012_client_digital_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796491475127,
+      "tag": "0013_rental_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796491604589,
+      "tag": "0014_rental_asset_lifecycle",
+      "breakpoints": true
     }
   ]
 }

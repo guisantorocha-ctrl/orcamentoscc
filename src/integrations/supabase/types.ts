@@ -24,6 +24,7 @@ export type Database = {
           previous_status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -132,6 +134,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address_city?: string | null
           address_complement?: string | null
@@ -198,6 +201,46 @@ export type Database = {
         }
         Relationships: []
       }
+      contract_asset_allocations: {
+        Row: {
+          asset_id: string
+          contract_item_id: string
+          created_at: string
+          id: string
+          returned_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          contract_item_id: string
+          created_at?: string
+          id?: string
+          returned_at?: string | null
+        }
+        Update: {
+          asset_id?: string
+          contract_item_id?: string
+          created_at?: string
+          id?: string
+          returned_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_asset_allocations_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_asset_allocations_contract_item_id_fkey"
+            columns: ["contract_item_id"]
+            isOneToOne: false
+            referencedRelation: "contract_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contract_items: {
         Row: {
           contract_id: string
@@ -212,6 +255,7 @@ export type Database = {
           subtotal: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           contract_id: string
           created_at?: string
@@ -251,6 +295,42 @@ export type Database = {
             columns: ["equipment_id"]
             isOneToOne: false
             referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contract_operations: {
+        Row: {
+          contract_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id: string
+          created_at?: string
+          details: NonNullable<Json>
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_operations_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
         ]
@@ -301,6 +381,7 @@ export type Database = {
           work_name: string | null
           work_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           billing_period?: string | null
           canceled_at?: string | null
@@ -412,19 +493,20 @@ export type Database = {
         Row: {
           cache_key: string
           expires_at: string
-          results: Json
+          results: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           expires_at: string
-          results: Json
+          results: NonNullable<Json>
           user_id: string
         }
         Update: {
           cache_key?: string
           expires_at?: string
-          results?: Json
+          results?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -435,6 +517,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_reason?: string | null
           updated_at?: string
@@ -458,6 +541,7 @@ export type Database = {
           type: Database["public"]["Enums"]["interaction_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -514,6 +598,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           ai_reason?: string | null
@@ -587,6 +672,7 @@ export type Database = {
           return_item_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           contract_id?: string | null
@@ -655,6 +741,7 @@ export type Database = {
           last_number: number
           year: number
         }
+        ComputedFields: never
         Insert: {
           doc_type: string
           last_number?: number
@@ -667,8 +754,48 @@ export type Database = {
         }
         Relationships: []
       }
+      equipment_assets: {
+        Row: {
+          asset_code: string
+          created_at: string
+          equipment_id: string
+          id: string
+          serial_number: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_code: string
+          created_at?: string
+          equipment_id: string
+          id?: string
+          serial_number?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          asset_code?: string
+          created_at?: string
+          equipment_id?: string
+          id?: string
+          serial_number?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equipment_assets_equipment_id_fkey"
+            columns: ["equipment_id"]
+            isOneToOne: false
+            referencedRelation: "equipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equipment_maintenance: {
         Row: {
+          asset_id: string | null
           completed_at: string | null
           created_at: string
           equipment_id: string
@@ -679,7 +806,9 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
+          asset_id?: string | null
           completed_at?: string | null
           created_at?: string
           equipment_id: string
@@ -691,6 +820,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          asset_id?: string | null
           completed_at?: string | null
           created_at?: string
           equipment_id?: string
@@ -702,6 +832,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "equipment_maintenance_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "equipment_maintenance_equipment_id_fkey"
             columns: ["equipment_id"]
@@ -740,6 +877,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           available?: boolean | null
           category?: string | null
@@ -800,6 +938,7 @@ export type Database = {
           stock_quantity: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string | null
           cost_price?: number | null
@@ -855,6 +994,7 @@ export type Database = {
           status: Database["public"]["Enums"]["invoice_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           boleto_line?: string | null
@@ -930,6 +1070,7 @@ export type Database = {
           id: string
           org_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -959,6 +1100,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           org_id: string
@@ -994,6 +1136,7 @@ export type Database = {
           status: string
           trial_ends_at: string
         }
+        ComputedFields: never
         Insert: {
           cnpj?: string | null
           created_at?: string
@@ -1024,6 +1167,7 @@ export type Database = {
         Row: {
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           user_id: string
         }
@@ -1038,15 +1182,16 @@ export type Database = {
           pix_city: string | null
           pix_key: string | null
           pix_name: string | null
-          prices: Json
+          prices: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           pix_city?: string | null
           pix_key?: string | null
           pix_name?: string | null
-          prices?: Json
+          prices?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -1054,7 +1199,7 @@ export type Database = {
           pix_city?: string | null
           pix_key?: string | null
           pix_name?: string | null
-          prices?: Json
+          prices?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -1072,6 +1217,7 @@ export type Database = {
           subtotal: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipment_id?: string | null
@@ -1144,6 +1290,7 @@ export type Database = {
           work_name: string | null
           work_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           client_id?: string | null
@@ -1220,6 +1367,7 @@ export type Database = {
           key_hash: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           key_hash: string
@@ -1234,6 +1382,7 @@ export type Database = {
       }
       return_items: {
         Row: {
+          asset_ids: string[]
           condition: Database["public"]["Enums"]["return_item_condition"]
           contract_item_id: string | null
           created_at: string
@@ -1242,11 +1391,13 @@ export type Database = {
           equipment_id: string | null
           equipment_name: string
           id: string
-          photos: Json
+          photos: NonNullable<Json>
           qty_returned: number
           return_id: string
         }
+        ComputedFields: never
         Insert: {
+          asset_ids?: string[]
           condition?: Database["public"]["Enums"]["return_item_condition"]
           contract_item_id?: string | null
           created_at?: string
@@ -1255,11 +1406,12 @@ export type Database = {
           equipment_id?: string | null
           equipment_name: string
           id?: string
-          photos?: Json
+          photos?: NonNullable<Json>
           qty_returned?: number
           return_id: string
         }
         Update: {
+          asset_ids?: string[]
           condition?: Database["public"]["Enums"]["return_item_condition"]
           contract_item_id?: string | null
           created_at?: string
@@ -1268,7 +1420,7 @@ export type Database = {
           equipment_id?: string | null
           equipment_name?: string
           id?: string
-          photos?: Json
+          photos?: NonNullable<Json>
           qty_returned?: number
           return_id?: string
         }
@@ -1302,6 +1454,9 @@ export type Database = {
           created_at: string
           damage_total: number
           id: string
+          late_days: number
+          late_invoice_id: string | null
+          late_total: number
           observations: string | null
           responsible: string | null
           return_date: string
@@ -1309,11 +1464,15 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contract_id: string
           created_at?: string
           damage_total?: number
           id?: string
+          late_days?: number
+          late_invoice_id?: string | null
+          late_total?: number
           observations?: string | null
           responsible?: string | null
           return_date?: string
@@ -1326,6 +1485,9 @@ export type Database = {
           created_at?: string
           damage_total?: number
           id?: string
+          late_days?: number
+          late_invoice_id?: string | null
+          late_total?: number
           observations?: string | null
           responsible?: string | null
           return_date?: string
@@ -1339,6 +1501,13 @@ export type Database = {
             columns: ["contract_id"]
             isOneToOne: false
             referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "returns_late_invoice_id_fkey"
+            columns: ["late_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
             referencedColumns: ["id"]
           },
         ]
@@ -1364,6 +1533,7 @@ export type Database = {
           user_id: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           apply_discount_to_sale?: boolean
           bg_removal_method?: string
@@ -1413,6 +1583,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1439,6 +1610,7 @@ export type Database = {
           phone: string
           unread_count: number
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           contact_name?: string
@@ -1478,6 +1650,7 @@ export type Database = {
           status: string
           wa_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string
           conversation_id: string
@@ -1522,7 +1695,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -1540,6 +1713,7 @@ export type Database = {
       }
       cancel_invite: { Args: { _id: string }; Returns: undefined }
       claim_registration_attempt: { Args: { _key: string }; Returns: boolean }
+      complete_rental_maintenance: { Args: { _id: string }; Returns: undefined }
       equipment_reserved_qty: {
         Args: {
           _end: string
@@ -1548,6 +1722,17 @@ export type Database = {
           _start: string
         }
         Returns: number
+      }
+      exchange_rental_equipment: {
+        Args: {
+          _equipment: string
+          _item: string
+          _new_asset?: string
+          _old_asset?: string
+          _qty: number
+          _reason: string
+        }
+        Returns: string
       }
       finish_contract_signature: {
         Args: {
@@ -1570,10 +1755,13 @@ export type Database = {
         Returns: boolean
       }
       invite_member: { Args: { _email: string }; Returns: undefined }
-      is_org_admin: { Args: never; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
-      mark_overdue_invoices: { Args: never; Returns: undefined }
-      my_org_id: { Args: never; Returns: string }
+      is_org_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_overdue_invoices: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      my_org_id: { Args: Record<PropertyKey, never>; Returns: string }
       next_doc_number: { Args: { _prefix: string }; Returns: string }
       notify_org_payment: { Args: { _plan: string }; Returns: undefined }
       platform_update_org: {
@@ -1595,6 +1783,29 @@ export type Database = {
         }
         Returns: undefined
       }
+      register_rental_return: {
+        Args: {
+          _charge?: boolean
+          _contract: string
+          _date: string
+          _id: string
+          _invoice?: string
+          _items: Json
+          _observations: string
+          _responsible: string
+        }
+        Returns: string
+      }
+      renew_rental_contract: {
+        Args: {
+          _contract: string
+          _expected_end: string
+          _invoice?: boolean
+          _period: string
+        }
+        Returns: Json
+      }
+      rental_period_days: { Args: { _period: string }; Returns: number }
       same_org: { Args: { _uid: string }; Returns: boolean }
       submit_digital_registration: {
         Args: { _data: Json; _docs: Json; _id: string; _token: string }
