@@ -51,7 +51,7 @@ export function NotificationsBell() {
           .in('status', ['pendente', 'vencido'])
           .order('due_date', { ascending: true }),
         client.from('contracts')
-          .select('id, contract_number, end_date, status, client_snapshot')
+          .select('id, number, end_date, status, client_snapshot')
           .eq('status', 'ativo')
           .is('deleted_at', null)
           .not('end_date', 'is', null)
@@ -99,8 +99,8 @@ export function NotificationsBell() {
           severity: days < 0 ? 'critical' : days <= 2 ? 'warning' : 'info',
           icon: 'contract',
           title: days < 0
-            ? `Contrato ${c.contract_number ?? ''} atrasado ${Math.abs(days)}d`
-            : `Contrato ${c.contract_number ?? ''} encerra ${days === 0 ? 'hoje' : `em ${days}d`}`,
+            ? `Contrato ${c.number ?? ''} atrasado ${Math.abs(days)}d`
+            : `Contrato ${c.number ?? ''} encerra ${days === 0 ? 'hoje' : `em ${days}d`}`,
           detail: `${clientName} · fim ${format(new Date(c.end_date), 'dd/MM/yyyy')}`,
           link: '/orcamentos',
           order: days < 0 ? 5 : 20 + days,
