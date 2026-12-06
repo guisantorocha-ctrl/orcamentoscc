@@ -11,11 +11,13 @@ interface Props {
 }
 
 export function RoleGuard({ module, children }: Props) {
-  const { loading, canAccess, roles, reload } = useUserRole();
+  const { loading, canAccess, roles, reload, isDriverOnly } = useUserRole();
 
   if (loading) {
     return null;
   }
+
+  if (isDriverOnly && module !== 'driver') return <Navigate to="/motorista" replace />;
 
   if (!canAccess(module)) {
     return (

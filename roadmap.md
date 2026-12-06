@@ -29,4 +29,6 @@
 - [x] Fase 2: Cobrança automática de dias de atraso na devolução.
 - [x] Fase 3: Patrimônio / nº de série por unidade de equipamento.
 - [x] Fase 4: Troca rápida de equipamento com defeito (envia o antigo para manutenção).
+- [x] Fase 6: Solicitações de retirada/entrega, perfil motorista e app do motorista (GPS, fotos, assinatura, termo em PDF).
+- [ ] Fase 6b: dar baixa automática na devolução a partir da retirada concluída.
 - [ ] Fase 5: Disponibilidade por data futura e fechamento de caixa diário.

@@ -2,7 +2,7 @@ import { createContext, createElement, ReactNode, useContext, useEffect, useStat
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 
-export type AppRole = 'admin' | 'vendedor' | 'financeiro' | 'operacional';
+export type AppRole = 'admin' | 'vendedor' | 'financeiro' | 'operacional' | 'motorista';
 
 export type ModuleKey =
   | 'catalog'
@@ -12,7 +12,9 @@ export type ModuleKey =
   | 'finance'
   | 'dashboard'
   | 'crm'
-  | 'users';
+  | 'users'
+  | 'pickups'
+  | 'driver';
 
 // Access matrix: admin sees everything; other roles are scoped to their area.
 const ACCESS: Record<ModuleKey, AppRole[]> = {
@@ -24,6 +26,8 @@ const ACCESS: Record<ModuleKey, AppRole[]> = {
   dashboard: ['admin', 'financeiro'],
   crm:       ['admin', 'vendedor'],
   users:     ['admin'],
+  pickups:   ['admin', 'vendedor', 'operacional'],
+  driver:    ['motorista'],
 };
 
 // Module-level cache so roles survive navigation and transient network errors.
@@ -53,6 +57,7 @@ type UserRoleContextValue = {
   isAdmin: boolean;
   hasRole: (role: AppRole) => boolean;
   canAccess: (module: ModuleKey) => boolean;
+  isDriverOnly: boolean;
   reload: () => Promise<void>;
 };
 
@@ -102,6 +107,7 @@ export function UserRoleProvider({ children }: { children: ReactNode }) {
   useEffect(() => { load(); }, [load]);
 
   const isAdmin = roles.includes('admin');
+  const isDriverOnly = roles.length > 0 && roles.every((r) => r === 'motorista');
   const hasRole = (r: AppRole) => roles.includes(r);
   const canAccess = (mod: ModuleKey) =>
     isAdmin || ACCESS[mod].some((r) => roles.includes(r));
@@ -112,6 +118,7 @@ export function UserRoleProvider({ children }: { children: ReactNode }) {
     isAdmin,
     hasRole,
     canAccess,
+    isDriverOnly,
     reload: () => load(true),
   };
 

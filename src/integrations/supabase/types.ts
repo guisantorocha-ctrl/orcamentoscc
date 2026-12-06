@@ -1163,6 +1163,175 @@ export type Database = {
         }
         Relationships: []
       }
+      pickup_request_items: {
+        Row: {
+          asset_codes: string | null
+          condition: string | null
+          contract_item_id: string | null
+          created_at: string
+          equipment_name: string
+          id: string
+          notes: string | null
+          qty_done: number | null
+          qty_planned: number
+          request_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          asset_codes?: string | null
+          condition?: string | null
+          contract_item_id?: string | null
+          created_at?: string
+          equipment_name: string
+          id?: string
+          notes?: string | null
+          qty_done?: number | null
+          qty_planned?: number
+          request_id: string
+          sort_order?: number
+        }
+        Update: {
+          asset_codes?: string | null
+          condition?: string | null
+          contract_item_id?: string | null
+          created_at?: string
+          equipment_name?: string
+          id?: string
+          notes?: string | null
+          qty_done?: number | null
+          qty_planned?: number
+          request_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pickup_request_items_contract_item_id_fkey"
+            columns: ["contract_item_id"]
+            isOneToOne: false
+            referencedRelation: "contract_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pickup_request_items_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "pickup_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pickup_requests: {
+        Row: {
+          checkin_at: string | null
+          checkin_lat: number | null
+          checkin_lng: number | null
+          client_name: string | null
+          complete_lat: number | null
+          complete_lng: number | null
+          completed_at: string | null
+          contract_id: string | null
+          contract_number: string | null
+          created_at: string
+          driver_id: string | null
+          driver_notes: string | null
+          id: string
+          instructions: string | null
+          kind: string
+          number: string
+          photos: NonNullable<Json>
+          receiver_doc: string | null
+          receiver_name: string | null
+          scheduled_date: string
+          signature_data: string | null
+          site_contact: string | null
+          site_phone: string | null
+          status: string
+          time_window: string | null
+          updated_at: string
+          user_id: string
+          work_address: string | null
+          work_lat: number | null
+          work_lng: number | null
+          work_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checkin_at?: string | null
+          checkin_lat?: number | null
+          checkin_lng?: number | null
+          client_name?: string | null
+          complete_lat?: number | null
+          complete_lng?: number | null
+          completed_at?: string | null
+          contract_id?: string | null
+          contract_number?: string | null
+          created_at?: string
+          driver_id?: string | null
+          driver_notes?: string | null
+          id?: string
+          instructions?: string | null
+          kind?: string
+          number: string
+          photos?: NonNullable<Json>
+          receiver_doc?: string | null
+          receiver_name?: string | null
+          scheduled_date?: string
+          signature_data?: string | null
+          site_contact?: string | null
+          site_phone?: string | null
+          status?: string
+          time_window?: string | null
+          updated_at?: string
+          user_id?: string
+          work_address?: string | null
+          work_lat?: number | null
+          work_lng?: number | null
+          work_name?: string | null
+        }
+        Update: {
+          checkin_at?: string | null
+          checkin_lat?: number | null
+          checkin_lng?: number | null
+          client_name?: string | null
+          complete_lat?: number | null
+          complete_lng?: number | null
+          completed_at?: string | null
+          contract_id?: string | null
+          contract_number?: string | null
+          created_at?: string
+          driver_id?: string | null
+          driver_notes?: string | null
+          id?: string
+          instructions?: string | null
+          kind?: string
+          number?: string
+          photos?: NonNullable<Json>
+          receiver_doc?: string | null
+          receiver_name?: string | null
+          scheduled_date?: string
+          signature_data?: string | null
+          site_contact?: string | null
+          site_phone?: string | null
+          status?: string
+          time_window?: string | null
+          updated_at?: string
+          user_id?: string
+          work_address?: string | null
+          work_lat?: number | null
+          work_lng?: number | null
+          work_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pickup_requests_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           user_id: string
@@ -1714,6 +1883,24 @@ export type Database = {
       cancel_invite: { Args: { _id: string }; Returns: undefined }
       claim_registration_attempt: { Args: { _key: string }; Returns: boolean }
       complete_rental_maintenance: { Args: { _id: string }; Returns: undefined }
+      driver_checkin: {
+        Args: { _id: string; _lat: number; _lng: number }
+        Returns: undefined
+      }
+      driver_complete_pickup: {
+        Args: {
+          _doc: string
+          _id: string
+          _items: Json
+          _lat: number
+          _lng: number
+          _notes: string
+          _photos: Json
+          _receiver: string
+          _signature: string
+        }
+        Returns: undefined
+      }
       equipment_reserved_qty: {
         Args: {
           _end: string
@@ -1757,6 +1944,13 @@ export type Database = {
       invite_member: { Args: { _email: string }; Returns: undefined }
       is_org_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      list_org_drivers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          id: string
+        }[]
+      }
       mark_overdue_invoices: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1817,7 +2011,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "vendedor" | "financeiro" | "operacional"
+      app_role:
+        | "admin"
+        | "vendedor"
+        | "financeiro"
+        | "operacional"
+        | "motorista"
       contract_status: "ativo" | "finalizado" | "cancelado"
       interaction_type: "ligacao" | "whatsapp" | "visita" | "email" | "outro"
       invoice_status: "pendente" | "pago" | "vencido" | "cancelado"
@@ -1992,7 +2191,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "vendedor", "financeiro", "operacional"],
+      app_role: ["admin", "vendedor", "financeiro", "operacional", "motorista"],
       contract_status: ["ativo", "finalizado", "cancelado"],
       interaction_type: ["ligacao", "whatsapp", "visita", "email", "outro"],
       invoice_status: ["pendente", "pago", "vencido", "cancelado"],

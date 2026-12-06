@@ -52,6 +52,7 @@ export function DashboardNavigation({ onNewItem, onImport, onInbox, onSettings }
       { label: 'Contratos', icon: ClipboardList, href: '/contratos', visible: canAccess('quotes') },
       { label: 'Renovações', icon: ClipboardList, href: '/renovacoes', visible: canAccess('quotes') },
       { label: 'Devoluções', icon: PackageCheck, href: '/devolucoes', visible: canAccess('returns') },
+      { label: 'Solicitações de retirada', icon: Truck, href: '/retiradas', visible: canAccess('pickups') },
       { label: 'Rota do motorista', icon: Truck, href: '/rotas', visible: canAccess('returns') },
     ] },
     { label: 'Catálogo', icon: Package, entries: [

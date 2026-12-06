@@ -19,13 +19,14 @@ interface UserRow {
   roles: string[];
 }
 
-const ALL_ROLES: AppRole[] = ['admin', 'vendedor', 'financeiro', 'operacional'];
+const ALL_ROLES: AppRole[] = ['admin', 'vendedor', 'financeiro', 'operacional', 'motorista'];
 
 const ROLE_STYLE: Record<AppRole, string> = {
   admin: 'bg-primary/20 text-primary border-primary/40',
   vendedor: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
   financeiro: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
   operacional: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+  motorista: 'bg-sky-500/20 text-sky-400 border-sky-500/40',
 };
 
 export default function UsersPage() {
@@ -100,7 +101,8 @@ export default function UsersPage() {
             Os demais perfis só acessam seus módulos:
             <span className="text-blue-400"> vendedor</span> (clientes, orçamentos),
             <span className="text-emerald-400"> financeiro</span> (faturas, dashboard),
-            <span className="text-amber-400"> operacional</span> (devoluções).
+            <span className="text-amber-400"> operacional</span> (devoluções),
+            <span className="text-sky-400"> motorista</span> (apenas o app do motorista, sem contratos, clientes ou faturas).
             O catálogo de equipamentos é visível para todos.
           </p>
         </Card>
