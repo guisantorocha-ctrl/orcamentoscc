@@ -2,12 +2,12 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 // @ts-ignore
 import { QueryClient } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
-import { UserRoleProvider } from "./hooks/useUserRole";
+import { UserRoleProvider, useUserRole } from "./hooks/useUserRole";
 import { RoleGuard } from "./components/RoleGuard";
 import Index from "./pages/Index.tsx";
 import Login from "./pages/Login.tsx";
@@ -50,15 +50,18 @@ const queryClient = new QueryClient({
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
+  const { isDriverOnly, loading: roleLoading } = useUserRole();
+  const { pathname } = useLocation();
 
-  if (loading) {
+  if (loading || roleLoading) {
     return null;
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={pathname.startsWith("/motorista") ? "/motorista/login" : "/login"} replace />;
   }
 
+  if (isDriverOnly && pathname !== "/motorista") return <Navigate to="/motorista" replace />;
   return <SubscriptionGate>{children}</SubscriptionGate>;
 };
 
@@ -72,6 +75,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/motorista/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/assinar/:token" element={<SignContractPage />} />
           <Route path="/cadastro/:token" element={<RegisterClientPage />} />

@@ -1,6 +1,7 @@
 import { createContext, createElement, ReactNode, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { isDriverOnly as driverOnly } from '@/lib/driverRules';
 
 export type AppRole = 'admin' | 'vendedor' | 'financeiro' | 'operacional' | 'motorista';
 
@@ -107,7 +108,7 @@ export function UserRoleProvider({ children }: { children: ReactNode }) {
   useEffect(() => { load(); }, [load]);
 
   const isAdmin = roles.includes('admin');
-  const isDriverOnly = roles.length > 0 && roles.every((r) => r === 'motorista');
+  const isDriverOnly = driverOnly(roles);
   const hasRole = (r: AppRole) => roles.includes(r);
   const canAccess = (mod: ModuleKey) =>
     isAdmin || ACCESS[mod].some((r) => roles.includes(r));

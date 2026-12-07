@@ -1883,6 +1883,20 @@ export type Database = {
       cancel_invite: { Args: { _id: string }; Returns: undefined }
       claim_registration_attempt: { Args: { _key: string }; Returns: boolean }
       complete_rental_maintenance: { Args: { _id: string }; Returns: undefined }
+      create_pickup_request: {
+        Args: {
+          _contact: string
+          _contract: string
+          _date: string
+          _driver: string
+          _instructions: string
+          _items: Json
+          _kind: string
+          _phone: string
+          _window: string
+        }
+        Returns: string
+      }
       driver_checkin: {
         Args: { _id: string; _lat: number; _lng: number }
         Returns: undefined
@@ -1942,6 +1956,7 @@ export type Database = {
         Returns: boolean
       }
       invite_member: { Args: { _email: string }; Returns: undefined }
+      is_driver_only: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_org_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_org_drivers: {

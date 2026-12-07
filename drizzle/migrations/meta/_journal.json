@@ -127,6 +127,13 @@
       "when": 1796590917020,
       "tag": "0017_pickup_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796601723971,
+      "tag": "0018_secure_driver_orders",
+      "breakpoints": true
     }
   ]
 }

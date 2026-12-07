@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Camera, CheckCircle2, LogOut, MapPin, Navigation, Phone, Truck, X } from 'lucide-react';
 import { SignaturePad } from '@/components/pickups/SignaturePad';
+import { validDriverQuantity } from '@/lib/driverRules';
 import { compressImage, CONDITION_LABEL, db, fmtDate, fmtDateTime, getPosition, mapsLink, STATUS_LABEL, type PickupRequest } from '@/lib/pickups';
 
 const sel = 'h-10 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -21,7 +22,7 @@ export default function DriverPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('aba') || 'pendentes';
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { data: list = [], isLoading, refetch } = useQuery({
+  const { data: list = [], isLoading, refetch, error: loadError } = useQuery({
     queryKey: ['driver-orders', user?.id], enabled: !!user, refetchOnWindowFocus: true, staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await db.from('pickup_requests').select('*, pickup_request_items(*)').eq('driver_id', user!.id).neq('status', 'cancelada').order('scheduled_date').limit(200);
@@ -46,6 +47,8 @@ export default function DriverPage() {
             <Button key={v} variant={tab === v ? 'default' : 'outline'} size="sm" onClick={() => setParams({ aba: v })}>{l}</Button>
           ))}
         </div>
+        {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar suas ordens.</p>}
+        <Button variant="ghost" size="sm" onClick={() => refetch()}>Atualizar ordens</Button>
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : shown.length === 0 ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">Nenhuma ordem aqui.</Card>
         ) : shown.map(r => (
@@ -93,6 +96,8 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
   };
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
+    if (photos.length + files.length > 12) return toast.error('Limite de 12 fotos por ordem');
+    if (Array.from(files).some(f => !f.type.startsWith('image/') || f.size > 10 * 1024 * 1024)) return toast.error('Use apenas imagens com até 10 MB');
     setBusy(true);
     for (const f of Array.from(files)) {
       const blob = await compressImage(f).catch(() => f);
@@ -104,6 +109,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
     setBusy(false);
   };
   const finish = async () => {
+    if (checks.some((c, idx) => !validDriverQuantity(c.qty_done, Number(items[idx].qty_planned)))) return toast.error('Quantidade inválida: confira o limite previsto na ordem');
     if (!receiver.trim()) return toast.error('Informe o nome de quem acompanhou');
     if (!signature) return toast.error('Colete a assinatura do responsável');
     setBusy(true);
@@ -119,7 +125,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-background px-4 py-3 flex items-center gap-2">
-        <Button variant="ghost" size="icon" aria-label="Voltar" onClick={onClose}><X className="h-4 w-4" /></Button>
+        <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => { if (!signature && !photos.length || confirm("Sair sem concluir? As informações ainda não confirmadas serão perdidas.")) onClose(); }}><X className="h-4 w-4" /></Button>
         <h1 className="font-bold">{order.kind === 'entrega' ? 'Entrega' : 'Retirada'} {order.number}</h1>
         <Badge variant="outline" className="ml-auto">{STATUS_LABEL[checkedIn ? 'em_rota' : order.status]}</Badge>
       </header>
@@ -146,7 +152,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
                 <p className="text-sm font-medium">{i.equipment_name}{i.asset_codes && <span className="block text-xs text-muted-foreground">{i.asset_codes}</span>}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div><Label className="text-xs" htmlFor={`q-${i.id}`}>Qtd. {verb} (prevista {i.qty_planned})</Label>
-                    <Input id={`q-${i.id}`} type="number" inputMode="numeric" min={0} value={checks[idx].qty_done} onChange={e => setChecks(c => c.map((x, j) => j === idx ? { ...x, qty_done: Math.max(0, Number(e.target.value)) } : x))} /></div>
+                    <Input id={`q-${i.id}`} type="number" inputMode="numeric" min={0} max={Number(i.qty_planned)} value={checks[idx].qty_done} onChange={e => setChecks(c => c.map((x, j) => j === idx ? { ...x, qty_done: Math.max(0, Number(e.target.value)) } : x))} /></div>
                   <div><Label className="text-xs" htmlFor={`c-${i.id}`}>Estado</Label>
                     <select id={`c-${i.id}`} className={sel} value={checks[idx].condition} onChange={e => setChecks(c => c.map((x, j) => j === idx ? { ...x, condition: e.target.value } : x))}>
                       {Object.entries(CONDITION_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
@@ -159,7 +165,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
             <h2 className="font-bold">Fotos</h2>
             <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm">
               <Camera className="h-5 w-5" />Tirar / anexar fotos
-              <input type="file" accept="image/*" capture="environment" multiple className="sr-only" onChange={e => { addPhotos(e.target.files); e.target.value = ''; }} />
+              <input type="file" accept="image/*" capture="environment" multiple className="sr-only" aria-label="Tirar / anexar fotos" disabled={busy} onChange={e => { addPhotos(e.target.files); e.target.value = ''; }} />
             </label>
             {photos.length > 0 && <div className="grid grid-cols-3 gap-2">{photos.map(p => <img key={p.path} src={p.preview} alt="Foto do equipamento" className="aspect-square w-full rounded object-cover" />)}</div>}
           </Card>

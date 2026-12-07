@@ -1,12 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Lock, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useUserRole } from '@/hooks/useUserRole';
 import { useOrganization } from '@/hooks/useOrganization';
 
 const FREE_PATHS = ['/plano', '/plataforma', '/conta'];
 
 export function SubscriptionGate({ children }: { children: React.ReactNode }) {
   const { org, access, isPlatformAdmin } = useOrganization();
+  const { isDriverOnly } = useUserRole();
   const { pathname } = useLocation();
   if (!org || !access || isPlatformAdmin || FREE_PATHS.includes(pathname)) return <>{children}</>;
 
@@ -19,14 +21,14 @@ export function SubscriptionGate({ children }: { children: React.ReactNode }) {
           <p className="text-sm text-muted-foreground">
             {org.status === 'trial' ? 'O período de teste grátis terminou.' : 'A mensalidade do sistema está em aberto.'} Seus dados continuam guardados. Faça o pagamento para voltar a usar.
           </p>
-          <Link to="/plano"><Button className="w-full">Ver plano e pagar com Pix</Button></Link>
+          {isDriverOnly ? <p className="text-sm text-muted-foreground">Fale com o responsável da locadora.</p> : <Link to="/plano"><Button className="w-full">Ver plano e pagar com Pix</Button></Link>}
         </div>
       </div>
     );
   }
   return (
     <>
-      {access.state === 'warning' && (
+      {access.state === 'warning' && !isDriverOnly && (
         <Link to="/plano" className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-primary/15 text-primary border-b border-primary/30">
           <AlertTriangle className="w-4 h-4" />
           {org.status === 'trial'

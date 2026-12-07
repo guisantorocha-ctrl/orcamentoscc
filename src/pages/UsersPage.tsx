@@ -51,6 +51,7 @@ export default function UsersPage() {
   useEffect(() => { load(); }, [load]);
 
   const toggleRole = async (userId: string, role: AppRole, has: boolean) => {
+    if (role === 'motorista' && !has && !confirm('O perfil motorista é exclusivo. Os demais acessos desta conta serão removidos. Continuar?')) return;
     const key = `${userId}:${role}`;
     setBusyKey(key);
     const { error } = await (supabase as any).rpc('admin_set_user_role', {
@@ -103,7 +104,7 @@ export default function UsersPage() {
             <span className="text-emerald-400"> financeiro</span> (faturas, dashboard),
             <span className="text-amber-400"> operacional</span> (devoluções),
             <span className="text-sky-400"> motorista</span> (apenas o app do motorista, sem contratos, clientes ou faturas).
-            O catálogo de equipamentos é visível para todos.
+            O catálogo é visível para a equipe, exceto motoristas. O perfil motorista é exclusivo; ao concedê-lo, os outros papéis da conta são removidos.
           </p>
         </Card>
 

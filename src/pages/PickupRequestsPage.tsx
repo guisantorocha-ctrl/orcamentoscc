@@ -24,13 +24,17 @@ async function contractLines(contractId: string): Promise<LineDraft[]> {
   const rental = (items ?? []).filter((i: any) => i.period !== 'venda');
   if (!rental.length) return [];
   const ids = rental.map((i: any) => i.id);
-  const [{ data: returned }, { data: allocs }] = await Promise.all([
+  const [returnsResult, allocResult, requestsResult] = await Promise.all([
     db.from('return_items').select('contract_item_id, qty_returned, returns!inner(status)').in('contract_item_id', ids).neq('returns.status', 'cancelada'),
     db.from('contract_asset_allocations').select('contract_item_id, returned_at, equipment_assets(asset_code, serial_number)').in('contract_item_id', ids).is('returned_at', null),
+    db.from('pickup_request_items').select('contract_item_id,qty_planned,pickup_requests!inner(kind,status)').in('contract_item_id',ids).eq('pickup_requests.kind','retirada').in('pickup_requests.status',['pendente','em_rota']),
   ]);
+  for (const result of [returnsResult, allocResult, requestsResult]) if (result.error) throw result.error;
+  const returned = returnsResult.data; const allocs = allocResult.data;
   return rental.map((i: any) => {
     const back = (returned ?? []).filter((r: any) => r.contract_item_id === i.id).reduce((s: number, r: any) => s + Number(r.qty_returned), 0);
-    const max = Math.max(0, Number(i.qty) - back);
+    const requested = (requestsResult.data ?? []).filter((r: any) => r.contract_item_id === i.id).reduce((s: number, r: any) => s + Number(r.qty_planned),0);
+    const max = Math.max(0, Number(i.qty) - back - requested);
     const codes = (allocs ?? []).filter((a: any) => a.contract_item_id === i.id).map((a: any) => [a.equipment_assets?.asset_code, a.equipment_assets?.serial_number].filter(Boolean).join(' / ')).join(', ');
     return { contract_item_id: i.id, equipment_name: i.equipment_snapshot?.name ?? 'Equipamento', asset_codes: codes, max, qty: max, checked: max > 0 };
   }).filter((l: LineDraft) => l.max > 0);
@@ -43,7 +47,7 @@ export default function PickupRequestsPage() {
   const status = params.get('status') || 'abertas';
   const [open, setOpen] = useState(false);
 
-  const { data: requests = [], isLoading } = useQuery({
+  const { data: requests = [], isLoading, error: loadError } = useQuery({
     queryKey: ['pickup-requests', user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -79,7 +83,7 @@ export default function PickupRequestsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border px-4 py-3 flex items-center gap-3 flex-wrap">
+      <header className="sticky top-0 z-20 bg-background border-b border-border px-4 py-3 flex items-center gap-3 flex-wrap">
         <Button asChild variant="ghost" size="icon"><Link to="/" aria-label="Voltar"><ArrowLeft className="h-4 w-4" /></Link></Button>
         <Truck className="h-5 w-5 text-primary" />
         <h1 className="font-black uppercase tracking-tight">Solicitações de retirada</h1>
@@ -94,6 +98,7 @@ export default function PickupRequestsPage() {
             <Button key={v} size="sm" variant={status === v ? 'default' : 'outline'} onClick={() => setParams({ status: v })}>{l}</Button>
           ))}
         </div>
+        {loadError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar as solicitações. Atualize a página.</p>}
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : filtered.length === 0 ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">Nenhuma solicitação nesta lista.</Card>
         ) : filtered.map(r => (
@@ -173,17 +178,13 @@ function NewRequestDialog({ drivers, onClose, onSaved }: { drivers: any[]; onClo
     if (!chosen.length) return toast.error('Selecione ao menos um equipamento');
     setSaving(true);
     try {
-      const { data: number, error: nErr } = await db.rpc('next_doc_number', { _prefix: kind === 'entrega' ? 'ENT' : 'REC' });
-      if (nErr) throw nErr;
-      const { data: req, error } = await db.from('pickup_requests').insert({
-        number, kind, contract_id: contract.id, contract_number: contract.number, client_name: contract.client_snapshot?.name ?? 'Cliente',
-        work_name: contract.work_name, work_address: contract.work_address, work_lat: contract.work_lat, work_lng: contract.work_lng,
-        site_contact: contact || null, site_phone: phone || null, scheduled_date: date, time_window: timeWindow, instructions: instructions || null, driver_id: driverId || null,
-      }).select('id').single();
+      const { error } = await db.rpc('create_pickup_request', {
+        _contract: contract.id, _kind: kind, _date: date, _window: timeWindow,
+        _contact: contact || null, _phone: phone || null, _instructions: instructions || null,
+        _driver: driverId || null, _items: chosen.map(l => ({ contract_item_id: l.contract_item_id, qty: l.qty })),
+      });
       if (error) throw error;
-      const { error: iErr } = await db.from('pickup_request_items').insert(chosen.map((l, idx) => ({ request_id: req.id, contract_item_id: l.contract_item_id, equipment_name: l.equipment_name, asset_codes: l.asset_codes || null, qty_planned: l.qty, sort_order: idx })));
-      if (iErr) { await db.from('pickup_requests').delete().eq('id', req.id); throw iErr; }
-      toast.success(`Ordem ${number} emitida e enviada ${driverId ? 'ao motorista' : '— atribua um motorista para ele ver'}`);
+      toast.success(driverId ? 'Ordem emitida e enviada ao motorista' : 'Ordem emitida — atribua um motorista para ele ver');
       onSaved();
     } catch (e: any) { toast.error(e.message || 'Erro ao salvar'); } finally { setSaving(false); }
   };
@@ -215,9 +216,10 @@ function NewRequestDialog({ drivers, onClose, onSaved }: { drivers: any[]; onClo
         </div>
         {contractId && (
           <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Saldos descontam devoluções e outras retiradas em aberto.</p>
             <div className="flex items-center justify-between"><Label>Equipamentos na obra</Label>
               <Button type="button" size="sm" variant="ghost" onClick={() => setLines(ls => ls.map(l => ({ ...l, checked: true, qty: l.max })))}>Retirada total</Button></div>
-            {lines.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum equipamento em posse do cliente neste contrato.</p> : lines.map((l, i) => (
+            {lines.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum equipamento disponível para solicitar neste contrato.</p> : lines.map((l, i) => (
               <div key={l.contract_item_id} className="flex items-center gap-2 rounded border border-border p-2">
                 <input type="checkbox" aria-label={`Incluir ${l.equipment_name}`} checked={l.checked} onChange={e => setLine(i, { checked: e.target.checked })} />
                 <div className="flex-1 text-sm">{l.equipment_name}{l.asset_codes && <div className="text-xs text-muted-foreground">{l.asset_codes}</div>}</div>
