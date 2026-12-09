@@ -1686,12 +1686,14 @@ export type Database = {
           apply_discount_to_sale: boolean
           bg_removal_method: string
           card_style: string
+          company_profile: NonNullable<Json>
           created_at: string | null
           currency: string | null
           global_discount: number | null
           id: string
           logo_url: string | null
           message_template: string | null
+          payment_preferences: NonNullable<Json>
           quote_template: string | null
           registration_token: string
           sale_message_template: string | null
@@ -1707,12 +1709,14 @@ export type Database = {
           apply_discount_to_sale?: boolean
           bg_removal_method?: string
           card_style?: string
+          company_profile?: NonNullable<Json>
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
           id?: string
           logo_url?: string | null
           message_template?: string | null
+          payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string
           sale_message_template?: string | null
@@ -1727,12 +1731,14 @@ export type Database = {
           apply_discount_to_sale?: boolean
           bg_removal_method?: string
           card_style?: string
+          company_profile?: NonNullable<Json>
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
           id?: string
           logo_url?: string | null
           message_template?: string | null
+          payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string
           sale_message_template?: string | null

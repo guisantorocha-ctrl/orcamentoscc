@@ -38,6 +38,8 @@ export interface ThemeColors {
 export type BgRemovalMethod = 'removebg' | 'gemini' | 'gemini-flash';
 
 export interface StoreSettings {
+  companyProfile?: import('@/lib/storeConfiguration').CompanyProfile;
+  paymentPreferences?: import('@/lib/storeConfiguration').PaymentPreferences;
   storeName: string;
   whatsappNumber: string;
   logoUrl?: string;

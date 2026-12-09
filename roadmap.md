@@ -1,5 +1,13 @@
 # CRM Comercial
 
+## Configurações operacionais
+- [x] Etapa 1: página dedicada; empresa, endereço, contatos, depósito, Pix e dados bancários; ajustes anteriores preservados.
+- Etapa 2: integrar identificação e recebimento aos novos documentos e faturas, preservando cópias assinadas; decidir a unificação da impressão com o conteúdo aceito pelo cliente antes de alterar documentos assinados.
+- Etapa 3: regras de locação, tolerância e taxas, sem alterar contratos antigos.
+- Etapa 4: contratos e termos personalizáveis.
+- Etapa 5: logística, frete, janelas e exigências do motorista.
+- Etapa 6: modelos operacionais de mensagens e antecedência de lembretes.
+
 - [x] Pipeline com dez etapas, movimentação e persistência após recarregar.
 - [x] Agenda em lista/calendário, resultado obrigatório e reagendamento persistente.
 - [x] Fluxo autenticado: cadastro, etapa, contato, agenda e prioridade IA salva na ficha; registros temporários removidos.

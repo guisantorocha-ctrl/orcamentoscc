@@ -12,6 +12,10 @@ type EquipmentRuntimeCache = {
 
 let runtimeCache: EquipmentRuntimeCache | null = null;
 
+export function invalidateEquipmentSettingsCache() {
+  runtimeCache = null;
+}
+
 function getRuntimeCache(userId?: string | null) {
   if (!runtimeCache) return null;
   if (userId && runtimeCache.userId !== userId) return null;
@@ -95,10 +99,12 @@ function equipmentToRow(eq: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt'>) {
 }
 
 // Map DB row → StoreSettings
-function rowToSettings(row: Record<string, unknown>): StoreSettings {
+export function rowToSettings(row: Record<string, unknown>): StoreSettings {
   const discount = Number(row.global_discount);
   return {
     storeName: (row.store_name as string) ?? DEFAULT_SETTINGS.storeName,
+    companyProfile: (row.company_profile as StoreSettings['companyProfile']) ?? {},
+    paymentPreferences: (row.payment_preferences as StoreSettings['paymentPreferences']) ?? {},
     whatsappNumber: (row.whatsapp_number as string) ?? '',
     currency: (row.currency as string) ?? 'R$',
     messageTemplate: (row.message_template as string) ?? undefined,

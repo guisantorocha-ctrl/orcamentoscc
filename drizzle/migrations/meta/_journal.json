@@ -141,6 +141,13 @@
       "when": 1796780047325,
       "tag": "0019_bind_pickup_photos_read",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796781219297,
+      "tag": "0020_store_operational_settings",
+      "breakpoints": true
     }
   ]
 }

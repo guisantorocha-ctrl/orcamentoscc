@@ -1,0 +1,56 @@
+export interface CompanyProfile {
+  legalName?: string;
+  cnpj?: string;
+  stateRegistration?: string;
+  email?: string;
+  phone?: string;
+  zip?: string;
+  street?: string;
+  number?: string;
+  complement?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+  depotLat?: string;
+  depotLng?: string;
+}
+
+export interface PaymentPreferences {
+  pixType?: '' | 'cnpj' | 'cpf' | 'email' | 'phone' | 'random';
+  pixKey?: string;
+  pixName?: string;
+  pixCity?: string;
+  bank?: string;
+  agency?: string;
+  account?: string;
+  accountType?: string;
+  holder?: string;
+  holderDocument?: string;
+}
+
+export function validateCompanyProfile(profile: CompanyProfile): string | null {
+  if (profile.cnpj && profile.cnpj.replace(/\D/g, '').length !== 14) return 'Informe um CNPJ com 14 dígitos.';
+  if (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) return 'Informe um e-mail válido.';
+  if (profile.state && !/^[A-Z]{2}$/.test(profile.state)) return 'Informe a UF com duas letras.';
+  const lat = profile.depotLat?.trim() || '';
+  const lng = profile.depotLng?.trim() || '';
+  if (Boolean(lat) !== Boolean(lng)) return 'Preencha a latitude e a longitude do depósito juntas.';
+  if (lat && (!Number.isFinite(Number(lat)) || Math.abs(Number(lat)) > 90 || !Number.isFinite(Number(lng)) || Math.abs(Number(lng)) > 180)) return 'As coordenadas do depósito são inválidas.';
+  return null;
+}
+
+export function validatePaymentPreferences(payment: PaymentPreferences): string | null {
+  if (!payment.pixKey?.trim()) {
+    if (payment.pixType || payment.pixName?.trim() || payment.pixCity?.trim()) return 'Preencha a chave Pix ou limpe os dados Pix para desativar essa opção.';
+    return null;
+  }
+  if (!payment.pixType || !payment.pixName?.trim() || !payment.pixCity?.trim()) return 'Para configurar o Pix, informe o tipo, a chave, o titular e a cidade.';
+  const key = payment.pixKey.trim();
+  if (payment.pixType === 'cnpj' && !/^\d{14}$/.test(key)) return 'A chave Pix CNPJ deve conter 14 dígitos, sem pontuação.';
+  if (payment.pixType === 'cpf' && !/^\d{11}$/.test(key)) return 'A chave Pix CPF deve conter 11 dígitos, sem pontuação.';
+  if (payment.pixType === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key)) return 'Informe um e-mail válido para a chave Pix.';
+  if (payment.pixType === 'phone' && !/^\+[1-9]\d{7,14}$/.test(key)) return 'Use o telefone Pix no formato internacional: +5541999999999.';
+  if (payment.pixType === 'random' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) return 'Informe a chave aleatória completa fornecida pelo banco.';
+  if (key.length > 77) return 'A chave Pix excede o limite de 77 caracteres.';
+  return null;
+}

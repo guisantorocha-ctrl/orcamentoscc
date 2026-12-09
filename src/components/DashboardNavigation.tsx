@@ -67,7 +67,7 @@ export function DashboardNavigation({ onNewItem, onImport, onInbox, onSettings }
     { label: 'Gestão', icon: Settings, entries: [
       { label: 'Dashboard de indicadores', icon: BarChart3, href: '/dashboard', visible: canAccess('dashboard') },
       { label: 'Usuários', icon: UserCog, href: '/usuarios', visible: isAdmin },
-      { label: 'Configurações', icon: Settings, action: onSettings },
+      { label: 'Configurações', icon: Settings, href: '/configuracoes' },
       { label: 'Meu plano', icon: CreditCard, href: '/plano' },
       { label: 'Plataforma', icon: Building2, href: '/plataforma', visible: isPlatformAdmin },
       { label: 'Minha conta', icon: LogOut, href: '/conta' },

@@ -34,6 +34,7 @@ import SignContractPage from "./pages/SignContractPage.tsx";
 import RegisterClientPage from "./pages/RegisterClientPage.tsx";
 import PickupRequestsPage from "./pages/PickupRequestsPage";
 import DriverPage from "./pages/DriverPage";
+import SettingsPage from "./pages/SettingsPage";
 import { SubscriptionGate } from "./components/saas/SubscriptionGate";
 
 const queryClient = new QueryClient({
@@ -153,6 +154,7 @@ const App = () => (
           <Route path="/plataforma" element={<ProtectedRoute><PlatformAdminPage /></ProtectedRoute>} />
           <Route path="/retiradas" element={<ProtectedRoute><RoleGuard module="pickups"><PickupRequestsPage /></RoleGuard></ProtectedRoute>} />
           <Route path="/motorista" element={<ProtectedRoute><RoleGuard module="driver"><DriverPage /></RoleGuard></ProtectedRoute>} />
+          <Route path="/configuracoes" element={<ProtectedRoute><RoleGuard module="catalog"><SettingsPage /></RoleGuard></ProtectedRoute>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
 
