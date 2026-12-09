@@ -134,6 +134,13 @@
       "when": 1796601723971,
       "tag": "0018_secure_driver_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796780047325,
+      "tag": "0019_bind_pickup_photos_read",
+      "breakpoints": true
     }
   ]
 }
