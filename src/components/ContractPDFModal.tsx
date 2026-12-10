@@ -10,6 +10,7 @@ import { useEquipment } from '@/hooks/useEquipment';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { signatureDate, SignatureEvidence } from '@/lib/contractSignature';
+import { companyDocumentLines } from '@/lib/storeDocuments';
 
 const fmtDate = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '—');
 const periodLabel = (p?: string | null) =>
@@ -27,6 +28,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const [sig, setSig] = useState<{ image: string; name: string; doc: string; at: string } | null>(null);
   const [evidence, setEvidence] = useState<SignatureEvidence | null>(null);
   const [selfie, setSelfie] = useState('');
+  const [evidenceLoaded, setEvidenceLoaded] = useState(false);
 
   useEffect(() => {
     const x: any = contract;
@@ -34,12 +36,13 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   }, [contract]);
 
   useEffect(() => {
-    setEvidence(null); setSelfie('');
+    setEvidence(null); setSelfie(''); setEvidenceLoaded(false);
     if (!contract) return;
     let alive = true;
     supabase.from('contracts').select('signature_data,signer_name,signer_doc,signed_at,signature_method,signer_selfie_path,signer_ip,signer_user_agent,signed_content_hash').eq('id', contract.id).single()
       .then(async ({ data }) => {
         if (!alive || !data) return;
+        setEvidenceLoaded(true);
         const e = data as SignatureEvidence; setEvidence(e);
         if (e.signature_data) setSig({ image: e.signature_data, name: e.signer_name || '', doc: e.signer_doc || '', at: e.signed_at || '' });
         if (e.signer_selfie_path) {
@@ -93,6 +96,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
           <div>
             <h2>{settings.storeName || 'Locadora'}</h2>
             <div>WhatsApp: {settings.whatsappNumber}</div>
+            {evidenceLoaded && !sig && !evidence?.signed_at && companyDocumentLines(settings).map((line, index) => <div key={index}>{line}</div>)}
           </div>
         </div>
         <div className="r">

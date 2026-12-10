@@ -2,7 +2,8 @@
 
 ## Configurações operacionais
 - [x] Etapa 1: página dedicada; empresa, endereço, contatos, depósito, Pix e dados bancários; ajustes anteriores preservados.
-- Etapa 2: integrar identificação e recebimento aos novos documentos e faturas, preservando cópias assinadas; decidir a unificação da impressão com o conteúdo aceito pelo cliente antes de alterar documentos assinados.
+- [x] Etapa 2a: fatura imprimível, dados da empresa, Pix com valor da fatura, cópia e WhatsApp; identificação em contratos não assinados.
+- [ ] Etapa 2b: cópias assinadas impressas a partir do conteúdo aceito — aguardando escolha do proprietário.
 - Etapa 3: regras de locação, tolerância e taxas, sem alterar contratos antigos.
 - Etapa 4: contratos e termos personalizáveis.
 - Etapa 5: logística, frete, janelas e exigências do motorista.

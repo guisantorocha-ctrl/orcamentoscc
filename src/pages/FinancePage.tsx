@@ -21,6 +21,9 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { NotificationsBell } from '@/components/NotificationsBell';
+import { InvoiceDocumentModal } from '@/components/InvoiceDocumentModal';
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import type { InvoiceRecord } from '@/hooks/useInvoices';
 
 const STATUS_LABEL: Record<InvoiceStatus, string> = {
   pendente: 'Pendente',
@@ -51,6 +54,8 @@ export default function FinancePage() {
     createInvoice, markPaid, cancelInvoice, deleteInvoice,
   } = useInvoices();
   const { quotes } = useQuotes();
+  const { data: storeSettings, isPending: settingsPending, isError: settingsError, refetch: reloadSettings } = useStoreConfiguration();
+  const [documentInvoice, setDocumentInvoice] = useState<InvoiceRecord | null>(null);
 
   const [statusFilter, setStatusFilter] = useState<'all' | InvoiceStatus>('all');
   const [search, setSearch] = useState('');
@@ -158,6 +163,7 @@ export default function FinancePage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        {settingsError && <div role="alert" className="rounded-xl border border-border p-4 flex flex-wrap gap-3 items-center"><p>Não foi possível carregar os dados de recebimento da loja.</p><Button variant="outline" onClick={() => reloadSettings()}>Recarregar dados da loja</Button></div>}
         {/* Totals */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {(['pendente', 'pago', 'vencido', 'cancelado'] as InvoiceStatus[]).map(s => (
@@ -238,8 +244,9 @@ export default function FinancePage() {
                       {inv.paid_at && <> · Pago: {new Date(inv.paid_at).toLocaleDateString('pt-BR')}</>}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="text-lg font-black tabular-nums">{formatCurrency(Number(inv.amount))}</div>
+                    <Button size="sm" variant="outline" disabled={settingsPending || !storeSettings} onClick={() => setDocumentInvoice(inv)} aria-label={`Abrir fatura ${inv.invoice_number}`}><FileText className="w-3.5 h-3.5 mr-1" />Fatura / cobrança</Button>
                     {inv.status === 'pendente' || inv.status === 'vencido' ? (
                       <>
                         <Button
@@ -277,6 +284,7 @@ export default function FinancePage() {
       </main>
 
       {/* Create dialog */}
+      {documentInvoice && storeSettings && <InvoiceDocumentModal invoice={documentInvoice} settings={storeSettings} onClose={() => setDocumentInvoice(null)} />}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-w-lg">
           <DialogHeader>

@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Invoice collection uses `storeDocuments` and the saved invoice amount with tenant payment preferences; paid/canceled invoices never expose collection actions, and printing/sharing never marks an invoice paid. Legal company details are added to unsigned contract prints only until snapshot rendering is approved.
+
 - Store configuration uses owner-scoped `store_settings` JSON profiles and section-specific patches through `useStoreConfiguration`; invalidate the catalog settings cache after saving so legacy appearance edits cannot overwrite operational settings. Payment preferences are tenant receipts, never platform subscription payment settings.
 
 - CRM pipeline and agenda share `src/lib/crmFlow.ts` for stage normalization and local-date rules, so legacy leads and overdue indicators remain consistent.
