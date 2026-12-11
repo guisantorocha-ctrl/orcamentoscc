@@ -1,6 +1,7 @@
 # Architecture rules
 
-- Invoice collection uses `storeDocuments` and the saved invoice amount with tenant payment preferences; paid/canceled invoices never expose collection actions, and printing/sharing never marks an invoice paid. Legal company details are added to unsigned contract prints only until snapshot rendering is approved.
+- Invoice collection uses `storeDocuments` and the saved invoice amount with tenant payment preferences; paid/canceled invoices never expose collection actions, and printing/sharing never marks an invoice paid. Legal company details are added to unsigned contract prints only.
+- Link-signed contract prints and their WhatsApp summaries use only the accepted snapshot, including store, items, clauses and promissory text; unavailable snapshots block output instead of falling back to live data. Unsigned prints share `contractTerms` with signing, preventing clause drift.
 
 - Store configuration uses owner-scoped `store_settings` JSON profiles and section-specific patches through `useStoreConfiguration`; invalidate the catalog settings cache after saving so legacy appearance edits cannot overwrite operational settings. Payment preferences are tenant receipts, never platform subscription payment settings.
 

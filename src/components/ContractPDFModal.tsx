@@ -5,12 +5,13 @@ import { Printer, MessageCircle, Loader2, PenLine } from 'lucide-react';
 import { SignaturePad } from '@/components/contracts/SignaturePad';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { ContractRecord, ContractItemRecord, useContracts } from '@/hooks/useContracts';
+import { ContractRecord, ContractItemRecord } from '@/hooks/useContracts';
 import { useEquipment } from '@/hooks/useEquipment';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
-import { signatureDate, SignatureEvidence } from '@/lib/contractSignature';
+import { contractTerms, signatureDate, SignatureEvidence } from '@/lib/contractSignature';
 import { companyDocumentLines } from '@/lib/storeDocuments';
+import { acceptedContractSnapshot } from '@/lib/contractPrint';
 
 const fmtDate = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '—');
 const periodLabel = (p?: string | null) =>
@@ -19,7 +20,6 @@ const periodLabel = (p?: string | null) =>
 interface Props { contract: ContractRecord | null; onClose: () => void }
 
 export function ContractPDFModal({ contract, onClose }: Props) {
-  const { getItems } = useContracts();
   const { settings } = useEquipment();
   const [items, setItems] = useState<ContractItemRecord[] | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -29,6 +29,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const [evidence, setEvidence] = useState<SignatureEvidence | null>(null);
   const [selfie, setSelfie] = useState('');
   const [evidenceLoaded, setEvidenceLoaded] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const x: any = contract;
@@ -36,14 +37,21 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   }, [contract]);
 
   useEffect(() => {
-    setEvidence(null); setSelfie(''); setEvidenceLoaded(false);
+    setEvidence(null); setSelfie(''); setEvidenceLoaded(false); setItems(null); setLoadError('');
     if (!contract) return;
     let alive = true;
-    supabase.from('contracts').select('signature_data,signer_name,signer_doc,signed_at,signature_method,signer_selfie_path,signer_ip,signer_user_agent,signed_content_hash').eq('id', contract.id).single()
-      .then(async ({ data }) => {
-        if (!alive || !data) return;
+    supabase.from('contracts').select('signature_data,signer_name,signer_doc,signed_at,signature_method,signer_selfie_path,signer_ip,signer_user_agent,signed_content_hash,signed_snapshot').eq('id', contract.id).single()
+      .then(async ({ data, error }) => {
+        if (!alive) return;
+        if (error || !data) { setLoadError('Não foi possível carregar a versão do contrato. Feche e abra novamente para tentar.'); return; }
         setEvidenceLoaded(true);
-        const e = data as SignatureEvidence; setEvidence(e);
+        const e = data as unknown as SignatureEvidence; setEvidence(e);
+        if (e.signature_method !== 'link' || !e.signed_at) {
+          try { const { data: rows, error: itemsError } = await supabase.from('contract_items').select('*').eq('contract_id', contract.id).order('sort_order');
+            if (itemsError) throw itemsError;
+            if (alive) setItems(rows as ContractItemRecord[]); }
+          catch { if (alive) setLoadError('Não foi possível carregar os equipamentos do contrato.'); }
+        }
         if (e.signature_data) setSig({ image: e.signature_data, name: e.signer_name || '', doc: e.signer_doc || '', at: e.signed_at || '' });
         if (e.signer_selfie_path) {
           const { data: file } = await supabase.storage.from('contract-signatures').download(e.signer_selfie_path);
@@ -53,55 +61,60 @@ export function ContractPDFModal({ contract, onClose }: Props) {
     return () => { alive = false; };
   }, [contract]);
 
-  useEffect(() => {
-    setItems(null);
-    if (contract) getItems(contract.id).then(setItems);
-  }, [contract, getItems]);
-
   if (!contract) return null;
-  const c = contract.client_snapshot || {};
+  const linkSigned = evidence?.signature_method === 'link' && !!evidence.signed_at;
+  const snapshot = acceptedContractSnapshot(evidence);
+  const displayContract = snapshot ? snapshot.contract : contract;
+  const displayStore = snapshot ? snapshot.store : settings;
+  const displayItems = snapshot ? snapshot.items : items;
+  const ready = evidenceLoaded && !loadError && (linkSigned ? !!snapshot : items !== null);
+  const terms = snapshot ? snapshot.terms : contractTerms(displayStore.whatsappNumber, (items || []).some(i => i.period !== 'venda'), Number(contract.interest_rate));
+  const c = displayContract.client_snapshot || {};
   const addr = c.address || {};
   const clientAddr = [addr.street, addr.number, addr.neighborhood, addr.city, addr.state].filter(Boolean).join(', ');
   const doc = c.cnpj || c.cpf || '';
 
   const print = () => {
+    if (!ready || !ref.current) return;
     const w = window.open('', '_blank');
-    if (!w || !ref.current) return;
-    w.document.write(`<html><head><title>Contrato ${contract.number}</title><style>
+    if (!w) { toast({ title: 'Permita abrir a janela de impressão', variant: 'destructive' }); return; }
+    w.document.write(`<html><head><title>Contrato</title><style>
       body{font-family:Arial,sans-serif;font-size:11px;color:#111;margin:16px}
       table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border:1px solid #999;padding:4px;text-align:left}
       th{background:#eee}.via{page-break-after:always}.via:last-child{page-break-after:auto}
       h2,h3{margin:6px 0}.box{border:1px solid #999;padding:6px;margin:6px 0}.r{text-align:right}
       .sig{display:flex;gap:40px;margin-top:40px}.sig div{flex:1;border-top:1px solid #000;text-align:center;padding-top:4px}
-    </style></head><body>${ref.current.innerHTML}</body></html>`);
+    </style></head><body></body></html>`);
+    w.document.title = `Contrato ${displayContract.number}`;
+    for (const child of Array.from(ref.current.childNodes)) w.document.body.appendChild(w.document.importNode(child, true));
     w.document.close();
     w.focus();
-    setTimeout(() => w.print(), 300);
+    Promise.all(Array.from(w.document.images).map(img => img.decode().catch(() => undefined))).then(() => w.print());
   };
 
   const sendWhats = () => {
     const phone = (c.phone || '').replace(/\D/g, '');
-    const msg = `Olá ${c.name || ''}! Segue o contrato ${contract.number}.\nPeríodo: ${fmtDate(contract.start_date)} a ${fmtDate(contract.end_date)}\nTotal: ${formatCurrency(Number(contract.total))}\n\n${settings.storeName || ''}`;
+    const msg = `Olá ${c.name || ''}! Segue o contrato ${displayContract.number}.\nPeríodo: ${fmtDate(displayContract.start_date)} a ${fmtDate(displayContract.end_date)}\nTotal: ${formatCurrency(Number(displayContract.total))}\n\n${displayStore.storeName || ''}`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const mapsLink = contract.work_lat != null && contract.work_lng != null
-    ? `https://www.google.com/maps?q=${contract.work_lat},${contract.work_lng}` : null;
+  const mapsLink = displayContract.work_lat != null && displayContract.work_lng != null
+    ? `https://www.google.com/maps?q=${displayContract.work_lat},${displayContract.work_lng}` : null;
 
   const Via = ({ label }: { label: string }) => (
     <div className="via" style={{ marginBottom: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {settings.logoUrl && <img src={settings.logoUrl} alt="" style={{ height: 48 }} />}
+          {displayStore.logoUrl && <img src={displayStore.logoUrl} alt="" style={{ height: 48 }} />}
           <div>
-            <h2>{settings.storeName || 'Locadora'}</h2>
-            <div>WhatsApp: {settings.whatsappNumber}</div>
+            <h2>{displayStore.storeName || 'Locadora'}</h2>
+            <div>WhatsApp: {displayStore.whatsappNumber}</div>
             {evidenceLoaded && !sig && !evidence?.signed_at && companyDocumentLines(settings).map((line, index) => <div key={index}>{line}</div>)}
           </div>
         </div>
         <div className="r">
-          <strong>CONTRATO DE LOCAÇÃO Nº {contract.number}</strong>
-          <div>Data: {fmtDate(contract.created_at)}</div>
+          <strong>CONTRATO DE LOCAÇÃO Nº {displayContract.number}</strong>
+          <div>Data: {fmtDate(displayContract.created_at)}</div>
           <div><em>{label}</em></div>
         </div>
       </div>
@@ -113,15 +126,15 @@ export function ContractPDFModal({ contract, onClose }: Props) {
       </div>
 
       <div className="box">
-        <strong>ENDEREÇO DA OBRA:</strong> {contract.work_name && `${contract.work_name} — `}{contract.work_address || '—'}<br />
-        Contato: {contract.work_contact || '—'} — Tel: {contract.work_phone || '—'}<br />
-        {mapsLink && <>Coordenadas: {Number(contract.work_lat).toFixed(6)}, {Number(contract.work_lng).toFixed(6)}</>}
+        <strong>ENDEREÇO DA OBRA:</strong> {displayContract.work_name && `${displayContract.work_name} — `}{displayContract.work_address || '—'}<br />
+        Contato: {displayContract.work_contact || '—'} — Tel: {displayContract.work_phone || '—'}<br />
+        {mapsLink && <>Coordenadas: {Number(displayContract.work_lat).toFixed(6)}, {Number(displayContract.work_lng).toFixed(6)}</>}
       </div>
 
       <table>
         <thead><tr><th>Cód.</th><th>Descrição</th><th>Qtd</th><th>Período</th><th>Valor unit.</th><th>Total</th></tr></thead>
         <tbody>
-          {(items || []).map(it => (
+          {(displayItems || []).map(it => (
             <tr key={it.id}>
               <td>{it.equipment_snapshot?.code || '—'}</td>
               <td>{it.equipment_snapshot?.name}</td>
@@ -136,31 +149,26 @@ export function ContractPDFModal({ contract, onClose }: Props) {
 
       <table>
         <tbody>
-          <tr><td>Início do período</td><td>{fmtDate(contract.start_date)}</td><td>Fim do período</td><td>{fmtDate(contract.end_date)}</td></tr>
-          <tr><td>Subtotal itens</td><td>{formatCurrency(Number(contract.items_total))}</td><td>Entrega / Retirada</td><td>{formatCurrency(Number(contract.delivery_cost))} / {formatCurrency(Number(contract.pickup_cost))}</td></tr>
-          <tr><td>Forma de pagamento</td><td>{contract.payment_method || '—'}</td><td><strong>TOTAL</strong></td><td><strong>{formatCurrency(Number(contract.total))}</strong></td></tr>
+          <tr><td>Início do período</td><td>{fmtDate(displayContract.start_date)}</td><td>Fim do período</td><td>{fmtDate(displayContract.end_date)}</td></tr>
+          <tr><td>Subtotal itens</td><td>{formatCurrency(Number(displayContract.items_total))}</td><td>Entrega / Retirada</td><td>{formatCurrency(Number(displayContract.delivery_cost))} / {formatCurrency(Number(displayContract.pickup_cost))}</td></tr>
+          <tr><td>Forma de pagamento</td><td>{displayContract.payment_method || '—'}</td><td><strong>TOTAL</strong></td><td><strong>{formatCurrency(Number(displayContract.total))}</strong></td></tr>
         </tbody>
       </table>
 
-      {(items || []).some(it => it.period !== 'venda') && <>
-        <p><strong>Juros Moratórios:</strong> {Number(contract.interest_rate).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}% ao Mês. <strong>Correção monetária:</strong> IPCA</p>
-        <p>O LOCATÁRIO recebe neste ato, ou na entrega, por si mesmo ou seu preposto, o(s) bem(ns) móvel(is) referido(s) no presente instrumento, e declara: a) Tê-lo(s) testado(s) e aprovado(s) e afirma que conhece sua correta utilização e funcionamento, pelo que se obriga a devolvê-los em idênticas condições de funcionamento, limpeza e segurança, no final desta locação ou na hipótese de rescisão do presente contrato; b) que assina a nota promissória como garantia pela não devolução e/ou danos causados ao equipamento; c) Que recebeu o(s) manual(is) de instrução de uso e segurança e se compromete a repassá-las a quem for utilizar o(s) mesmo(s); d) Que somente permitirá o uso do(s) equipamento(s), por profissional(is) qualificado(s) e capacitado(s) para operar; e) Que fará uso de todos os equipamentos de segurança (EPI's) necessários na utilização do(s) bem(ns) móvel(is) alugado(s), bem como das normas de segurança pertinentes;</p>
-        <p><strong>f) Ter ciência de que a renovação do CONTRATO é automática e por igual período sucessivamente;</strong> g) Ter ciência de que o equipamento deverá ser devolvido na loja ou que deverá protocolar a solicitação de retirada através do telefone {settings.whatsappNumber || 'informado pela locadora'}; h) Que tem ciência de que seus dados pessoais são tratados em conformidade com a LGPD, e que sua coleta é necessária para a execução do presente Contrato, nos termos do art. 7º, V da LGPD.</p>
-        <p><strong>Atenção, antes da utilização leia o manual de uso e especificações técnicas deste equipamento.</strong></p>
-      </>}
-      {contract.observations && <p><strong>Observações:</strong> {contract.observations}</p>}
+      {terms.map((term, index) => <p key={index}>{term}</p>)}
+      {displayContract.observations && <p><strong>Observações:</strong> {displayContract.observations}</p>}
 
       <div className="sig">
         <div>
           {sig && <img src={sig.image} alt="Assinatura" style={{ height: 60, display: 'block', margin: '0 auto -4px' }} />}
-          LOCATÁRIO{sig && <><br /><span style={{ fontSize: 9 }}>{sig.name}{sig.doc && ` — ${sig.doc}`} — assinado em {new Date(sig.at).toLocaleString('pt-BR')}</span></>}
+          LOCATÁRIO{sig && <><br /><span style={{ fontSize: 9 }}>{sig.name}{sig.doc && ` — ${sig.doc}`} — assinado em {signatureDate(sig.at)}</span></>}
         </div>
         <div>LOCADORA</div>
       </div>
 
       <div className="box" style={{ marginTop: 20 }}>
-        <strong>NOTA PROMISSÓRIA</strong> — Nº {contract.number} — Valor: {formatCurrency(Number(contract.total))}<br />
-        Pagarei por esta única via de NOTA PROMISSÓRIA a {settings.storeName || 'LOCADORA'} a quantia de {formatCurrency(Number(contract.total))}.<br />
+        <strong>NOTA PROMISSÓRIA</strong> — Nº {displayContract.number} — Valor: {formatCurrency(Number(displayContract.total))}<br />
+        {snapshot ? snapshot.promissory : `Pagarei por esta única via de NOTA PROMISSÓRIA a ${displayStore.storeName || 'LOCADORA'} a quantia de ${formatCurrency(Number(displayContract.total))}.`}<br />
         Emitente: {c.legalName || c.name || '—'} {doc && `— ${doc}`}
         <div className="sig"><div>{sig && <img src={sig.image} alt="Assinatura" style={{ height: 50, display: 'block', margin: '0 auto -4px' }} />}Assinatura do emitente</div></div>
       </div>
@@ -170,12 +178,12 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   return (
     <Dialog open={!!contract} onOpenChange={o => !o && onClose()}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Contrato {contract.number}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Contrato {displayContract.number}</DialogTitle></DialogHeader>
         <div className="flex gap-2 flex-wrap">
-          <Button onClick={print} className="gap-2"><Printer className="w-4 h-4" />Imprimir / PDF</Button>
-          <Button variant="outline" onClick={sendWhats} className="gap-2"><MessageCircle className="w-4 h-4" />WhatsApp</Button>
-          {evidence?.signature_method !== 'link' && <Button variant={sig ? 'outline' : 'secondary'} onClick={() => setSignOpen(true)} className="gap-2"><PenLine className="w-4 h-4" />{sig ? 'Assinar novamente' : 'Assinar na tela'}</Button>}
-          {sig && <span className="text-xs text-muted-foreground self-center">Assinado por {sig.name} em {new Date(sig.at).toLocaleString('pt-BR')}</span>}
+          <Button disabled={!ready} onClick={print} className="gap-2"><Printer className="w-4 h-4" />Imprimir / PDF</Button>
+          <Button disabled={!ready} variant="outline" onClick={sendWhats} className="gap-2"><MessageCircle className="w-4 h-4" />WhatsApp</Button>
+          {ready && evidence?.signature_method !== 'link' && <Button variant={sig ? 'outline' : 'secondary'} onClick={() => setSignOpen(true)} className="gap-2"><PenLine className="w-4 h-4" />{sig ? 'Assinar novamente' : 'Assinar na tela'}</Button>}
+          {sig && <span className="text-xs text-muted-foreground self-center">Assinado por {sig.name} em {signatureDate(sig.at)}</span>}
         </div>
         <SignaturePad
           open={signOpen}
@@ -192,7 +200,8 @@ export function ContractPDFModal({ contract, onClose }: Props) {
             toast({ title: 'Contrato assinado' });
           }}
         />
-        {items === null ? (
+        {linkSigned && snapshot && <p className="text-sm text-muted-foreground">Versão aceita pelo cliente. Renovações e trocas posteriores não alteram esta cópia.</p>}
+        {loadError || (linkSigned && !snapshot) ? <p role="alert" className="text-sm text-destructive">{loadError || 'A versão aceita pelo cliente está indisponível. A impressão foi bloqueada para não emitir uma cópia diferente do contrato assinado.'}</p> : !ready ? (
           <div className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin" /></div>
         ) : (
           <div ref={ref} className="bg-card text-card-foreground rounded-lg p-4 text-xs space-y-2 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:p-1 [&_th]:border [&_th]:border-border [&_th]:p-1 [&_th]:text-left [&_.box]:border [&_.box]:border-border [&_.box]:p-2 [&_.box]:my-2 [&_.sig]:flex [&_.sig]:gap-10 [&_.sig]:mt-10 [&_.sig>div]:flex-1 [&_.sig>div]:border-t [&_.sig>div]:border-foreground [&_.sig>div]:text-center">
@@ -202,7 +211,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
               <div className="via">
                 <h3>FOLHA DE EVIDÊNCIAS DA ASSINATURA ELETRÔNICA</h3>
                 <div className="box">
-                  Contrato: {contract.number}<br />Signatário: {evidence.signer_name} — CPF/CNPJ: {evidence.signer_doc}<br />
+                  Contrato: {displayContract.number}<br />Signatário: {evidence.signer_name} — CPF/CNPJ: {evidence.signer_doc}<br />
                   Data/hora: {signatureDate(evidence.signed_at)} (horário de Brasília)<br />IP: {evidence.signer_ip || 'não informado'}<br />
                   Dispositivo: {evidence.signer_user_agent || 'não informado'}<br />Código de integridade (SHA-256): {evidence.signed_content_hash}
                 </div>
