@@ -148,6 +148,13 @@
       "when": 1796781219297,
       "tag": "0020_store_operational_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797213522636,
+      "tag": "0021_store_rental_rules",
+      "breakpoints": true
     }
   ]
 }

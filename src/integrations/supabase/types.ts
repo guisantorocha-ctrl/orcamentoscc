@@ -1696,6 +1696,7 @@ export type Database = {
           payment_preferences: NonNullable<Json>
           quote_template: string | null
           registration_token: string
+          rental_rules: NonNullable<Json>
           sale_message_template: string | null
           sale_quote_template: string | null
           store_name: string | null
@@ -1719,6 +1720,7 @@ export type Database = {
           payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string
+          rental_rules?: NonNullable<Json>
           sale_message_template?: string | null
           sale_quote_template?: string | null
           store_name?: string | null
@@ -1741,6 +1743,7 @@ export type Database = {
           payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string
+          rental_rules?: NonNullable<Json>
           sale_message_template?: string | null
           sale_quote_template?: string | null
           store_name?: string | null

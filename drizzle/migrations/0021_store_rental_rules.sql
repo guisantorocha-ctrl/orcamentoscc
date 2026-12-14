@@ -1,0 +1,2 @@
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS rental_rules jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.store_settings.rental_rules IS 'Regras padrão de locação da loja (horário de devolução, tolerância, taxas sugeridas). Não altera contratos já emitidos.';
