@@ -357,6 +357,7 @@ export type Database = {
           quote_id: string | null
           renewal_count: number
           renewed_from: string | null
+          rental_timing: Json | null
           sign_token: string | null
           sign_token_expires_at: string | null
           signature_data: string | null
@@ -403,6 +404,7 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          rental_timing?: Json | null
           sign_token?: string | null
           sign_token_expires_at?: string | null
           signature_data?: string | null
@@ -448,6 +450,7 @@ export type Database = {
           quote_id?: string | null
           renewal_count?: number
           renewed_from?: string | null
+          rental_timing?: Json | null
           sign_token?: string | null
           sign_token_expires_at?: string | null
           signature_data?: string | null
@@ -1629,6 +1632,7 @@ export type Database = {
           observations: string | null
           responsible: string | null
           return_date: string
+          returned_at: string | null
           status: Database["public"]["Enums"]["return_status"]
           updated_at: string
           user_id: string
@@ -1645,6 +1649,7 @@ export type Database = {
           observations?: string | null
           responsible?: string | null
           return_date?: string
+          returned_at?: string | null
           status?: Database["public"]["Enums"]["return_status"]
           updated_at?: string
           user_id?: string
@@ -1660,6 +1665,7 @@ export type Database = {
           observations?: string | null
           responsible?: string | null
           return_date?: string
+          returned_at?: string | null
           status?: Database["public"]["Enums"]["return_status"]
           updated_at?: string
           user_id?: string
@@ -2014,6 +2020,20 @@ export type Database = {
         }
         Returns: string
       }
+      register_timed_rental_return: {
+        Args: {
+          _charge: boolean
+          _contract: string
+          _date: string
+          _id: string
+          _invoice: string
+          _items: Json
+          _observations: string
+          _responsible: string
+          _returned_at: string
+        }
+        Returns: string
+      }
       renew_rental_contract: {
         Args: {
           _contract: string
@@ -2022,6 +2042,10 @@ export type Database = {
           _period: string
         }
         Returns: Json
+      }
+      rental_late_days: {
+        Args: { _date: string; _end: string; _returned: string; _timing: Json }
+        Returns: number
       }
       rental_period_days: { Args: { _period: string }; Returns: number }
       same_org: { Args: { _uid: string }; Returns: boolean }

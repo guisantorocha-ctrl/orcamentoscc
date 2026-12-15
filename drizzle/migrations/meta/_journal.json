@@ -155,6 +155,13 @@
       "when": 1797213522636,
       "tag": "0021_store_rental_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797333813329,
+      "tag": "0022_rental_emission_tolerance",
+      "breakpoints": true
     }
   ]
 }
