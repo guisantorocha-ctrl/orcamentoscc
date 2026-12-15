@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateCompanyProfile, validatePaymentPreferences } from './storeConfiguration';
+import { validateCompanyProfile, validatePaymentPreferences, validateRentalRules } from './storeConfiguration';
 
 describe('configurações opcionais da locadora', () => {
   it('aceita os dados vazios das lojas existentes', () => {
@@ -27,4 +27,12 @@ describe('configurações opcionais da locadora', () => {
   it('permite dados bancários sem Pix', () => {
     expect(validatePaymentPreferences({ bank: 'Banco de teste', account: '123-4' })).toBeNull();
   });
+});
+describe('regras sugeridas de locação', () => {
+  it('aceita valores vazios sem impor cobrança', () => expect(validateRentalRules({})).toBeNull());
+  it('aceita horário, minutos inteiros e valores brasileiros', () => expect(validateRentalRules({ returnCutoff: '18:00', toleranceMinutes: '60', lateFinePercent: '2', monthlyInterestPercent: '1', cleaningFee: '50,00', depositAmount: '300.00' })).toBeNull());
+  it('recusa horários inexistentes', () => expect(validateRentalRules({ returnCutoff: '25:00' })).toMatch(/horário/));
+  it('recusa tolerância fracionada', () => expect(validateRentalRules({ toleranceMinutes: '1.5' })).toMatch(/minutos inteiros/));
+  it('recusa taxas negativas', () => expect(validateRentalRules({ cleaningFee: '-1' })).toMatch(/não negativos/));
+  it('recusa percentuais acima de cem', () => expect(validateRentalRules({ lateFinePercent: '101' })).toMatch(/entre 0 e 100/));
 });

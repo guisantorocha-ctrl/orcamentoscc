@@ -39,6 +39,7 @@ export type BgRemovalMethod = 'removebg' | 'gemini' | 'gemini-flash';
 
 export interface StoreSettings {
   companyProfile?: import('@/lib/storeConfiguration').CompanyProfile;
+  rentalRules?: import('@/lib/storeConfiguration').RentalRules;
   paymentPreferences?: import('@/lib/storeConfiguration').PaymentPreferences;
   storeName: string;
   whatsappNumber: string;

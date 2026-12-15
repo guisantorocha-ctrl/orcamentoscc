@@ -40,4 +40,17 @@ describe('salvamento isolado por seção', () => {
     });
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it('salva somente regras sem sobrescrever outras seções', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await act(async () => { await result.current.save({ rentalRules: { toleranceMinutes: '60' } }); });
+    expect(mocks.update).toHaveBeenCalledWith({ rental_rules: { toleranceMinutes: '60' } });
+    expect(mocks.invalidate).toHaveBeenCalledOnce();
+  });
+  it('não grava tolerância inválida', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await act(async () => { await expect(result.current.save({ rentalRules: { toleranceMinutes: '-1' } })).rejects.toThrow('minutos inteiros'); });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
 });

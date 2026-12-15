@@ -54,3 +54,24 @@ export function validatePaymentPreferences(payment: PaymentPreferences): string 
   if (key.length > 77) return 'A chave Pix excede o limite de 77 caracteres.';
   return null;
 }
+
+export interface RentalRules {
+  returnCutoff?: string;
+  toleranceMinutes?: string;
+  lateFinePercent?: string;
+  monthlyInterestPercent?: string;
+  cleaningFee?: string;
+  depositAmount?: string;
+}
+
+export function validateRentalRules(rules: RentalRules): string | null {
+  if (rules.returnCutoff && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.returnCutoff)) return 'Informe o horário limite no formato HH:MM.';
+  if (rules.toleranceMinutes && !/^\d+$/.test(rules.toleranceMinutes)) return 'A tolerância deve ser em minutos inteiros e não negativos.';
+  for (const key of ['lateFinePercent', 'monthlyInterestPercent', 'cleaningFee', 'depositAmount'] as const) {
+    const value = rules[key];
+    if (!value) continue;
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(value) || !Number.isFinite(Number(value.replace(',', '.')))) return 'Informe valores não negativos, com até duas casas decimais.';
+    if ((key === 'lateFinePercent' || key === 'monthlyInterestPercent') && Number(value.replace(',', '.')) > 100) return 'Os percentuais devem estar entre 0 e 100.';
+  }
+  return null;
+}

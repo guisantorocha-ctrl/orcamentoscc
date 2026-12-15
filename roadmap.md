@@ -4,7 +4,8 @@
 - [x] Etapa 1: página dedicada; empresa, endereço, contatos, depósito, Pix e dados bancários; ajustes anteriores preservados.
 - [x] Etapa 2a: fatura imprimível, dados da empresa, Pix com valor da fatura, cópia e WhatsApp; identificação em contratos não assinados.
 - [x] Etapa 2b: cópias assinadas impressas e resumo WhatsApp a partir do conteúdo aceito; ausência da versão bloqueia saída. Verificados com alterações operacionais simuladas e PDF.
-- Etapa 3: regras de locação, tolerância e taxas, sem alterar contratos antigos.
+- [x] Etapa 3a: seção de regras sugeridas com salvamento isolado e validações; sem alterar cobranças.
+- [ ] Etapa 3b: aplicar tolerância às devoluções e condições às novas locações — referência confirmada: mesmo horário da retirada; aguarda definir como registrar a hora de saída.
 - Etapa 4: contratos e termos personalizáveis.
 - Etapa 5: logística, frete, janelas e exigências do motorista.
 - Etapa 6: modelos operacionais de mensagens e antecedência de lembretes.
