@@ -11,7 +11,8 @@ import { formatCurrency } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useInvoices } from '@/hooks/useInvoices';
 import { useRentalOperations } from '@/hooks/useRentalOperations';
-import { lateCharge, overdueDays, localToday } from '@/lib/rentalRules';
+import { brazilTime, timedOverdueDays, rentalTimingText } from '@/lib/rentalTiming';
+import { lateCharge, localToday } from '@/lib/rentalRules';
 import {
   useReturns, ContractRecord, ContractItemRecord, ReturnItemCondition, NewReturnItem,
 } from '@/hooks/useReturns';
@@ -62,6 +63,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
   const [rows, setRows] = useState<Row[]>([]);
   const [responsible, setResponsible] = useState('');
   const [observations, setObservations] = useState('');
+  const [returnTime, setReturnTime] = useState(() => brazilTime());
   const [returnDate, setReturnDate] = useState(() => localToday());
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -89,6 +91,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     setResponsible('');
     setObservations('');
     setReturnDate(localToday());
+    setReturnTime(brazilTime());
   }, [open, contract.id, getContractItems]);
 
   const totals = useMemo(() => {
@@ -99,7 +102,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     return { totalReturned, totalExpected, damage, isTotal };
   }, [rows]);
 
-  const daysLate = overdueDays(contract.end_date, returnDate);
+  const daysLate = timedOverdueDays(contract, returnDate, returnTime);
   const lateTotal = rows.reduce((sum,row) => { const item = items.find(i=>i.id===row.contract_item_id); return sum + (item ? lateCharge(item,row.qty_returned,daysLate) : 0); },0);
   const openInvoices = invoices.filter(i=>i.contract_id===contract.id && ['pendente','vencido'].includes(i.status));
 
@@ -120,6 +123,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
   }
 
   async function handleSave() {
+    if (!returnDate || (contract.rental_timing && !/^([01]\d|2[0-3]):[0-5]\d$/.test(returnTime))) { toast({ title: 'Informe a data e o horário de devolução', variant: 'destructive' }); return; }
     if (rows.length === 0) {
       toast({ title: 'Nada para devolver', variant: 'destructive' });
       return;
@@ -149,6 +153,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     const result = await registerReturn({
       contract_id: contract.id,
       return_date: returnDate,
+      return_time: contract.rental_timing ? returnTime : undefined,
       responsible: responsible || undefined,
       observations: observations || undefined,
       status: totals.isTotal ? 'total' : 'parcial',
@@ -183,15 +188,17 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Data da devolução</Label>
-              <Input type="date" value={returnDate} onChange={(e) => setReturnDate(e.target.value)} />
+              <Label htmlFor="return-date" className="text-xs">Data da devolução</Label>
+              <Input id="return-date" type="date" value={returnDate} onChange={(e) => setReturnDate(e.target.value)} />
             </div>
-            <div className="sm:col-span-2">
+            {contract.rental_timing && <div><Label htmlFor="return-time" className="text-xs">Horário da devolução (Brasília)</Label><Input id="return-time" type="time" value={returnTime} onChange={e => setReturnTime(e.target.value)} /></div>}
+            <div className={contract.rental_timing ? '' : 'sm:col-span-2'}>
               <Label className="text-xs">Responsável / Vistoriador</Label>
               <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Nome de quem recebeu" />
             </div>
           </div>
 
+          {contract.rental_timing ? <p className="text-sm text-muted-foreground">{rentalTimingText(contract.rental_timing)}</p> : <p className="text-xs text-muted-foreground">Contrato anterior: atraso calculado por dia, sem tolerância por horário.</p>}
           {loading ? (
             <div className="py-8 text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin" /> Carregando itens do contrato…

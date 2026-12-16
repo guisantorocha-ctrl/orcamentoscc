@@ -20,4 +20,6 @@
 - Renewals, returns and equipment exchanges run through invoker-rights RPCs with frozen contract prices; late charges, partial balances, asset allocation and maintenance orders change atomically, preventing duplicate invoices or orphaned machine status.
 - Driver logistics: pickup/delivery orders store a snapshot of client, site and items so the `motorista` role never needs contract, client or invoice access; drivers only change orders through security-definer RPCs scoped to `driver_id = auth.uid()`, and driver-only accounts are redirected to `/motorista` by RoleGuard.
 
-- Rental rules are optional owner-scoped suggestions in `store_settings.rental_rules`, saved through section patches; do not apply them to billing or existing contracts without a confirmed operational rule.
+- Rental tolerance is frozen by an invoker-rights INSERT trigger on contracts (including quote conversion); null timing retains legacy daily billing, and renewals/exchanges preserve the frozen reference. Timed return RPCs validate the civil Brasília timestamp and recalculate charges atomically.
+- Timing wording lives in `_shared/rentalTiming.ts` and travels in signature snapshots; signed output never reads live timing.
+- Rental late-charge previews use decimal.js half-up rounding to match PostgreSQL numeric charges, including discounted half-cent amounts. Other rental settings remain optional suggestions, never automatic charges.

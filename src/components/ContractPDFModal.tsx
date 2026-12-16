@@ -11,6 +11,7 @@ import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
 import { contractTerms, signatureDate, SignatureEvidence } from '@/lib/contractSignature';
 import { companyDocumentLines } from '@/lib/storeDocuments';
+import { rentalTimingText } from '@/lib/rentalTiming';
 import { acceptedContractSnapshot } from '@/lib/contractPrint';
 
 const fmtDate = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('pt-BR') : '—');
@@ -69,6 +70,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const displayItems = snapshot ? snapshot.items : items;
   const ready = evidenceLoaded && !loadError && (linkSigned ? !!snapshot : items !== null);
   const terms = snapshot ? snapshot.terms : contractTerms(displayStore.whatsappNumber, (items || []).some(i => i.period !== 'venda'), Number(contract.interest_rate));
+  const timingText = rentalTimingText(displayContract.rental_timing);
   const c = displayContract.client_snapshot || {};
   const addr = c.address || {};
   const clientAddr = [addr.street, addr.number, addr.neighborhood, addr.city, addr.state].filter(Boolean).join(', ');
@@ -94,7 +96,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
 
   const sendWhats = () => {
     const phone = (c.phone || '').replace(/\D/g, '');
-    const msg = `Olá ${c.name || ''}! Segue o contrato ${displayContract.number}.\nPeríodo: ${fmtDate(displayContract.start_date)} a ${fmtDate(displayContract.end_date)}\nTotal: ${formatCurrency(Number(displayContract.total))}\n\n${displayStore.storeName || ''}`;
+    const msg = `Olá ${c.name || ''}! Segue o contrato ${displayContract.number}.\nPeríodo: ${fmtDate(displayContract.start_date)} a ${fmtDate(displayContract.end_date)}${timingText ? `\n${timingText}` : ''}\nTotal: ${formatCurrency(Number(displayContract.total))}\n\n${displayStore.storeName || ''}`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
@@ -155,6 +157,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
         </tbody>
       </table>
 
+      {timingText && <p>{timingText}</p>}
       {terms.map((term, index) => <p key={index}>{term}</p>)}
       {displayContract.observations && <p><strong>Observações:</strong> {displayContract.observations}</p>}
 

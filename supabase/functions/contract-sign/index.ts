@@ -49,7 +49,7 @@ Deno.serve(async req => {
       const client_snapshot = Object.fromEntries(['name','legalName','cpf','cnpj','phone','email','address'].map(k => [k, safeClient[k] ?? null]));
       const snapshot = {
         store:{storeName:store?.store_name || 'Locadora',whatsappNumber:store?.whatsapp_number || '',logoUrl:store?.logo_url || ''},
-        contract:Object.fromEntries(['number','start_date','end_date','work_name','work_address','work_contact','work_phone','work_lat','work_lng','total','items_total','delivery_cost','pickup_cost','interest_rate','payment_method','observations','created_at'].map(k=>[k,c[k]]).concat([['client_snapshot',client_snapshot]])),
+        contract:Object.fromEntries(['number','start_date','end_date','work_name','work_address','work_contact','work_phone','work_lat','work_lng','total','items_total','delivery_cost','pickup_cost','interest_rate','payment_method','observations','created_at','rental_timing'].map(k=>[k,c[k]]).concat([['client_snapshot',client_snapshot]])),
         items:items.map(i=>({...i,equipment_snapshot:{name:i.equipment_snapshot?.name || 'Equipamento',code:i.equipment_snapshot?.code || '',unit:i.equipment_snapshot?.unit || ''}})),
         terms:contractTerms(store?.whatsapp_number || '',items.some(i=>i.period!=='venda'),Number(c.interest_rate)),
         promissory:`Pagarei por esta única via de NOTA PROMISSÓRIA a ${store?.store_name || 'LOCADORA'} a quantia de ${Number(c.total).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}.`,

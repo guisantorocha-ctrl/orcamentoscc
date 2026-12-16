@@ -66,7 +66,7 @@ export interface RentalRules {
 
 export function validateRentalRules(rules: RentalRules): string | null {
   if (rules.returnCutoff && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.returnCutoff)) return 'Informe o horário limite no formato HH:MM.';
-  if (rules.toleranceMinutes && !/^\d+$/.test(rules.toleranceMinutes)) return 'A tolerância deve ser em minutos inteiros e não negativos.';
+  if (rules.toleranceMinutes && (!/^\d+$/.test(rules.toleranceMinutes) || Number(rules.toleranceMinutes) > 2147483647)) return 'A tolerância deve ser em minutos inteiros e não negativos.';
   for (const key of ['lateFinePercent', 'monthlyInterestPercent', 'cleaningFee', 'depositAmount'] as const) {
     const value = rules[key];
     if (!value) continue;

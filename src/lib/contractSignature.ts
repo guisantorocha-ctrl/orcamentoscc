@@ -8,7 +8,7 @@ export interface SignatureEvidence {
 }
 export interface SignatureSnapshot {
   store: { storeName: string; whatsappNumber: string; logoUrl?: string };
-  contract: { number: string; client_snapshot: { name?: string; legalName?: string; cpf?: string; cnpj?: string; phone?: string; email?: string; address?: Record<string,string> }; start_date: string; end_date: string; work_name: string; work_address: string; work_contact: string; work_phone: string; work_lat?: number; work_lng?: number; total: number; items_total: number; delivery_cost: number; pickup_cost: number; interest_rate: number; payment_method: string; observations: string; created_at: string };
+  contract: { number: string; client_snapshot: { name?: string; legalName?: string; cpf?: string; cnpj?: string; phone?: string; email?: string; address?: Record<string,string> }; start_date: string; end_date: string; work_name: string; work_address: string; work_contact: string; work_phone: string; work_lat?: number; work_lng?: number; total: number; items_total: number; delivery_cost: number; pickup_cost: number; interest_rate: number; payment_method: string; observations: string; created_at: string; rental_timing?: import("@/lib/rentalTiming").RentalTiming | null };
   items: { id: string; equipment_snapshot: { name: string; code?: string; unit?: string }; period: string; qty: number; unit_price: number; subtotal: number; discount_percent: number }[];
   terms: string[];
   promissory: string;

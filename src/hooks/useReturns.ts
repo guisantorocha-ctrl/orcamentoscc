@@ -12,6 +12,7 @@ export interface ContractRecord {
   client_snapshot: any;
   start_date: string | null;
   end_date: string | null;
+  rental_timing?: import("@/lib/rentalTiming").RentalTiming | null;
   total: number;
   status: 'ativo' | 'finalizado' | 'cancelado';
   finalized_at: string | null;
@@ -36,6 +37,7 @@ export interface ReturnRecord {
   id: string;
   contract_id: string;
   return_date: string;
+  returned_at?: string | null;
   responsible: string | null;
   status: ReturnStatus;
   observations: string | null;
@@ -128,6 +130,7 @@ export function useReturns() {
   const registerReturn = useCallback(async (params: {
     contract_id: string;
     return_date: string;
+    return_time?: string;
     responsible?: string;
     observations?: string;
     status: ReturnStatus;
@@ -149,7 +152,7 @@ export function useReturns() {
         }
         rows.push({...it,photoFiles:undefined,photos});
       }
-      const { error } = await supabase.rpc('register_rental_return', { _id:id,_contract:params.contract_id,_date:params.return_date,_responsible:params.responsible || '',_observations:params.observations || '',_items:rows as any,_charge:params.charge_late || false,_invoice:params.invoice_id || undefined });
+      const { error } = await supabase.rpc('register_timed_rental_return', { _id:id,_contract:params.contract_id,_date:params.return_date,_responsible:params.responsible || '',_observations:params.observations || '',_items:rows as any,_charge:params.charge_late || false,_invoice:params.invoice_id || undefined,_returned_at:params.return_time ? `${params.return_date}T${params.return_time}:00` : undefined });
       if (error) throw error;
       const {data,error:readError} = await supabase.from('returns').select('*').eq('id',id).single();
       if(readError) throw readError;

@@ -173,7 +173,7 @@ export default function ReturnsPage() {
                             onClick={() => toggleExpand(r.id)}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span>{new Date(r.return_date).toLocaleDateString('pt-BR')}</span>
+                              <span>{new Date(r.return_date + 'T12:00:00').toLocaleDateString('pt-BR')}{r.returned_at && ` · ${r.returned_at.slice(11,16)} (Brasília)`}</span>
                               <Badge className={cn('border text-[10px]', RET_STATUS_COLOR[r.status])}>
                                 {r.status}
                               </Badge>
