@@ -372,6 +372,7 @@ export type Database = {
           signer_user_agent: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["contract_status"]
+          terms_config_snapshot: Json | null
           total: number | null
           updated_at: string
           user_id: string
@@ -419,6 +420,7 @@ export type Database = {
           signer_user_agent?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
+          terms_config_snapshot?: Json | null
           total?: number | null
           updated_at?: string
           user_id?: string
@@ -465,6 +467,7 @@ export type Database = {
           signer_user_agent?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["contract_status"]
+          terms_config_snapshot?: Json | null
           total?: number | null
           updated_at?: string
           user_id?: string
@@ -1693,6 +1696,7 @@ export type Database = {
           bg_removal_method: string
           card_style: string
           company_profile: NonNullable<Json>
+          contract_terms: NonNullable<Json>
           created_at: string | null
           currency: string | null
           global_discount: number | null
@@ -1717,6 +1721,7 @@ export type Database = {
           bg_removal_method?: string
           card_style?: string
           company_profile?: NonNullable<Json>
+          contract_terms?: NonNullable<Json>
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
@@ -1740,6 +1745,7 @@ export type Database = {
           bg_removal_method?: string
           card_style?: string
           company_profile?: NonNullable<Json>
+          contract_terms?: NonNullable<Json>
           created_at?: string | null
           currency?: string | null
           global_discount?: number | null
