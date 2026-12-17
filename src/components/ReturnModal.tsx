@@ -11,7 +11,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useInvoices } from '@/hooks/useInvoices';
 import { useRentalOperations } from '@/hooks/useRentalOperations';
-import { brazilTime, timedOverdueDays, rentalTimingText } from '@/lib/rentalTiming';
+import { brazilToday, brazilTime, timedOverdueDays, rentalTimingText } from '@/lib/rentalTiming';
 import { lateCharge, localToday } from '@/lib/rentalRules';
 import {
   useReturns, ContractRecord, ContractItemRecord, ReturnItemCondition, NewReturnItem,
@@ -90,7 +90,7 @@ export default function ReturnModal({ contract, open, onOpenChange, onSaved }: P
     setChargeLate(false); setInvoiceId('new');
     setResponsible('');
     setObservations('');
-    setReturnDate(localToday());
+    setReturnDate(contract.rental_timing ? brazilToday() : localToday());
     setReturnTime(brazilTime());
   }, [open, contract.id, getContractItems]);
 

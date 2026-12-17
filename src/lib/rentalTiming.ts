@@ -4,6 +4,11 @@ export { isRentalTiming, rentalTimingText, type RentalTiming } from '../../supab
 export function brazilTime(now = new Date()): string {
   return now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
+export function brazilToday(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const value = (type: string) => parts.find(part => part.type === type)?.value;
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
 export function timedOverdueDays(contract: { end_date: string | null; rental_timing?: RentalTiming | null }, date: string, time: string): number {
   if (!contract.rental_timing) return overdueDays(contract.end_date, date);
   if (!isRentalTiming(contract.rental_timing)) throw new Error('As condições de horário do contrato são inválidas. Recarregue o contrato.');

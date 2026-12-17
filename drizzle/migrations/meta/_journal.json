@@ -162,6 +162,13 @@
       "when": 1797333813329,
       "tag": "0022_rental_emission_tolerance",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797507360661,
+      "tag": "0023_preserve_legacy_return_invoice_period",
+      "breakpoints": true
     }
   ]
 }
