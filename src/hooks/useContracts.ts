@@ -19,6 +19,7 @@ export interface ContractRecord {
   start_date: string | null;
   end_date: string | null;
   rental_timing?: import("@/lib/rentalTiming").RentalTiming | null;
+  terms_config_snapshot?: import("@/lib/storeConfiguration").ContractTermsConfiguration | null;
   billing_period: string | null;
   payment_method: string | null;
   discount_percent: number;

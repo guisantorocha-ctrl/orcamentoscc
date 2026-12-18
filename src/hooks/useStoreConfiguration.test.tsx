@@ -53,4 +53,17 @@ describe('salvamento isolado por seção', () => {
     await act(async () => { await expect(result.current.save({ rentalRules: { toleranceMinutes: '-1' } })).rejects.toThrow('minutos inteiros'); });
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it('salva somente os termos sem sobrescrever outras configurações', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const contractTermsConfig = { clauses: ['Cláusula da loja.'], promissoryTemplate: '{loja}: {total}.' };
+    await act(async () => { await result.current.save({ contractTermsConfig }); });
+    expect(mocks.update).toHaveBeenCalledWith({ contract_terms: contractTermsConfig });
+  });
+  it('não grava promissória sem o valor automático', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await act(async () => { await expect(result.current.save({ contractTermsConfig: { clauses: ['Cláusula da loja.'], promissoryTemplate: '{loja}.' } })).rejects.toThrow('{total}'); });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
 });

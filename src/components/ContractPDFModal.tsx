@@ -9,7 +9,7 @@ import { ContractRecord, ContractItemRecord } from '@/hooks/useContracts';
 import { useEquipment } from '@/hooks/useEquipment';
 import { formatCurrency } from '@/lib/utils';
 import { PRICE_PERIODS } from '@/types/equipment';
-import { contractTerms, signatureDate, SignatureEvidence } from '@/lib/contractSignature';
+import { buildContractTerms, signatureDate, SignatureEvidence } from '@/lib/contractSignature';
 import { companyDocumentLines } from '@/lib/storeDocuments';
 import { rentalTimingText } from '@/lib/rentalTiming';
 import { acceptedContractSnapshot } from '@/lib/contractPrint';
@@ -69,7 +69,15 @@ export function ContractPDFModal({ contract, onClose }: Props) {
   const displayStore = snapshot ? snapshot.store : settings;
   const displayItems = snapshot ? snapshot.items : items;
   const ready = evidenceLoaded && !loadError && (linkSigned ? !!snapshot : items !== null);
-  const terms = snapshot ? snapshot.terms : contractTerms(displayStore.whatsappNumber, (items || []).some(i => i.period !== 'venda'), Number(contract.interest_rate));
+  const generatedTerms = buildContractTerms(contract.terms_config_snapshot, {
+    phone: displayStore.whatsappNumber,
+    storeName: displayStore.storeName,
+    rental: (displayItems || []).some(item => item.period !== 'venda'),
+    interest: Number(displayContract.interest_rate),
+    total: Number(displayContract.total),
+    number: displayContract.number,
+  });
+  const terms = snapshot ? snapshot.terms : generatedTerms.terms;
   const timingText = rentalTimingText(displayContract.rental_timing);
   const c = displayContract.client_snapshot || {};
   const addr = c.address || {};
@@ -171,7 +179,7 @@ export function ContractPDFModal({ contract, onClose }: Props) {
 
       <div className="box" style={{ marginTop: 20 }}>
         <strong>NOTA PROMISSÓRIA</strong> — Nº {displayContract.number} — Valor: {formatCurrency(Number(displayContract.total))}<br />
-        {snapshot ? snapshot.promissory : `Pagarei por esta única via de NOTA PROMISSÓRIA a ${displayStore.storeName || 'LOCADORA'} a quantia de ${formatCurrency(Number(displayContract.total))}.`}<br />
+        {snapshot ? snapshot.promissory : generatedTerms.promissory}<br />
         Emitente: {c.legalName || c.name || '—'} {doc && `— ${doc}`}
         <div className="sig"><div>{sig && <img src={sig.image} alt="Assinatura" style={{ height: 50, display: 'block', margin: '0 auto -4px' }} />}Assinatura do emitente</div></div>
       </div>

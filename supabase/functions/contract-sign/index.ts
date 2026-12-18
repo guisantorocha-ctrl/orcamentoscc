@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { contractTerms } from '../_shared/contractTerms.ts';
+import { buildContractTerms } from '../_shared/contractTerms.ts';
 import { isValidCpfCnpj, SIGN_LINK_DAYS } from '../_shared/signRules.ts';
 
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
@@ -47,12 +47,16 @@ Deno.serve(async req => {
       if (!items?.length) return reply({ error:'Adicione equipamentos antes de enviar o contrato.' },400);
       const safeClient = c.client_snapshot || {};
       const client_snapshot = Object.fromEntries(['name','legalName','cpf','cnpj','phone','email','address'].map(k => [k, safeClient[k] ?? null]));
+      const documentTerms = buildContractTerms(c.terms_config_snapshot, {
+        phone:store?.whatsapp_number || '', storeName:store?.store_name || 'Locadora',
+        rental:items.some(i=>i.period!=='venda'), interest:Number(c.interest_rate), total:Number(c.total), number:c.number,
+      });
       const snapshot = {
         store:{storeName:store?.store_name || 'Locadora',whatsappNumber:store?.whatsapp_number || '',logoUrl:store?.logo_url || ''},
         contract:Object.fromEntries(['number','start_date','end_date','work_name','work_address','work_contact','work_phone','work_lat','work_lng','total','items_total','delivery_cost','pickup_cost','interest_rate','payment_method','observations','created_at','rental_timing'].map(k=>[k,c[k]]).concat([['client_snapshot',client_snapshot]])),
         items:items.map(i=>({...i,equipment_snapshot:{name:i.equipment_snapshot?.name || 'Equipamento',code:i.equipment_snapshot?.code || '',unit:i.equipment_snapshot?.unit || ''}})),
-        terms:contractTerms(store?.whatsapp_number || '',items.some(i=>i.period!=='venda'),Number(c.interest_rate)),
-        promissory:`Pagarei por esta única via de NOTA PROMISSÓRIA a ${store?.store_name || 'LOCADORA'} a quantia de ${Number(c.total).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}.`,
+        terms:documentTerms.terms,
+        promissory:documentTerms.promissory,
       };
       const token = crypto.randomUUID(); const expires = new Date(Date.now()+SIGN_LINK_DAYS*86400000).toISOString();
       const hash = await digest(snapshot);

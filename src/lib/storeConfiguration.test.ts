@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateCompanyProfile, validatePaymentPreferences, validateRentalRules } from './storeConfiguration';
+import { validateCompanyProfile, validateContractTerms, validatePaymentPreferences, validateRentalRules } from './storeConfiguration';
 
 describe('configurações opcionais da locadora', () => {
   it('aceita os dados vazios das lojas existentes', () => {
@@ -35,4 +35,14 @@ describe('regras sugeridas de locação', () => {
   it('recusa tolerância fracionada', () => expect(validateRentalRules({ toleranceMinutes: '1.5' })).toMatch(/minutos inteiros/));
   it('recusa taxas negativas', () => expect(validateRentalRules({ cleaningFee: '-1' })).toMatch(/não negativos/));
   it('recusa percentuais acima de cem', () => expect(validateRentalRules({ lateFinePercent: '101' })).toMatch(/entre 0 e 100/));
+});
+
+describe('modelo de contratos e promissória', () => {
+  it('aceita cláusulas e promissória com variáveis conhecidas', () => expect(validateContractTerms({ clauses: ['Devolução pelo telefone {telefone}.'], promissoryTemplate: '{loja} receberá {total} do contrato {contrato}.' })).toBeNull());
+  it('exige loja e total na promissória', () => expect(validateContractTerms({ clauses: ['Cláusula válida.'], promissoryTemplate: 'Valor de {total}.' })).toMatch(/\{loja\}/));
+  it('recusa uma variável desconhecida', () => expect(validateContractTerms({ clauses: ['Cliente {cliente}.' ], promissoryTemplate: '{loja}: {total}.' })).toMatch(/não é suportada/));
+  it('não permite apagar todas as cláusulas ou salvar uma cláusula vazia', () => {
+    expect(validateContractTerms({ clauses: [], promissoryTemplate: '{loja}: {total}.' })).toMatch(/entre 1 e 30/);
+    expect(validateContractTerms({ clauses: [''], promissoryTemplate: '{loja}: {total}.' })).toMatch(/entre 3 e 5.000/);
+  });
 });

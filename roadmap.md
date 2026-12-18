@@ -7,7 +7,7 @@
 - [x] Etapa 3a: seção de regras sugeridas com salvamento isolado e validações; sem alterar cobranças.
 - [x] Etapa 3b: tolerância congelada no horário de emissão das novas locações; devolução com horário de Brasília, prévia e cobrança verificadas, contratos antigos preservados.
 - [ ] Etapa 3c: multa, juros, limpeza e caução permanecem sugestões — aplicação depende dos critérios de cobrança da locadora.
-- Etapa 4: contratos e termos personalizáveis.
+- [ ] Etapa 4: contratos e termos personalizáveis; cláusulas e promissória congeladas nos novos contratos, em construção.
 - Etapa 5: logística, frete, janelas e exigências do motorista.
 - Etapa 6: modelos operacionais de mensagens e antecedência de lembretes.
 

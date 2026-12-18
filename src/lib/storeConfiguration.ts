@@ -1,3 +1,8 @@
+import { CONTRACT_TERM_VARIABLES, normalizeContractTermsConfiguration } from '../../supabase/functions/_shared/contractTerms';
+import type { ContractTermsConfiguration } from '../../supabase/functions/_shared/contractTerms';
+
+export type { ContractTermsConfiguration } from '../../supabase/functions/_shared/contractTerms';
+
 export interface CompanyProfile {
   legalName?: string;
   cnpj?: string;
@@ -62,6 +67,24 @@ export interface RentalRules {
   monthlyInterestPercent?: string;
   cleaningFee?: string;
   depositAmount?: string;
+}
+
+export function validateContractTerms(config: ContractTermsConfiguration): string | null {
+  const normalized = normalizeContractTermsConfiguration(config);
+  const clauses = config.clauses === undefined ? normalized.clauses : config.clauses;
+  if (!Array.isArray(clauses) || clauses.length < 1 || clauses.length > 30) return 'Mantenha entre 1 e 30 cláusulas no modelo.';
+  if (clauses.some(clause => typeof clause !== 'string' || clause.trim().length < 3 || clause.length > 5000)) return 'Cada cláusula deve ter entre 3 e 5.000 caracteres.';
+  if (clauses.reduce((total, clause) => total + clause.length, 0) > 30000) return 'O conjunto de cláusulas excede o limite de 30.000 caracteres.';
+  const promissory = config.promissoryTemplate === undefined ? normalized.promissoryTemplate : config.promissoryTemplate.trim();
+  if (promissory.length < 3 || promissory.length > 5000) return 'O texto da promissória deve ter entre 3 e 5.000 caracteres.';
+  if (!promissory.includes('{loja}') || !promissory.includes('{total}')) return 'A promissória precisa manter as variáveis {loja} e {total}.';
+  const allowed = new Set<string>(CONTRACT_TERM_VARIABLES);
+  for (const text of [...clauses, promissory]) {
+    for (const match of text.matchAll(/\{([^{}]+)\}/g)) {
+      if (!allowed.has(match[1])) return `A variável {${match[1]}} não é suportada.`;
+    }
+  }
+  return null;
 }
 
 export function validateRentalRules(rules: RentalRules): string | null {

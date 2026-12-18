@@ -1,5 +1,17 @@
 import { supabase } from '@/integrations/supabase/client';
-export { contractTerms } from '../../supabase/functions/_shared/contractTerms';
+export {
+  buildContractTerms,
+  contractTerms,
+  CONTRACT_TERM_VARIABLES,
+  DEFAULT_CONTRACT_CLAUSES,
+  DEFAULT_PROMISSORY_TEMPLATE,
+  normalizeContractTermsConfiguration,
+} from '../../supabase/functions/_shared/contractTerms';
+export type {
+  ContractTermsConfiguration,
+  ContractTermsContext,
+  ResolvedContractTerms,
+} from '../../supabase/functions/_shared/contractTerms';
 export interface SignatureEvidence {
   signature_data?: string | null; signer_name?: string | null; signer_doc?: string | null;
   signed_at?: string | null; signature_method?: string | null; signer_selfie_path?: string | null;
