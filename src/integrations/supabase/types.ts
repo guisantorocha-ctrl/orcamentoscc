@@ -1241,6 +1241,7 @@ export type Database = {
           created_at: string
           driver_id: string | null
           driver_notes: string | null
+          driver_requirements: Json | null
           id: string
           instructions: string | null
           kind: string
@@ -1275,6 +1276,7 @@ export type Database = {
           created_at?: string
           driver_id?: string | null
           driver_notes?: string | null
+          driver_requirements?: Json | null
           id?: string
           instructions?: string | null
           kind?: string
@@ -1308,6 +1310,7 @@ export type Database = {
           created_at?: string
           driver_id?: string | null
           driver_notes?: string | null
+          driver_requirements?: Json | null
           id?: string
           instructions?: string | null
           kind?: string
@@ -1701,6 +1704,7 @@ export type Database = {
           currency: string | null
           global_discount: number | null
           id: string
+          logistics_settings: Json | null
           logo_url: string | null
           message_template: string | null
           payment_preferences: NonNullable<Json>
@@ -1726,6 +1730,7 @@ export type Database = {
           currency?: string | null
           global_discount?: number | null
           id?: string
+          logistics_settings?: Json | null
           logo_url?: string | null
           message_template?: string | null
           payment_preferences?: NonNullable<Json>
@@ -1750,6 +1755,7 @@ export type Database = {
           currency?: string | null
           global_discount?: number | null
           id?: string
+          logistics_settings?: Json | null
           logo_url?: string | null
           message_template?: string | null
           payment_preferences?: NonNullable<Json>
@@ -1986,6 +1992,10 @@ export type Database = {
           email: string
           id: string
         }[]
+      }
+      logistics_driver_requirements: {
+        Args: { _settings: Json }
+        Returns: Json
       }
       mark_overdue_invoices: {
         Args: Record<PropertyKey, never>

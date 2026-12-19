@@ -176,6 +176,13 @@
       "when": 1797546189328,
       "tag": "0024_store_contract_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797697436984,
+      "tag": "0025_store_logistics_settings",
+      "breakpoints": true
     }
   ]
 }

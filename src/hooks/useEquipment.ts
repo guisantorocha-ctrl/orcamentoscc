@@ -106,6 +106,7 @@ export function rowToSettings(row: Record<string, unknown>): StoreSettings {
     companyProfile: (row.company_profile as StoreSettings['companyProfile']) ?? {},
     contractTermsConfig: (row.contract_terms as StoreSettings['contractTermsConfig']) ?? {},
     rentalRules: (row.rental_rules as StoreSettings['rentalRules']) ?? {},
+    logisticsSettings: (row.logistics_settings as StoreSettings['logisticsSettings']) ?? {},
     paymentPreferences: (row.payment_preferences as StoreSettings['paymentPreferences']) ?? {},
     whatsappNumber: (row.whatsapp_number as string) ?? '',
     currency: (row.currency as string) ?? 'R$',

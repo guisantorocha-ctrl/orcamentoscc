@@ -41,6 +41,7 @@ export interface StoreSettings {
   companyProfile?: import('@/lib/storeConfiguration').CompanyProfile;
   contractTermsConfig?: import('@/lib/storeConfiguration').ContractTermsConfiguration;
   rentalRules?: import('@/lib/storeConfiguration').RentalRules;
+  logisticsSettings?: import('@/lib/storeConfiguration').LogisticsSettings;
   paymentPreferences?: import('@/lib/storeConfiguration').PaymentPreferences;
   storeName: string;
   whatsappNumber: string;

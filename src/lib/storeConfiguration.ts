@@ -98,3 +98,72 @@ export function validateRentalRules(rules: RentalRules): string | null {
   }
   return null;
 }
+
+export const DEFAULT_TIME_WINDOWS = ['Manhã (08h–12h)', 'Tarde (13h–17h)', 'Horário comercial', 'Urgente'];
+
+export interface LogisticsSettings {
+  defaultDeliveryFee?: string;
+  defaultPickupFee?: string;
+  timeWindows?: string[];
+  defaultTimeWindow?: string;
+  defaultInstructions?: string;
+  requireReceiverDocument?: boolean;
+  requireSignature?: boolean;
+  requireCheckinGps?: boolean;
+  requireCompletionGps?: boolean;
+  minimumPhotos?: string;
+}
+
+export interface DriverRequirements {
+  requireReceiverDocument: boolean;
+  requireSignature: boolean;
+  requireCheckinGps: boolean;
+  requireCompletionGps: boolean;
+  minimumPhotos: number;
+}
+
+export function normalizeLogisticsSettings(settings?: LogisticsSettings | null): Required<LogisticsSettings> {
+  const supplied = settings?.timeWindows?.map(value => value.trim()).filter(Boolean) ?? [];
+  const timeWindows = supplied.length ? supplied : [...DEFAULT_TIME_WINDOWS];
+  const defaultTimeWindow = settings?.defaultTimeWindow && timeWindows.includes(settings.defaultTimeWindow)
+    ? settings.defaultTimeWindow
+    : timeWindows[0];
+  return {
+    defaultDeliveryFee: settings?.defaultDeliveryFee ?? '',
+    defaultPickupFee: settings?.defaultPickupFee ?? '',
+    timeWindows,
+    defaultTimeWindow,
+    defaultInstructions: settings?.defaultInstructions ?? '',
+    requireReceiverDocument: settings?.requireReceiverDocument ?? false,
+    requireSignature: settings?.requireSignature ?? true,
+    requireCheckinGps: settings?.requireCheckinGps ?? false,
+    requireCompletionGps: settings?.requireCompletionGps ?? false,
+    minimumPhotos: settings?.minimumPhotos ?? '0',
+  };
+}
+
+export function normalizeDriverRequirements(requirements?: Partial<DriverRequirements> | null): DriverRequirements {
+  return {
+    requireReceiverDocument: requirements?.requireReceiverDocument ?? false,
+    requireSignature: requirements?.requireSignature ?? true,
+    requireCheckinGps: requirements?.requireCheckinGps ?? false,
+    requireCompletionGps: requirements?.requireCompletionGps ?? false,
+    minimumPhotos: Math.min(12, Math.max(0, Number(requirements?.minimumPhotos) || 0)),
+  };
+}
+
+export function validateLogisticsSettings(settings: LogisticsSettings): string | null {
+  for (const [key, label] of [['defaultDeliveryFee', 'entrega'], ['defaultPickupFee', 'retirada']] as const) {
+    const value = settings[key];
+    if (value && (!/^\d+(?:[.,]\d{1,2})?$/.test(value) || !Number.isFinite(Number(value.replace(',', '.'))))) return `Informe um valor de ${label} não negativo, com até duas casas decimais.`;
+  }
+  const windows = settings.timeWindows ?? [];
+  if (windows.length < 1 || windows.length > 8) return 'Mantenha entre 1 e 8 opções de horário.';
+  if (windows.some(value => value.trim().length < 3 || value.length > 80)) return 'Cada horário deve ter entre 3 e 80 caracteres.';
+  if (new Set(windows.map(value => value.trim().toLocaleLowerCase('pt-BR'))).size !== windows.length) return 'Remova os horários duplicados.';
+  if (!settings.defaultTimeWindow || !windows.includes(settings.defaultTimeWindow)) return 'Escolha um horário padrão entre as opções configuradas.';
+  if ((settings.defaultInstructions?.length ?? 0) > 1000) return 'As instruções padrão devem ter no máximo 1.000 caracteres.';
+  const photos = settings.minimumPhotos ?? '0';
+  if (!/^\d+$/.test(photos) || Number(photos) > 12) return 'A quantidade mínima de fotos deve ser um número inteiro entre 0 e 12.';
+  return null;
+}

@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { invalidateEquipmentSettingsCache, rowToSettings } from '@/hooks/useEquipment';
 import { StoreSettings } from '@/types/equipment';
-import { validateCompanyProfile, validateContractTerms, validatePaymentPreferences, validateRentalRules } from '@/lib/storeConfiguration';
+import { validateCompanyProfile, validateContractTerms, validateLogisticsSettings, validatePaymentPreferences, validateRentalRules } from '@/lib/storeConfiguration';
 import type { Database } from '@/integrations/supabase/types';
 
 type SettingsUpdate = Database['public']['Tables']['store_settings']['Update'];

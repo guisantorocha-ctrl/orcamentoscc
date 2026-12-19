@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Building2, CreditCard, FileText, Loader2, Palette, Save, Settings } from 'lucide-react';
+import { ArrowLeft, Building2, CreditCard, FileText, Loader2, Palette, Save, Settings, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
