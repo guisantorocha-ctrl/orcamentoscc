@@ -1,3 +1,5 @@
+import Decimal from 'decimal.js';
+import { distanceKm, type Point } from './routeOptimizer';
 import { CONTRACT_TERM_VARIABLES, normalizeContractTermsConfiguration } from '../../supabase/functions/_shared/contractTerms';
 import type { ContractTermsConfiguration } from '../../supabase/functions/_shared/contractTerms';
 
@@ -102,6 +104,8 @@ export function validateRentalRules(rules: RentalRules): string | null {
 export const DEFAULT_TIME_WINDOWS = ['Manhã (08h–12h)', 'Tarde (13h–17h)', 'Horário comercial', 'Urgente'];
 
 export interface LogisticsSettings {
+  deliveryPerKm?: string;
+  pickupPerKm?: string;
   defaultDeliveryFee?: string;
   defaultPickupFee?: string;
   timeWindows?: string[];
@@ -129,6 +133,8 @@ export function normalizeLogisticsSettings(settings?: LogisticsSettings | null):
     ? settings.defaultTimeWindow
     : timeWindows[0];
   return {
+    deliveryPerKm: settings?.deliveryPerKm ?? '',
+    pickupPerKm: settings?.pickupPerKm ?? '',
     defaultDeliveryFee: settings?.defaultDeliveryFee ?? '',
     defaultPickupFee: settings?.defaultPickupFee ?? '',
     timeWindows,
@@ -153,7 +159,7 @@ export function normalizeDriverRequirements(requirements?: Partial<DriverRequire
 }
 
 export function validateLogisticsSettings(settings: LogisticsSettings): string | null {
-  for (const [key, label] of [['defaultDeliveryFee', 'entrega'], ['defaultPickupFee', 'retirada']] as const) {
+  for (const [key, label] of [['defaultDeliveryFee', 'entrega'], ['defaultPickupFee', 'retirada'], ['deliveryPerKm', 'entrega por km'], ['pickupPerKm', 'retirada por km']] as const) {
     const value = settings[key];
     if (value && (!/^\d+(?:[.,]\d{1,2})?$/.test(value) || !Number.isFinite(Number(value.replace(',', '.'))))) return `Informe um valor de ${label} não negativo, com até duas casas decimais.`;
   }
@@ -166,4 +172,19 @@ export function validateLogisticsSettings(settings: LogisticsSettings): string |
   const photos = settings.minimumPhotos ?? '0';
   if (!/^\d+$/.test(photos) || Number(photos) > 12) return 'A quantidade mínima de fotos deve ser um número inteiro entre 0 e 12.';
   return null;
+}
+
+export function depotPoint(profile?: CompanyProfile | null): Point | null {
+  if (!profile?.depotLat?.trim() || !profile?.depotLng?.trim() || validateCompanyProfile(profile)) return null;
+  return { lat: Number(profile.depotLat), lng: Number(profile.depotLng) };
+}
+
+/** One-way straight-line estimate, never a road distance or an automatic charge. */
+export function freightSuggestion(profile: CompanyProfile | undefined, work: { lat: number | null; lng: number | null }, settings?: LogisticsSettings) {
+  const origin = depotPoint(profile);
+  if (!origin || work.lat == null || work.lng == null || !Number.isFinite(work.lat) || !Number.isFinite(work.lng) || Math.abs(work.lat) > 90 || Math.abs(work.lng) > 180) return null;
+  const km = distanceKm(origin, { lat: work.lat, lng: work.lng });
+  const config = normalizeLogisticsSettings(settings);
+  const cost = (base: string, rate: string) => new Decimal(base.replace(',', '.') || '0').plus(new Decimal(rate.replace(',', '.') || '0').times(km)).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
+  return { km, delivery: cost(config.defaultDeliveryFee, config.deliveryPerKm), pickup: cost(config.defaultPickupFee, config.pickupPerKm) };
 }

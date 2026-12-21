@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TIME_WINDOWS, normalizeDriverRequirements, normalizeLogisticsSettings, validateLogisticsSettings } from './storeConfiguration';
+import { depotPoint, freightSuggestion, DEFAULT_TIME_WINDOWS, normalizeDriverRequirements, normalizeLogisticsSettings, validateLogisticsSettings } from './storeConfiguration';
 
 describe('configurações de logística', () => {
   it('preserva os quatro horários e a assinatura obrigatória quando não há configuração', () => {
@@ -36,5 +36,19 @@ describe('configurações de logística', () => {
 
   it('mantém ordens antigas com assinatura obrigatória e demais comprovações opcionais', () => {
     expect(normalizeDriverRequirements()).toEqual({ requireReceiverDocument: false, requireSignature: true, requireCheckinGps: false, requireCompletionGps: false, minimumPhotos: 0 });
+  });
+});
+
+describe('frete por distância', () => {
+  it('soma base e valor por quilômetro em cada saída', () => {
+    const result = freightSuggestion({ depotLat: '0', depotLng: '0' }, { lat: 0, lng: 1 }, { defaultDeliveryFee: '10', deliveryPerKm: '2', defaultPickupFee: '5', pickupPerKm: '1' });
+    expect(result?.km).toBeCloseTo(111.1949, 3);
+    expect(result?.delivery).toBe('232.39');
+    expect(result?.pickup).toBe('116.19');
+  });
+  it('não inventa distância quando falta depósito ou obra', () => {
+    expect(freightSuggestion(undefined, { lat: 0, lng: 1 })).toBeNull();
+    expect(freightSuggestion({ depotLat: '0', depotLng: '0' }, { lat: null, lng: null })).toBeNull();
+    expect(depotPoint({ depotLat: '100', depotLng: '0' })).toBeNull();
   });
 });

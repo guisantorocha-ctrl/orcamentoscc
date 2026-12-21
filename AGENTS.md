@@ -23,3 +23,5 @@
 - Rental tolerance is frozen by an invoker-rights INSERT trigger on contracts (including quote conversion); null timing retains legacy daily billing, and renewals/exchanges preserve the frozen reference. Timed return RPCs validate the civil Brasília timestamp and recalculate charges atomically.
 - Timing wording lives in `_shared/rentalTiming.ts` and travels in signature snapshots; signed output never reads live timing.
 - Rental late-charge previews use decimal.js half-up rounding to match PostgreSQL numeric charges, including discounted half-cent amounts. Other rental settings remain optional suggestions, never automatic charges.
+
+- Logistics suggestions use one-way straight-line depot–work distance plus configured base fees, remain editable, and never mutate issued documents. Pickup requirements are frozen by an INSERT/UPDATE trigger and enforced in driver RPCs without giving drivers store-settings access.

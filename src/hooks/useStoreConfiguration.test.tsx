@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { normalizeLogisticsSettings } from '@/lib/storeConfiguration';
 import { useStoreConfiguration } from './useStoreConfiguration';
 
 const mocks = vi.hoisted(() => ({ from: vi.fn(), update: vi.fn(), invalidate: vi.fn() }));
@@ -59,6 +60,13 @@ describe('salvamento isolado por seção', () => {
     const contractTermsConfig = { clauses: ['Cláusula da loja.'], promissoryTemplate: '{loja}: {total}.' };
     await act(async () => { await result.current.save({ contractTermsConfig }); });
     expect(mocks.update).toHaveBeenCalledWith({ contract_terms: contractTermsConfig });
+  });
+  it('salva logística sem modificar outras seções', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const logisticsSettings = normalizeLogisticsSettings({ deliveryPerKm: '2,50' });
+    await act(async () => { await result.current.save({ logisticsSettings }); });
+    expect(mocks.update).toHaveBeenCalledWith({ logistics_settings: logisticsSettings });
   });
   it('não grava promissória sem o valor automático', async () => {
     const { result } = renderHook(() => useStoreConfiguration(), { wrapper });

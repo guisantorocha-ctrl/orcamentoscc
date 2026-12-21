@@ -24,7 +24,7 @@ export function useStoreConfiguration() {
   const mutation = useMutation({
     mutationFn: async (patch: Partial<StoreSettings>) => {
       if (!user) throw new Error('Entre novamente para salvar as configurações.');
-      const validation = (patch.companyProfile && validateCompanyProfile(patch.companyProfile)) || (patch.paymentPreferences && validatePaymentPreferences(patch.paymentPreferences)) || (patch.rentalRules && validateRentalRules(patch.rentalRules)) || (patch.contractTermsConfig && validateContractTerms(patch.contractTermsConfig));
+      const validation = (patch.companyProfile && validateCompanyProfile(patch.companyProfile)) || (patch.paymentPreferences && validatePaymentPreferences(patch.paymentPreferences)) || (patch.rentalRules && validateRentalRules(patch.rentalRules)) || (patch.contractTermsConfig && validateContractTerms(patch.contractTermsConfig)) || (patch.logisticsSettings && validateLogisticsSettings(patch.logisticsSettings));
       if (validation) throw new Error(validation);
       const row: SettingsUpdate = {};
       const fields = {
@@ -32,7 +32,7 @@ export function useStoreConfiguration() {
         messageTemplate: 'message_template', saleMessageTemplate: 'sale_message_template',
         quoteTemplate: 'quote_template', saleQuoteTemplate: 'sale_quote_template', globalDiscount: 'global_discount',
         applyDiscountToSale: 'apply_discount_to_sale', themeColors: 'theme_colors', bgRemovalMethod: 'bg_removal_method',
-        cardStyle: 'card_style', companyProfile: 'company_profile', paymentPreferences: 'payment_preferences', rentalRules: 'rental_rules', contractTermsConfig: 'contract_terms',
+        cardStyle: 'card_style', companyProfile: 'company_profile', paymentPreferences: 'payment_preferences', rentalRules: 'rental_rules', contractTermsConfig: 'contract_terms', logisticsSettings: 'logistics_settings',
       } as const;
       for (const [field, column] of Object.entries(fields)) {
         if (field in patch) (row as Record<string, unknown>)[column] = patch[field as keyof StoreSettings] ?? null;

@@ -1,3 +1,5 @@
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import { depotPoint } from '@/lib/storeConfiguration';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -35,7 +37,10 @@ export default function RoutesPage() {
   const [params, setParams] = useSearchParams();
   const date = params.get('data') || today();
   const { data: stops = [], isLoading } = useQuery({ queryKey: ['driver-route', user?.id, date], queryFn: () => fetchStops(date), enabled: !!user });
-  const [origin, setOrigin] = useState<Point | null>(null);
+  const { data: configuration } = useStoreConfiguration();
+  const depot = depotPoint(configuration?.companyProfile);
+  const [position, setOrigin] = useState<Point | null>(null);
+  const origin = useMemo(() => position ?? depot, [position, depot?.lat, depot?.lng]);
   const [order, setOrder] = useState<string[]>([]);
 
   const located = useMemo(() => stops.filter(s => s.lat != null && s.lng != null), [stops]);
@@ -65,7 +70,8 @@ export default function RoutesPage() {
         <Card className="p-4 flex flex-wrap items-end gap-3">
           <div><label htmlFor="route-date" className="text-xs text-muted-foreground">Data</label>
             <Input id="route-date" type="date" value={date} onChange={e => setParams({ data: e.target.value })} /></div>
-          <Button variant="outline" onClick={locate} className="gap-2"><Crosshair className="w-4 h-4" />{origin ? 'Atualizar minha posição' : 'Sair da minha posição'}</Button>
+          <Button variant="outline" onClick={locate} className="gap-2"><Crosshair className="w-4 h-4" />{position ? 'Atualizar minha posição' : 'Sair da minha posição'}</Button>
+          {depot && <Button variant="outline" onClick={() => setOrigin(null)} disabled={!position}>Sair do depósito</Button>}
           <Button variant="outline" onClick={optimize} className="gap-2" disabled={located.length < 2}><Route className="w-4 h-4" />Reotimizar rota</Button>
         </Card>
 
@@ -74,7 +80,7 @@ export default function RoutesPage() {
         ) : (
           <>
             <Card className="p-4 flex flex-wrap items-center gap-3">
-              <div className="flex-1"><p className="font-bold">{route.length} parada(s) na rota</p><p className="text-xs text-muted-foreground">≈ {km.toFixed(1)} km em linha reta{origin ? ' a partir da sua posição' : ', começando pela 1ª parada'}</p></div>
+              <div className="flex-1"><p className="font-bold">{route.length} parada(s) na rota</p><p className="text-xs text-muted-foreground">≈ {km.toFixed(1)} km em linha reta{position ? ' a partir da sua posição' : depot ? ' a partir do depósito' : ', começando pela 1ª parada'}</p></div>
               {legs.map((url, i) => (
                 <Button key={url} asChild className="gap-2"><a href={url} target="_blank" rel="noreferrer"><Navigation className="w-4 h-4" />{legs.length > 1 ? `Abrir trecho ${i + 1} no Maps` : 'Abrir rota no Maps'}</a></Button>
               ))}

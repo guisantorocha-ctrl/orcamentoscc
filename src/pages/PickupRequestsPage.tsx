@@ -1,3 +1,5 @@
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import { normalizeLogisticsSettings } from '@/lib/storeConfiguration';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -149,7 +151,10 @@ function NewRequestDialog({ drivers, onClose, onSaved }: { drivers: any[]; onClo
   const [contractId, setContractId] = useState('');
   const [kind, setKind] = useState<'retirada' | 'entrega'>('retirada');
   const [date, setDate] = useState(localToday());
-  const [timeWindow, setTimeWindow] = useState(TIME_WINDOWS[0]);
+  const { data: configuration } = useStoreConfiguration();
+  const logistics = normalizeLogisticsSettings(configuration?.logisticsSettings);
+  const [selectedWindow, setTimeWindow] = useState<string | null>(null);
+  const timeWindow = selectedWindow && logistics.timeWindows.includes(selectedWindow) ? selectedWindow : logistics.defaultTimeWindow;
   const [contact, setContact] = useState('');
   const [phone, setPhone] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -208,11 +213,11 @@ function NewRequestDialog({ drivers, onClose, onSaved }: { drivers: any[]; onClo
               <option value="">Sem motorista (atribuir depois)</option>{drivers.map((d: any) => <option key={d.id} value={d.id}>{d.email}</option>)}</select></div>
           <div><Label htmlFor="pk-date">Data</Label><Input id="pk-date" type="date" value={date} onChange={e => setDate(e.target.value)} /></div>
           <div><Label htmlFor="pk-window">Horário</Label>
-            <select id="pk-window" className={sel} value={timeWindow} onChange={e => setTimeWindow(e.target.value)}>{TIME_WINDOWS.map(w => <option key={w}>{w}</option>)}</select></div>
+            <select id="pk-window" className={sel} value={timeWindow} onChange={e => setTimeWindow(e.target.value)}>{logistics.timeWindows.map(w => <option key={w}>{w}</option>)}</select></div>
           <div><Label htmlFor="pk-contact">Responsável na obra</Label><Input id="pk-contact" value={contact} onChange={e => setContact(e.target.value)} /></div>
           <div><Label htmlFor="pk-phone">Telefone na obra</Label><Input id="pk-phone" value={phone} onChange={e => setPhone(e.target.value)} /></div>
           <div className="sm:col-span-2"><Label htmlFor="pk-instr">Instruções para o motorista</Label>
-            <Textarea id="pk-instr" rows={2} placeholder="Ex.: entrar pela portaria lateral, procurar encarregado Carlos" value={instructions} onChange={e => setInstructions(e.target.value)} /></div>
+            <Textarea id="pk-instr" rows={2} placeholder={logistics.defaultInstructions || "Ex.: entrar pela portaria lateral, procurar encarregado Carlos"} value={instructions} onChange={e => setInstructions(e.target.value)} /></div>
         </div>
         {contractId && (
           <div className="space-y-2">

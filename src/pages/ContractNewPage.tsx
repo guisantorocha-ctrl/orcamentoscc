@@ -1,3 +1,5 @@
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import { freightSuggestion, normalizeLogisticsSettings } from '@/lib/storeConfiguration';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,8 @@ export default function ContractNewPage() {
   const navigate = useNavigate();
   const { clients } = useClients();
   const { equipments } = useEquipment();
+  const { data: configuration } = useStoreConfiguration();
+  const logistics = normalizeLogisticsSettings(configuration?.logisticsSettings);
   const { createContract } = useContracts();
 
   const [clientQ, setClientQ] = useState('');
@@ -37,8 +41,11 @@ export default function ContractNewPage() {
   const [endDate, setEndDate] = useState(() => rentalEnd(localToday(), 'monthly'));
   const [billing, setBilling] = useState<PricePeriodKey>('monthly');
   const [discount, setDiscount] = useState('0');
-  const [delivery, setDelivery] = useState('0');
-  const [pickup, setPickup] = useState('0');
+  const [deliveryOverride, setDelivery] = useState<string | null>(null);
+  const [pickupOverride, setPickup] = useState<string | null>(null);
+  const suggestedFreight = freightSuggestion(configuration?.companyProfile, loc, configuration?.logisticsSettings);
+  const delivery = deliveryOverride ?? suggestedFreight?.delivery ?? '0';
+  const pickup = pickupOverride ?? suggestedFreight?.pickup ?? '0';
   const [payment, setPayment] = useState('');
   const [interest, setInterest] = useState('1');
   const [obs, setObs] = useState('');
@@ -188,11 +195,13 @@ export default function ContractNewPage() {
                   {PRICE_PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
                 </select></div>
               <div><Label>Desconto geral %</Label><Input type="number" value={discount} onChange={e => setDiscount(e.target.value)} /></div>
-              <div><Label>Entrega (R$)</Label><Input type="number" value={delivery} onChange={e => setDelivery(e.target.value)} /></div>
-              <div><Label>Retirada (R$)</Label><Input type="number" value={pickup} onChange={e => setPickup(e.target.value)} /></div>
+              <div><Label htmlFor="contract-delivery">Entrega (R$)</Label><Input id="contract-delivery" type="number" value={delivery} onChange={e => setDelivery(e.target.value)} /></div>
+              <div><Label htmlFor="contract-pickup">Retirada (R$)</Label><Input id="contract-pickup" type="number" value={pickup} onChange={e => setPickup(e.target.value)} /></div>
               <div><Label>Forma de pagamento</Label><Input value={payment} placeholder="PIX, boleto..." onChange={e => setPayment(e.target.value)} /></div>
               <div><Label>Juros por atraso (% a.m.)</Label><Input type="number" value={interest} onChange={e => setInterest(e.target.value)} /></div>
             </div>
+            <p className="text-xs text-muted-foreground">{suggestedFreight ? `Frete sugerido: taxa base + ${suggestedFreight.km.toFixed(1)} km estimados em linha reta (ida) × valor por km. Confira o percurso real; os valores são editáveis.` : 'Frete manual: configure as coordenadas do depósito e marque a obra para obter uma estimativa.'}</p>
+            {suggestedFreight && <Button type="button" size="sm" variant="outline" onClick={() => { setDelivery(null); setPickup(null); }}>Usar sugestão de frete</Button>}
             <div><Label>Observações</Label><Textarea value={obs} onChange={e => setObs(e.target.value)} /></div>
           </Card>
         </div>

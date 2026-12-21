@@ -1,3 +1,4 @@
+import { normalizeDriverRequirements } from '@/lib/storeConfiguration';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -12,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Camera, CheckCircle2, LogOut, MapPin, Navigation, Phone, Truck, X } from 'lucide-react';
 import { SignaturePad } from '@/components/pickups/SignaturePad';
-import { validDriverQuantity } from '@/lib/driverRules';
+import { driverEvidenceError, validDriverQuantity } from '@/lib/driverRules';
 import { compressImage, CONDITION_LABEL, db, fmtDate, fmtDateTime, getPosition, mapsLink, STATUS_LABEL, type PickupRequest } from '@/lib/pickups';
 
 const sel = 'h-10 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -83,11 +84,13 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
   const [busy, setBusy] = useState(false);
   const [checkedIn, setCheckedIn] = useState(!!order.checkin_at);
   const route = mapsLink(order.work_lat, order.work_lng, order.work_address);
+  const requirements = normalizeDriverRequirements(order.driver_requirements);
   const verb = order.kind === 'entrega' ? 'entregue' : 'retirada';
 
   const checkin = async () => {
     setBusy(true);
     const p = await getPosition();
+    if (!p && requirements.requireCheckinGps) { setBusy(false); return toast.error('Ative a localização para registrar a chegada'); }
     if (!p) toast.warning('Localização indisponível — chegada registrada sem GPS');
     const { error } = await db.rpc('driver_checkin', { _id: order.id, _lat: p?.lat ?? null, _lng: p?.lng ?? null });
     setBusy(false);
@@ -111,9 +114,11 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
   const finish = async () => {
     if (checks.some((c, idx) => !validDriverQuantity(c.qty_done, Number(items[idx].qty_planned)))) return toast.error('Quantidade inválida: confira o limite previsto na ordem');
     if (!receiver.trim()) return toast.error('Informe o nome de quem acompanhou');
-    if (!signature) return toast.error('Colete a assinatura do responsável');
+    const evidenceError = driverEvidenceError(requirements, { document: doc, signature, photoCount: photos.length });
+    if (evidenceError) return toast.error(evidenceError);
     setBusy(true);
     const p = await getPosition();
+    if (!p && requirements.requireCompletionGps) { setBusy(false); return toast.error('Ative a localização para concluir esta ordem'); }
     const { error } = await db.rpc('driver_complete_pickup', { _id: order.id, _lat: p?.lat ?? null, _lng: p?.lng ?? null, _receiver: receiver.trim(), _doc: doc.trim() || null, _signature: signature, _photos: photos.map(x => x.path), _notes: notes.trim() || null, _items: checks });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -162,7 +167,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
             ))}
           </Card>
           <Card className="p-4 space-y-3">
-            <h2 className="font-bold">Fotos</h2>
+            <h2 className="font-bold">Fotos</h2><p className="text-xs text-muted-foreground">{requirements.minimumPhotos ? `Mínimo obrigatório: ${requirements.minimumPhotos} foto(s).` : "Fotos opcionais nesta ordem."}</p>
             <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm">
               <Camera className="h-5 w-5" />Tirar / anexar fotos
               <input type="file" accept="image/*" capture="environment" multiple className="sr-only" aria-label="Tirar / anexar fotos" disabled={busy} onChange={e => { addPhotos(e.target.files); e.target.value = ''; }} />
@@ -170,7 +175,7 @@ function OrderFlow({ order, onClose }: { order: PickupRequest; onClose: () => vo
             {photos.length > 0 && <div className="grid grid-cols-3 gap-2">{photos.map(p => <img key={p.path} src={p.preview} alt="Foto do equipamento" className="aspect-square w-full rounded object-cover" />)}</div>}
           </Card>
           <Card className="p-4 space-y-3">
-            <h2 className="font-bold">Assinatura do responsável na obra</h2>
+            <h2 className="font-bold">Assinatura do responsável na obra</h2><p className="text-xs text-muted-foreground">{requirements.requireSignature ? "Assinatura obrigatória." : "Assinatura opcional nesta ordem."}{requirements.requireReceiverDocument ? " RG ou CPF obrigatório." : ""}</p>
             <div className="grid grid-cols-2 gap-2">
               <div><Label htmlFor="rcv">Nome completo</Label><Input id="rcv" value={receiver} onChange={e => setReceiver(e.target.value)} /></div>
               <div><Label htmlFor="rdoc">RG ou CPF</Label><Input id="rdoc" value={doc} onChange={e => setDoc(e.target.value)} /></div>

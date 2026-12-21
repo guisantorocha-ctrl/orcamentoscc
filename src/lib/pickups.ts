@@ -8,6 +8,7 @@ export interface PickupRequest {
   id: string; user_id: string; number: string; kind: 'retirada' | 'entrega'; contract_id: string | null; contract_number: string | null;
   client_name: string | null; work_name: string | null; work_address: string | null; work_lat: number | null; work_lng: number | null;
   site_contact: string | null; site_phone: string | null; scheduled_date: string; time_window: string | null; instructions: string | null;
+  driver_requirements?: Partial<import('@/lib/storeConfiguration').DriverRequirements> | null;
   driver_id: string | null; status: PickupStatus; checkin_at: string | null; checkin_lat: number | null; checkin_lng: number | null;
   completed_at: string | null; complete_lat: number | null; complete_lng: number | null; receiver_name: string | null; receiver_doc: string | null;
   signature_data: string | null; photos: string[]; driver_notes: string | null; created_at: string; pickup_request_items?: PickupItem[];

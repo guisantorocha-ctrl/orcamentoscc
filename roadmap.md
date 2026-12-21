@@ -8,7 +8,8 @@
 - [x] Etapa 3b: tolerância congelada no horário de emissão das novas locações; devolução com horário de Brasília, prévia e cobrança verificadas, contratos antigos preservados.
 - [ ] Etapa 3c: multa, juros, limpeza e caução permanecem sugestões — aplicação depende dos critérios de cobrança da locadora.
 - [x] Etapa 4: cláusulas e promissória editáveis, variáveis, prévia e restauração; modelo congelado na emissão, inclusive por orçamento; impressão e assinatura verificadas.
-- Etapa 5: logística, frete, janelas e exigências do motorista.
+- [x] Etapa 5: logística, frete estimado em linha reta depósito–obra (editável), janelas e exigências congeladas do motorista; 122 testes e telas com respostas simuladas verificados.
+- [ ] Etapa 5b: validar criação e conclusão real de uma ordem com GPS/fotos configurados, em operação autorizada.
 - Etapa 6: modelos operacionais de mensagens e antecedência de lembretes.
 
 - [x] Pipeline com dez etapas, movimentação e persistência após recarregar.

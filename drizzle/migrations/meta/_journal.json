@@ -183,6 +183,13 @@
       "when": 1797697436984,
       "tag": "0025_store_logistics_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797873845201,
+      "tag": "0026_freeze_driver_requirements",
+      "breakpoints": true
     }
   ]
 }
