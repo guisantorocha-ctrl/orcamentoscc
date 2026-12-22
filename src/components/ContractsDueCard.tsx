@@ -1,3 +1,5 @@
+import { normalizeOperationalMessages } from '@/lib/operationalMessages';
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
@@ -8,16 +10,18 @@ import { daysToEnd, dueLabel, dueMessage, waLink } from '@/lib/contractFlow';
 import { cn } from '@/lib/utils';
 
 export function ContractsDueCard() {
+  const { data: settings } = useStoreConfiguration();
   const { contracts } = useContracts();
+  const leadDays = normalizeOperationalMessages(settings?.operationalMessages).contractLeadDays;
   const groups = useMemo(() => {
     const act = contracts.filter(c => c.status === 'ativo' && c.end_date)
       .map(c => ({ c, d: daysToEnd(c)! })).sort((a, b) => a.d - b.d);
     return [
       { key: 'v', label: 'Vencidos', list: act.filter(x => x.d < 0), tone: 'text-destructive' },
       { key: 'h', label: 'Vencem hoje', list: act.filter(x => x.d === 0), tone: 'text-primary' },
-      { key: 's', label: 'Próximos 7 dias', list: act.filter(x => x.d > 0 && x.d <= 7), tone: '' },
+      { key: 's', label: leadDays === 1 ? 'Próximo dia' : `Próximos ${leadDays} dias`, list: act.filter(x => x.d > 0 && x.d <= leadDays), tone: '' },
     ];
-  }, [contracts]);
+  }, [contracts, leadDays]);
 
   return (
     <Card className="p-4 space-y-3">
@@ -37,7 +41,7 @@ export function ContractsDueCard() {
                   <div className="text-[11px] text-muted-foreground">{c.number} · {dueLabel(d)}</div>
                 </Link>
                 <Button size="icon" variant="ghost" aria-label="Avisar no WhatsApp"
-                  onClick={() => window.open(waLink(c.client_snapshot?.phone, dueMessage(c)), '_blank')}>
+                  onClick={() => window.open(waLink(c.client_snapshot?.phone, dueMessage(c, settings)), '_blank')}>
                   <MessageCircle className="w-4 h-4" />
                 </Button>
               </div>

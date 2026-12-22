@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-// @ts-ignore
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -8,27 +7,27 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/utils';
-import { daysToEnd, dueLabel, dueMessage, waLink, returnReminderMessage, invoiceChargeMessage } from '@/lib/contractFlow';
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import { normalizeOperationalMessages } from '@/lib/operationalMessages';
+import { invoiceCollectionMessage } from '@/lib/storeDocuments';
+import { reminderRows } from '@/lib/reminderData';
+import { reminderCutoff, daysToEnd, dueLabel, dueMessage, waLink, returnReminderMessage, invoiceChargeMessage } from '@/lib/contractFlow';
 import { CalendarClock, PackageOpen, PhoneCall, Receipt, Wrench, MessageCircle } from 'lucide-react';
 
 const db = supabase as any;
-const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-
-async function fetchDaily() {
-  const today = todayStr();
-  const in2 = new Date(); in2.setDate(in2.getDate() + 2);
-  const limit = `${in2.getFullYear()}-${String(in2.getMonth() + 1).padStart(2, '0')}-${String(in2.getDate()).padStart(2, '0')}`;
-  const [ctr, inv, leads, mnt] = await Promise.all([
-    db.from('contracts').select('id, number, end_date, client_snapshot, status').eq('status', 'ativo').is('deleted_at', null).lte('end_date', limit).order('end_date'),
-    db.from('invoices').select('*').in('status', ['pendente', 'vencido']).lte('due_date', today).order('due_date'),
-    db.from('crm_leads').select('id, company_name, contact_name, phone, next_contact_at, status').lte('next_contact_at', today).not('status', 'in', '(convertido,perdido,inativo)').order('next_contact_at'),
-    db.from('equipment_maintenance').select('id, qty, reason, created_at, equipments(name)').eq('status', 'aberta').order('created_at'),
+async function fetchDaily(contractLeadDays: number, invoiceLeadDays: number) {
+  const today = reminderCutoff(0);
+  const [contracts, invoices, leads, maintenance] = await Promise.all([
+    reminderRows<any>((offset, end) => db.from('contracts').select('id, number, end_date, client_snapshot, status').eq('status', 'ativo').is('deleted_at', null).lte('end_date', reminderCutoff(contractLeadDays)).order('end_date').order('id').range(offset, end)),
+    reminderRows<any>((offset, end) => db.from('invoices').select('*').in('status', ['pendente', 'vencido']).lte('due_date', reminderCutoff(invoiceLeadDays)).order('due_date').order('id').range(offset, end)),
+    reminderRows<any>((offset, end) => db.from('crm_leads').select('id, company_name, contact_name, phone, next_contact_at, status').lte('next_contact_at', today).not('status', 'in', '(convertido,perdido,inativo)').order('next_contact_at').order('id').range(offset, end)),
+    reminderRows<any>((offset, end) => db.from('equipment_maintenance').select('id, qty, reason, created_at, equipments(name)').eq('status', 'aberta').order('created_at').order('id').range(offset, end)),
   ]);
-  return { contracts: ctr.data ?? [], invoices: inv.data ?? [], leads: leads.data ?? [], maintenance: mnt.data ?? [] };
+  return { contracts, invoices, leads, maintenance };
 }
 
 function WaBtn({ phone, text }: { phone?: string | null; text: string }) {
-  if (!phone) return <span className="text-[10px] text-muted-foreground">sem telefone</span>;
+  if (!phone || !text) return <span className="text-[10px] text-muted-foreground">sem telefone</span>;
   return (
     <Button asChild size="sm" variant="outline" className="h-7 px-2 gap-1">
       <a href={waLink(phone, text)} target="_blank" rel="noreferrer"><MessageCircle className="w-3.5 h-3.5" />WhatsApp</a>
@@ -48,7 +47,9 @@ function Section({ icon: Icon, title, count, children, empty }: any) {
 export function DailyCenter() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ['daily-center', user?.id], queryFn: fetchDaily, enabled: !!user, staleTime: 60_000 });
+  const { data: settings, isError: settingsError } = useStoreConfiguration();
+  const reminders = normalizeOperationalMessages(settings?.operationalMessages);
+  const { data, isError, isPending } = useQuery({ queryKey: ['daily-center', user?.id, reminders.contractLeadDays, reminders.invoiceLeadDays], queryFn: () => fetchDaily(reminders.contractLeadDays, reminders.invoiceLeadDays), enabled: !!user && !!settings, staleTime: 60_000 });
   const d = data ?? { contracts: [], invoices: [], leads: [], maintenance: [] };
   const returnsToday = d.contracts.filter((c: any) => (daysToEnd(c) ?? 99) <= 0);
   const expiring = d.contracts.filter((c: any) => (daysToEnd(c) ?? -1) > 0);
@@ -70,14 +71,16 @@ export function DailyCenter() {
   return (
     <section className="space-y-2">
       <h2 className="font-bold text-lg">Central do Dia</h2>
+      {(isError || settingsError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os lembretes. Atualize a página.</p>}
+      {isPending && !settingsError && <p role="status" className="text-sm text-muted-foreground">Carregando lembretes...</p>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Section icon={PackageOpen} title="Devoluções de hoje / atrasadas" count={returnsToday.length} empty="Nenhuma devolução prevista.">
           {returnsToday.map((c: any) => row(c.id, `/contratos/${c.id}`, `${c.number} · ${c.client_snapshot?.name ?? ''}`, dueLabel(daysToEnd(c)),
-            <WaBtn phone={c.client_snapshot?.phone} text={returnReminderMessage(c.client_snapshot?.name, c.number, c.end_date)} />))}
+            <WaBtn phone={c.client_snapshot?.phone} text={returnReminderMessage(c.client_snapshot?.name, c.number, c.end_date, settings)} />))}
         </Section>
-        <Section icon={CalendarClock} title="Vencendo em 48h" count={expiring.length} empty="Nenhum contrato vencendo.">
+        <Section icon={CalendarClock} title={`Vencendo em até ${reminders.contractLeadDays} dia(s)`} count={expiring.length} empty="Nenhum contrato vencendo.">
           {expiring.map((c: any) => row(c.id, `/contratos/${c.id}`, `${c.number} · ${c.client_snapshot?.name ?? ''}`, dueLabel(daysToEnd(c)),
-            <WaBtn phone={c.client_snapshot?.phone} text={dueMessage(c)} />))}
+            <WaBtn phone={c.client_snapshot?.phone} text={dueMessage(c, settings)} />))}
         </Section>
         <Section icon={PhoneCall} title="Follow-ups do CRM" count={d.leads.length} empty="Sem contatos agendados.">
           {d.leads.map((l: any) => row(l.id, '/crm', l.company_name, `${l.contact_name ?? ''} · ${new Date(l.next_contact_at + 'T00:00:00').toLocaleDateString('pt-BR')}`,
@@ -85,7 +88,7 @@ export function DailyCenter() {
         </Section>
         <Section icon={Receipt} title="Faturas a cobrar" count={d.invoices.length} empty="Nenhuma fatura em aberto.">
           {d.invoices.map((i: any) => row(i.id, i.contract_id ? `/contratos/${i.contract_id}` : '/financeiro', `${i.invoice_number} · ${formatCurrency(Number(i.amount))}`, `${i.client_snapshot?.name ?? ''} · ${i.status}`,
-            <WaBtn phone={i.client_snapshot?.phone} text={invoiceChargeMessage(i)} />))}
+            <WaBtn phone={i.client_snapshot?.phone} text={settings ? invoiceCollectionMessage(i, settings) : ''} />))}
         </Section>
         <Section icon={Wrench} title="Em manutenção" count={d.maintenance.length} empty="Nenhum equipamento em manutenção.">
           {d.maintenance.map((m: any) => (

@@ -1,3 +1,5 @@
+import { logisticsClientMessage } from '@/lib/operationalMessages';
+import { waLink } from '@/lib/contractFlow';
 import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
 import { normalizeLogisticsSettings } from '@/lib/storeConfiguration';
 import { useMemo, useState } from 'react';
@@ -44,6 +46,7 @@ async function contractLines(contractId: string): Promise<LineDraft[]> {
 
 export default function PickupRequestsPage() {
   const { user } = useAuth();
+  const { data: storeSettings } = useStoreConfiguration();
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || 'abertas';
@@ -132,7 +135,8 @@ export default function PickupRequestsPage() {
             {r.status === 'concluida' && <p className="text-xs text-muted-foreground">Assinado por {r.receiver_name}{r.receiver_doc ? ` (${r.receiver_doc})` : ''} · {r.photos?.length ?? 0} foto(s) · motorista {driverEmail(r.driver_id)}</p>}
             <div className="flex gap-2 flex-wrap">
               <Button size="sm" variant="outline" onClick={async () => { if (!(await printPickupTerm(r, storeName))) toast.error('Permita janelas pop-up para imprimir'); }}><Printer className="h-4 w-4 mr-1" /> Termo / PDF</Button>
-              {r.status !== 'concluida' && r.status !== 'cancelada' && <>
+              {r.status !== 'cancelada' && (r.status !== 'concluida' || r.kind === 'entrega') && <Button size="sm" variant="outline" disabled={!storeSettings || !r.site_phone} onClick={() => window.open(waLink(r.site_phone, logisticsClientMessage(r, storeSettings)), '_blank', 'noopener,noreferrer')}><MessageCircle className="h-4 w-4 mr-1" />{r.status === 'concluida' ? 'Confirmar entrega ao cliente' : 'Avisar cliente no WhatsApp'}</Button>}
+              {r.status !== 'concluida'  && r.status !== 'cancelada' && <>
                 <Button size="sm" variant="outline" onClick={() => whatsapp(r)}><MessageCircle className="h-4 w-4 mr-1" /> Enviar no WhatsApp</Button>
                 <Button size="sm" variant="ghost" onClick={() => cancel(r)}><XCircle className="h-4 w-4 mr-1" /> Cancelar</Button>
               </>}

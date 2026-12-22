@@ -1707,6 +1707,7 @@ export type Database = {
           logistics_settings: Json | null
           logo_url: string | null
           message_template: string | null
+          operational_messages: NonNullable<Json>
           payment_preferences: NonNullable<Json>
           quote_template: string | null
           registration_token: string
@@ -1733,6 +1734,7 @@ export type Database = {
           logistics_settings?: Json | null
           logo_url?: string | null
           message_template?: string | null
+          operational_messages?: NonNullable<Json>
           payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string
@@ -1758,6 +1760,7 @@ export type Database = {
           logistics_settings?: Json | null
           logo_url?: string | null
           message_template?: string | null
+          operational_messages?: NonNullable<Json>
           payment_preferences?: NonNullable<Json>
           quote_template?: string | null
           registration_token?: string

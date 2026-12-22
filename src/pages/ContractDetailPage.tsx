@@ -1,3 +1,5 @@
+import { invoiceCollectionMessage, isInvoiceCollectible } from '@/lib/storeDocuments';
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -25,6 +27,7 @@ const METHODS: Record<PaymentMethod, string> = {
 const fmtDate = (d?: string | null) => (d ? new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('pt-BR') : '—');
 
 export default function ContractDetailPage() {
+  const { data: settings } = useStoreConfiguration();
   const { id } = useParams();
   const { toast } = useToast();
   const { contracts, loading, getItems, updateStatus, renewContract, reload } = useContracts();
@@ -104,8 +107,8 @@ export default function ContractDetailPage() {
 
   function sendBoleto(inv: InvoiceRecord) {
     if (!contract) return;
-    const txt = `Olá ${contract.client_snapshot?.name || ''}, segue a cobrança ${inv.invoice_number} do contrato ${contract.number}.\nValor: ${formatCurrency(Number(inv.amount))}\nVencimento: ${fmtDate(inv.due_date)}` +
-      (inv.boleto_line ? `\nLinha digitável: ${inv.boleto_line}` : '') + (inv.boleto_url ? `\nBoleto: ${inv.boleto_url}` : '');
+    if (!settings || !isInvoiceCollectible(inv)) return;
+    const txt = invoiceCollectionMessage(inv, settings);
     window.open(waLink(contract.client_snapshot?.phone, txt), '_blank');
   }
 
@@ -150,7 +153,7 @@ export default function ContractDetailPage() {
                   <Check className="w-4 h-4" />Registrar pagamento {i.invoice_number}
                 </Button>
               ))}
-              <Button variant="outline" className="gap-1" onClick={() => window.open(waLink(contract.client_snapshot?.phone, dueMessage(contract)), '_blank')}>
+              <Button variant="outline" className="gap-1" onClick={() => window.open(waLink(contract.client_snapshot?.phone, dueMessage(contract, settings)), '_blank')}>
                 <MessageCircle className="w-4 h-4" />Avisar vencimento
               </Button>
               <Button variant="outline" className="gap-1" disabled={busy} onClick={()=>setRenewOpen(true)}><RefreshCw className="w-4 h-4" />Renovar</Button>
@@ -195,7 +198,7 @@ export default function ContractDetailPage() {
               <Badge variant={i.status === 'pago' ? 'default' : i.status === 'vencido' ? 'destructive' : 'secondary'}>{i.status}</Badge>
               <span className="text-muted-foreground">venc. {fmtDate(i.due_date)}</span>
               <span className="ml-auto font-semibold">{formatCurrency(Number(i.amount))}</span>
-              <Button size="sm" variant="ghost" className="gap-1" onClick={() => sendBoleto(i)}><MessageCircle className="w-4 h-4" />Enviar</Button>
+              {isInvoiceCollectible(i) && <Button size="sm" variant="ghost" disabled={!settings} className="gap-1" onClick={() => sendBoleto(i)}><MessageCircle className="w-4 h-4" />Enviar</Button>}
               {i.status !== 'pago' && <Button size="sm" variant="outline" onClick={() => { setPayMethod(i.payment_method || 'pix'); setPayInv(i); }}>Dar baixa</Button>}
             </div>
           ))}

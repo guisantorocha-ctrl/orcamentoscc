@@ -1,0 +1,1 @@
+ALTER TABLE public.store_settings ADD COLUMN IF NOT EXISTS operational_messages jsonb NOT NULL DEFAULT '{}'::jsonb; COMMENT ON COLUMN public.store_settings.operational_messages IS 'Owner-scoped operational message templates and in-app reminder lead times; no automatic sending.';

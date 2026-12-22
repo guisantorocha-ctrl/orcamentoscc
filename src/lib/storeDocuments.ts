@@ -2,6 +2,7 @@ import type { StoreSettings } from '@/types/equipment';
 import type { InvoiceRecord } from '@/hooks/useInvoices';
 import { validatePaymentPreferences } from '@/lib/storeConfiguration';
 import { buildPixCode } from '@/lib/pix';
+import { operationalMessage } from '@/lib/operationalMessages';
 import { formatCurrency } from '@/lib/utils';
 
 export function companyDocumentLines(settings: StoreSettings): string[] {
@@ -28,10 +29,17 @@ export function invoiceCollectionMessage(invoice: InvoiceRecord, settings: Store
   if (!isInvoiceCollectible(invoice)) return '';
   const pix = invoicePixCode(invoice, settings);
   const date = invoice.due_date?.split('-').reverse().join('/');
+  if (settings.operationalMessages?.templates?.invoiceCollection) return [
+    operationalMessage('invoiceCollection', settings, { cliente: invoice.client_snapshot?.name || 'cliente', fatura: invoice.invoice_number, valor: formatCurrency(Number(invoice.amount)), vencimento: date, descricao: invoice.description }),
+    invoice.boleto_line && `Linha digitável: ${invoice.boleto_line}`, invoice.boleto_url && `Boleto: ${invoice.boleto_url}`,
+    pix && `Pix copia e cola:\n${pix}`, ...bankDocumentLines(settings),
+    'Após o pagamento, envie o comprovante à locadora para conferência.',
+  ].filter(Boolean).join('\n');
   return [
     `Olá${invoice.client_snapshot?.name ? `, ${invoice.client_snapshot.name}` : ''}!`,
     `Segue a fatura ${invoice.invoice_number} da ${settings.storeName || 'locadora'}.`,
     invoice.description, `Valor: ${formatCurrency(Number(invoice.amount))}`, date && `Vencimento: ${date}`,
+    invoice.boleto_line && `Linha digitável: ${invoice.boleto_line}`, invoice.boleto_url && `Boleto: ${invoice.boleto_url}`,
     pix && `Pix copia e cola:\n${pix}`, ...bankDocumentLines(settings),
     'Após o pagamento, envie o comprovante à locadora para conferência.',
   ].filter(Boolean).join('\n');

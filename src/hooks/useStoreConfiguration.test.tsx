@@ -68,6 +68,20 @@ describe('salvamento isolado por seção', () => {
     await act(async () => { await result.current.save({ logisticsSettings }); });
     expect(mocks.update).toHaveBeenCalledWith({ logistics_settings: logisticsSettings });
   });
+  it('salva mensagens e antecedência sem modificar desconto, Pix ou modelos de orçamento', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const operationalMessages = { contractLeadDays: 3, invoiceLeadDays: 0, templates: { contractDue: 'Contrato {contrato}' } };
+    await act(async () => { await result.current.save({ operationalMessages }); });
+    expect(mocks.update).toHaveBeenCalledWith({ operational_messages: operationalMessages });
+    expect(mocks.invalidate).toHaveBeenCalledOnce();
+  });
+  it('não grava modelo com variável desconhecida', async () => {
+    const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await act(async () => { await expect(result.current.save({ operationalMessages: { templates: { contractDue: '{inexistente}' } } })).rejects.toThrow('variável inválida'); });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
   it('não grava promissória sem o valor automático', async () => {
     const { result } = renderHook(() => useStoreConfiguration(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));

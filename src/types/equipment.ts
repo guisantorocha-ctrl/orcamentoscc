@@ -38,6 +38,7 @@ export interface ThemeColors {
 export type BgRemovalMethod = 'removebg' | 'gemini' | 'gemini-flash';
 
 export interface StoreSettings {
+  operationalMessages?: import('@/lib/operationalMessages').OperationalMessages;
   companyProfile?: import('@/lib/storeConfiguration').CompanyProfile;
   contractTermsConfig?: import('@/lib/storeConfiguration').ContractTermsConfiguration;
   rentalRules?: import('@/lib/storeConfiguration').RentalRules;

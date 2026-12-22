@@ -190,6 +190,13 @@
       "when": 1797873845201,
       "tag": "0026_freeze_driver_requirements",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797980577747,
+      "tag": "0027_store_operational_messages",
+      "breakpoints": true
     }
   ]
 }

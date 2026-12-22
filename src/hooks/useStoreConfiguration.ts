@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { invalidateEquipmentSettingsCache, rowToSettings } from '@/hooks/useEquipment';
 import { StoreSettings } from '@/types/equipment';
 import { validateCompanyProfile, validateContractTerms, validateLogisticsSettings, validatePaymentPreferences, validateRentalRules } from '@/lib/storeConfiguration';
+import { validateOperationalMessages } from '@/lib/operationalMessages';
 import type { Database } from '@/integrations/supabase/types';
 
 type SettingsUpdate = Database['public']['Tables']['store_settings']['Update'];
@@ -24,11 +25,11 @@ export function useStoreConfiguration() {
   const mutation = useMutation({
     mutationFn: async (patch: Partial<StoreSettings>) => {
       if (!user) throw new Error('Entre novamente para salvar as configurações.');
-      const validation = (patch.companyProfile && validateCompanyProfile(patch.companyProfile)) || (patch.paymentPreferences && validatePaymentPreferences(patch.paymentPreferences)) || (patch.rentalRules && validateRentalRules(patch.rentalRules)) || (patch.contractTermsConfig && validateContractTerms(patch.contractTermsConfig)) || (patch.logisticsSettings && validateLogisticsSettings(patch.logisticsSettings));
+      const validation = (patch.operationalMessages && validateOperationalMessages(patch.operationalMessages)) || (patch.companyProfile && validateCompanyProfile(patch.companyProfile)) || (patch.paymentPreferences && validatePaymentPreferences(patch.paymentPreferences)) || (patch.rentalRules && validateRentalRules(patch.rentalRules)) || (patch.contractTermsConfig && validateContractTerms(patch.contractTermsConfig)) || (patch.logisticsSettings && validateLogisticsSettings(patch.logisticsSettings));
       if (validation) throw new Error(validation);
       const row: SettingsUpdate = {};
       const fields = {
-        storeName: 'store_name', whatsappNumber: 'whatsapp_number', logoUrl: 'logo_url', currency: 'currency',
+        operationalMessages: 'operational_messages', storeName: 'store_name', whatsappNumber: 'whatsapp_number', logoUrl: 'logo_url', currency: 'currency',
         messageTemplate: 'message_template', saleMessageTemplate: 'sale_message_template',
         quoteTemplate: 'quote_template', saleQuoteTemplate: 'sale_quote_template', globalDiscount: 'global_discount',
         applyDiscountToSale: 'apply_discount_to_sale', themeColors: 'theme_colors', bgRemovalMethod: 'bg_removal_method',

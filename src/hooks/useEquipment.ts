@@ -103,6 +103,7 @@ export function rowToSettings(row: Record<string, unknown>): StoreSettings {
   const discount = Number(row.global_discount);
   return {
     storeName: (row.store_name as string) ?? DEFAULT_SETTINGS.storeName,
+    operationalMessages: (row.operational_messages as StoreSettings['operationalMessages']) ?? {},
     companyProfile: (row.company_profile as StoreSettings['companyProfile']) ?? {},
     contractTermsConfig: (row.contract_terms as StoreSettings['contractTermsConfig']) ?? {},
     rentalRules: (row.rental_rules as StoreSettings['rentalRules']) ?? {},

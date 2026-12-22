@@ -10,7 +10,7 @@
 - [x] Etapa 4: cláusulas e promissória editáveis, variáveis, prévia e restauração; modelo congelado na emissão, inclusive por orçamento; impressão e assinatura verificadas.
 - [x] Etapa 5: logística, frete estimado em linha reta depósito–obra (editável), janelas e exigências congeladas do motorista; 122 testes e telas com respostas simuladas verificados.
 - [ ] Etapa 5b: validar criação e conclusão real de uma ordem com GPS/fotos configurados, em operação autorizada.
-- Etapa 6: modelos operacionais de mensagens e antecedência de lembretes.
+- [ ] Etapa 6: modelos operacionais de mensagens, antecedência dos avisos e integração com ações manuais; em execução.
 
 - [x] Pipeline com dez etapas, movimentação e persistência após recarregar.
 - [x] Agenda em lista/calendário, resultado obrigatório e reagendamento persistente.

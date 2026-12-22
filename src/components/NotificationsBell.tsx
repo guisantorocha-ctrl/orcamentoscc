@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Bell, AlertTriangle, CalendarClock, DollarSign, PackageX, Loader2, RefreshCw } from 'lucide-react';
 import { formatCurrency, cn } from '@/lib/utils';
-import { format, differenceInCalendarDays } from 'date-fns';
+import { useStoreConfiguration } from '@/hooks/useStoreConfiguration';
+import { normalizeOperationalMessages } from '@/lib/operationalMessages';
+import { calendarDaysUntil, reminderCutoff } from '@/lib/contractFlow';
+import { reminderRows } from '@/lib/reminderData';
 
 const client = supabase as any;
 
@@ -30,55 +33,52 @@ const SEVERITY_STYLE: Record<Severity, string> = {
 
 export function NotificationsBell() {
   const { user } = useAuth();
+  const { data: settings, isError: settingsError } = useStoreConfiguration();
+  const reminders = normalizeOperationalMessages(settings?.operationalMessages);
+  const [loadError, setLoadError] = useState(false);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notifs, setNotifs] = useState<Notif[]>([]);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!user || !settings) return;
     setLoading(true);
+    setLoadError(false);
     try {
       try { await client.rpc('mark_overdue_invoices'); } catch { /* ignore */ }
 
-      const today = new Date();
-      const in7 = new Date(); in7.setDate(in7.getDate() + 7);
-      const todayIso = today.toISOString().slice(0, 10);
-      const in7Iso = in7.toISOString().slice(0, 10);
-
-      const [invRes, ctrRes, dmgRes] = await Promise.all([
-        client.from('invoices')
+      const contractCutoff = reminderCutoff(reminders.contractLeadDays);
+      const invoiceCutoff = reminderCutoff(reminders.invoiceLeadDays);
+      const [invoices, contracts, damages] = await Promise.all([
+        reminderRows<any>((offset, end) => client.from('invoices')
           .select('id, invoice_number, amount, due_date, status, client_snapshot')
-          .in('status', ['pendente', 'vencido'])
-          .order('due_date', { ascending: true }),
-        client.from('contracts')
-          .select('id, number, end_date, status, client_snapshot')
-          .eq('status', 'ativo')
-          .is('deleted_at', null)
-          .not('end_date', 'is', null)
-          .lte('end_date', in7Iso)
-          .order('end_date', { ascending: true }),
-        client.from('damage_charges')
-          .select('id, amount, description')
-          .is('invoice_id', null)
-          .order('created_at', { ascending: false }),
+          .in('status', ['pendente', 'vencido']).lte('due_date', invoiceCutoff)
+          .order('due_date').order('id').range(offset, end)),
+        reminderRows<any>((offset, end) => client.from('contracts')
+          .select('id, number, end_date, status, client_snapshot').eq('status', 'ativo')
+          .is('deleted_at', null).not('end_date', 'is', null).lte('end_date', contractCutoff)
+          .order('end_date').order('id').range(offset, end)),
+        reminderRows<any>((offset, end) => client.from('damage_charges')
+          .select('id, amount, description').is('invoice_id', null)
+          .order('created_at', { ascending: false }).order('id').range(offset, end)),
       ]);
 
       const list: Notif[] = [];
 
-      for (const inv of (invRes.data ?? [])) {
+      for (const inv of invoices) {
         const clientName = inv.client_snapshot?.name || 'Cliente';
-        if (inv.status === 'vencido') {
+        const days = calendarDaysUntil(inv.due_date);
+        if (days !== null && days < 0) {
           list.push({
             id: `inv-${inv.id}`,
             severity: 'critical',
             icon: 'invoice',
             title: `Fatura ${inv.invoice_number} vencida`,
-            detail: `${clientName} · ${formatCurrency(Number(inv.amount))}${inv.due_date ? ` · venceu em ${format(new Date(inv.due_date), 'dd/MM')}` : ''}`,
+            detail: `${clientName} · ${formatCurrency(Number(inv.amount))}${inv.due_date ? ` · venceu em ${inv.due_date.slice(5).split('-').reverse().join('/')}` : ''}`,
             link: '/financeiro',
             order: 0,
           });
-        } else if (inv.due_date && inv.due_date <= in7Iso && inv.due_date >= todayIso) {
-          const days = differenceInCalendarDays(new Date(inv.due_date), today);
+        } else if (days !== null && days <= reminders.invoiceLeadDays) {
           list.push({
             id: `inv-${inv.id}`,
             severity: days <= 2 ? 'warning' : 'info',
@@ -91,9 +91,10 @@ export function NotificationsBell() {
         }
       }
 
-      for (const c of (ctrRes.data ?? [])) {
+      for (const c of contracts) {
         const clientName = c.client_snapshot?.name || 'Cliente';
-        const days = differenceInCalendarDays(new Date(c.end_date), today);
+        const days = calendarDaysUntil(c.end_date);
+        if (days === null || days > reminders.contractLeadDays) continue;
         list.push({
           id: `ctr-${c.id}`,
           severity: days < 0 ? 'critical' : days <= 2 ? 'warning' : 'info',
@@ -101,13 +102,12 @@ export function NotificationsBell() {
           title: days < 0
             ? `Contrato ${c.number ?? ''} atrasado ${Math.abs(days)}d`
             : `Contrato ${c.number ?? ''} encerra ${days === 0 ? 'hoje' : `em ${days}d`}`,
-          detail: `${clientName} · fim ${format(new Date(c.end_date), 'dd/MM/yyyy')}`,
-          link: '/orcamentos',
+          detail: `${clientName} · fim ${c.end_date.split('-').reverse().join('/')}`,
+          link: `/contratos/${c.id}`,
           order: days < 0 ? 5 : 20 + days,
         });
       }
 
-      const damages = dmgRes.data ?? [];
       if (damages.length > 0) {
         const total = damages.reduce((s: number, d: any) => s + Number(d.amount || 0), 0);
         list.push({
@@ -123,10 +123,12 @@ export function NotificationsBell() {
 
       list.sort((a, b) => a.order - b.order);
       setNotifs(list);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, settings, reminders.contractLeadDays, reminders.invoiceLeadDays]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -173,7 +175,7 @@ export function NotificationsBell() {
           <div>
             <p className="text-xs font-black uppercase tracking-widest">Notificações</p>
             <p className="text-[10px] text-muted-foreground">
-              {total === 0 ? 'Tudo em dia' : `${total} ${total === 1 ? 'alerta' : 'alertas'}`}
+              {loadError || settingsError ? 'Avisos indisponíveis' : total === 0 ? 'Tudo em dia' : `${total} ${total === 1 ? 'alerta' : 'alertas'}`}
               {criticalCount > 0 && ` · ${criticalCount} crítico${criticalCount > 1 ? 's' : ''}`}
             </p>
           </div>
@@ -183,11 +185,12 @@ export function NotificationsBell() {
         </div>
 
         <div className="overflow-y-auto flex-1">
+          {(loadError || settingsError) && <p role="alert" className="p-3 text-xs text-destructive">Não foi possível atualizar os avisos. Tente novamente.</p>}
           {loading && notifs.length === 0 ? (
             <div className="flex items-center justify-center py-8">
               <Loader2 className="w-4 h-4 animate-spin text-primary" />
             </div>
-          ) : notifs.length === 0 ? (
+          ) : notifs.length === 0 && !loadError && !settingsError ? (
             <div className="flex flex-col items-center justify-center py-10 px-4 text-center gap-2 text-muted-foreground">
               <Bell className="w-8 h-8 opacity-30" />
               <p className="text-xs">Nenhum alerta no momento.</p>
