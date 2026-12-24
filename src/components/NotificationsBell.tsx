@@ -156,6 +156,7 @@ export function NotificationsBell() {
           size="icon"
           className="relative text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
           title="Notificações"
+          aria-label="Notificações"
         >
           <Bell className={cn('w-4 h-4', total > 0 && 'text-primary')} />
           {total > 0 && (
@@ -179,7 +180,7 @@ export function NotificationsBell() {
               {criticalCount > 0 && ` · ${criticalCount} crítico${criticalCount > 1 ? 's' : ''}`}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={load} disabled={loading} className="h-7 w-7">
+          <Button variant="ghost" size="icon" onClick={load} disabled={loading} aria-label="Atualizar notificações" className="h-7 w-7">
             <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin')} />
           </Button>
         </div>
