@@ -44,6 +44,7 @@ export function DashboardNavigation({ onNewItem, onImport, onInbox, onSettings }
     { label: 'Comercial', icon: Users, entries: [
       { label: 'Clientes', icon: Users, href: '/clientes', visible: canAccess('clients') },
       { label: 'CRM e prospecção', icon: Target, href: '/crm', visible: canAccess('crm') },
+      { label: 'Relatórios e recuperação', icon: BarChart3, href: '/relatorios', visible: canAccess('reports') },
       { label: 'Orçamentos', icon: ClipboardList, href: '/orcamentos', visible: canAccess('quotes') },
       { label: 'Atendimento WhatsApp', icon: MessageCircle, action: onInbox },
     ] },

@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Commercial reports aggregate in security-invoker RPCs with explicit role checks and owner scope; received totals use Brasília payment dates, contracted totals use issuance dates, and recovery/export share one paginated query, so row caps and UI permissions never corrupt totals or expose other stores.
+
 - Invoice collection uses `storeDocuments` and the saved invoice amount with tenant payment preferences; paid/canceled invoices never expose collection actions, and printing/sharing never marks an invoice paid. Legal company details are added to unsigned contract prints only.
 - Link-signed contract prints and their WhatsApp summaries use only the accepted snapshot, including store, items, clauses and promissory text; unavailable snapshots block output instead of falling back to live data. New contracts copy the store's configurable clauses and promissory template into an immutable terms snapshot, and unsigned prints share the same resolver as signing to prevent clause drift.
 

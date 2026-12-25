@@ -12,6 +12,7 @@ export type ModuleKey =
   | 'returns'
   | 'finance'
   | 'dashboard'
+  | 'reports'
   | 'crm'
   | 'users'
   | 'pickups'
@@ -25,6 +26,7 @@ const ACCESS: Record<ModuleKey, AppRole[]> = {
   returns:   ['admin', 'operacional'],
   finance:   ['admin', 'financeiro'],
   dashboard: ['admin', 'financeiro'],
+  reports:   ['admin', 'financeiro', 'vendedor'],
   crm:       ['admin', 'vendedor'],
   users:     ['admin'],
   pickups:   ['admin', 'vendedor', 'operacional'],

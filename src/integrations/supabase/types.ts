@@ -1912,6 +1912,7 @@ export type Database = {
       }
       cancel_invite: { Args: { _id: string }; Returns: undefined }
       claim_registration_attempt: { Args: { _key: string }; Returns: boolean }
+      commercial_report: { Args: { _days?: number }; Returns: Json }
       complete_rental_maintenance: { Args: { _id: string }; Returns: undefined }
       create_pickup_request: {
         Args: {
@@ -2025,6 +2026,15 @@ export type Database = {
           _prices: Json
         }
         Returns: undefined
+      }
+      recovery_clients: {
+        Args: {
+          _days?: number
+          _limit?: number
+          _offset?: number
+          _search?: string
+        }
+        Returns: Json
       }
       register_rental_return: {
         Args: {

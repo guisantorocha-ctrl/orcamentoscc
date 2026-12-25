@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   useCrmLeads, useCrmInteractions, CrmLead, LeadStatus, LeadSegment, StoreUnit,
   InteractionType, STORE_UNIT_LABEL, LEAD_STATUS_LABEL, LEAD_SEGMENT_LABEL, INTERACTION_TYPE_LABEL,
@@ -89,20 +89,21 @@ function waLink(phone?: string) {
 }
 
 export default function CrmPage() {
+  const [initialParams] = useSearchParams();
   const { toast } = useToast();
   const { leads, isLoaded, addLead, updateLead, deleteLead, refreshLeads } = useCrmLeads();
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState<'all' | LeadStatus>('all');
   const [unitFilter, setUnitFilter] = useState<'all' | StoreUnit>('all');
   const [segmentFilter, setSegmentFilter] = useState<'all' | LeadSegment>('all');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(initialParams.get('lead'));
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
-  const [view, setView] = useState<'list' | 'map' | 'pipeline' | 'agenda' | 'agent'>('agent');
+  const [view, setView] = useState<'list' | 'map' | 'pipeline' | 'agenda' | 'agent'>(initialParams.has('search') ? 'list' : 'agent');
 
   const detailLead = leads.find(l => l.id === detailId) ?? null;
 

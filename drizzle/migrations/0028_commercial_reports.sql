@@ -1,0 +1,33 @@
+CREATE OR REPLACE FUNCTION public.commercial_report(_days integer DEFAULT 30) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
+DECLARE today date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; first_day date; prev_day date; finance boolean; sales boolean; result jsonb := '{}'::jsonb;
+BEGIN
+ IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Entre para consultar relatórios'; END IF;
+ IF _days NOT IN (30,60,90,180) THEN RAISE EXCEPTION 'Período inválido'; END IF;
+ finance := public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'financeiro');
+ sales := public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'vendedor');
+ IF NOT (finance OR sales) THEN RAISE EXCEPTION 'Acesso restrito'; END IF;
+ first_day := today - (_days-1); prev_day := first_day - _days;
+ IF finance THEN
+ WITH valid AS (SELECT i.*,(i.paid_at AT TIME ZONE 'America/Sao_Paulo')::date AS paid_day FROM public.invoices i WHERE i.status='pago' AND i.paid_at IS NOT NULL AND (i.created_by=auth.uid() OR EXISTS(SELECT 1 FROM public.contracts c WHERE c.id=i.contract_id AND c.user_id=auth.uid()))), amounts AS (SELECT coalesce(sum(amount) FILTER(WHERE paid_day BETWEEN first_day AND today),0) AS received,coalesce(sum(amount) FILTER(WHERE paid_day>=prev_day AND paid_day<first_day),0) AS previous_received,count(*) FILTER(WHERE paid_day BETWEEN first_day AND today) AS paid_count FROM valid), series AS (SELECT d::date AS day,coalesce(sum(v.amount),0) AS total FROM generate_series(first_day::timestamp,today::timestamp,interval '1 day') d LEFT JOIN valid v ON v.paid_day=d::date GROUP BY d ORDER BY d)
+ SELECT result || jsonb_build_object('finance',(SELECT to_jsonb(a) FROM amounts a),'series',coalesce((SELECT jsonb_agg(to_jsonb(s)) FROM series s),'[]'::jsonb)) INTO result;
+ END IF;
+ IF sales THEN
+ WITH valid AS (SELECT c.*,(c.created_at AT TIME ZONE 'America/Sao_Paulo')::date AS issued FROM public.contracts c WHERE c.user_id=auth.uid() AND c.deleted_at IS NULL AND c.status<>'cancelado'), cohort AS (SELECT q.id FROM public.quotes q WHERE q.user_id=auth.uid() AND q.deleted_at IS NULL AND q.status<>'rascunho' AND (q.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN first_day AND today), stats AS (SELECT coalesce(sum(total) FILTER(WHERE issued BETWEEN first_day AND today),0) AS contracted,coalesce(sum(total) FILTER(WHERE issued>=prev_day AND issued<first_day),0) AS previous_contracted,count(*) FILTER(WHERE issued BETWEEN first_day AND today) AS contracts,(SELECT count(*) FROM cohort) AS quotes,(SELECT count(*) FROM cohort q WHERE EXISTS(SELECT 1 FROM valid c WHERE c.quote_id=q.id)) AS converted FROM valid), rentals AS (SELECT coalesce(i.equipment_id::text,'snapshot:'||coalesce(i.equipment_snapshot->>'name','Equipamento')) AS key,coalesce(i.equipment_snapshot->>'name',e.name,'Equipamento') AS name,count(DISTINCT c.id) AS contracts,sum(i.qty) AS units,sum(i.subtotal) AS contracted FROM valid c JOIN public.contract_items i ON i.contract_id=c.id LEFT JOIN public.equipments e ON e.id=i.equipment_id WHERE c.issued BETWEEN first_day AND today AND coalesce(i.equipment_snapshot->>'itemType',i.equipment_snapshot->>'item_type',e.item_type,'rental') NOT IN ('sale','venda') GROUP BY 1,2 ORDER BY units DESC,contracts DESC,name,key), funnel AS (SELECT CASE WHEN l.status='em_prospeccao' THEN 'em_negociacao' ELSE l.status::text END AS stage,count(*) AS count,count(*) FILTER(WHERE l.next_contact_at<today AND l.status NOT IN ('convertido','perdido','inativo')) AS overdue FROM public.crm_leads l WHERE l.user_id=auth.uid() GROUP BY 1 ORDER BY 1)
+ SELECT result || jsonb_build_object('sales',(SELECT to_jsonb(s) FROM stats s),'ranking',coalesce((SELECT jsonb_agg(to_jsonb(r)) FROM rentals r),'[]'::jsonb),'funnel',coalesce((SELECT jsonb_agg(to_jsonb(f)) FROM funnel f),'[]'::jsonb)) INTO result;
+ END IF;
+ RETURN result || jsonb_build_object('start',first_day,'end',today,'days',_days);
+END $$;
+REVOKE ALL ON FUNCTION public.commercial_report(integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.commercial_report(integer) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.recovery_clients(_days integer DEFAULT 60,_search text DEFAULT '',_offset integer DEFAULT 0,_limit integer DEFAULT 25) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=public AS $$
+DECLARE today date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; result jsonb;
+BEGIN
+ IF auth.uid() IS NULL OR NOT (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'vendedor')) THEN RAISE EXCEPTION 'Acesso restrito'; END IF;
+ IF _days NOT IN (30,60,90) OR _offset<0 OR _limit<1 OR _limit>100 OR length(_search)>200 THEN RAISE EXCEPTION 'Filtro inválido'; END IF;
+ WITH valid AS (SELECT c.* FROM public.contracts c WHERE c.user_id=auth.uid() AND c.deleted_at IS NULL AND c.status<>'cancelado'), history AS (SELECT client_id,sum(total) AS total,max(coalesce(end_date,start_date,(created_at AT TIME ZONE 'America/Sao_Paulo')::date)) AS last_date,bool_or(status='ativo') AS active FROM valid GROUP BY client_id), candidates AS (SELECT cl.id,cl.name,cl.phone,cl.company,h.total,h.last_date,today-h.last_date AS inactive_days,last_contract.id AS contract_id,last_contract.number AS contract_number,(SELECT coalesce(i.equipment_snapshot->>'name',e.name,'Equipamento') FROM public.contract_items i LEFT JOIN public.equipments e ON e.id=i.equipment_id WHERE i.contract_id=last_contract.id AND coalesce(i.equipment_snapshot->>'itemType',i.equipment_snapshot->>'item_type',e.item_type,'rental') NOT IN ('sale','venda') ORDER BY i.sort_order,i.id LIMIT 1) AS equipment,(SELECT l.id FROM public.crm_leads l WHERE l.converted_client_id=cl.id AND l.user_id=auth.uid() ORDER BY l.updated_at DESC,l.id LIMIT 1) AS lead_id FROM public.clients cl JOIN history h ON h.client_id=cl.id JOIN LATERAL(SELECT c.id,c.number FROM valid c WHERE c.client_id=cl.id ORDER BY coalesce(c.end_date,c.start_date,(c.created_at AT TIME ZONE 'America/Sao_Paulo')::date) DESC,c.created_at DESC,c.id LIMIT 1) last_contract ON true WHERE cl.user_id=auth.uid() AND cl.deleted_at IS NULL AND NOT h.active AND h.last_date<=today-_days AND (coalesce(_search,'')='' OR strpos(lower(concat_ws(' ',cl.name,cl.company,cl.phone)),lower(_search))>0)), page AS (SELECT * FROM candidates ORDER BY last_date,id OFFSET _offset LIMIT _limit)
+ SELECT jsonb_build_object('total',(SELECT count(*) FROM candidates),'rows',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY p.last_date,p.id) FROM page p),'[]'::jsonb)) INTO result;
+ RETURN result;
+END $$;
+REVOKE ALL ON FUNCTION public.recovery_clients(integer,text,integer,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.recovery_clients(integer,text,integer,integer) TO authenticated;

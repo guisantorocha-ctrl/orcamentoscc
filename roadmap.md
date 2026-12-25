@@ -20,8 +20,7 @@
 - [ ] Validar busca real e pinos do Google Maps na origem publicada autorizada — chamadas Maps não são suportadas no ambiente de testes.
 
 ## Próximas entregas por etapas
-- Recuperação de clientes e equipamentos de interesse.
-- Visão geral e relatórios comerciais.
+- [ ] Relatórios e recuperação: indicadores por período, ranking de locações, funil, clientes inativos, WhatsApp manual e CSV; validar cálculos e permissões.
 - Captação, importação CSV e mensagens comerciais.
 - Revisar acesso por unidade e responsáveis quando houver vínculo de usuários com unidades.
 - [ ] Fase 4: Pix/boleto via Mercado Pago (aguardando conexão da conta)
